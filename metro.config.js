@@ -12,14 +12,37 @@ const config = getSentryExpoConfig(__dirname, { includeWebReplay: false, include
  * browsers only allow on a cross-origin-isolated page. So: serve .wasm as an asset, and send the two
  * isolation headers from the dev server. Hosting the web build needs the same two headers
  * (public/_headers, public/serve.json and the expo-router plugin in app.json).
+ *
+ * The docs' enhanceMiddleware snippet isn't enough on its own: Expo CLI (SDK 58) runs it only for
+ * Metro's requests, after its own handlers, and those serve the HTML page. The page is what makes the
+ * browser cross-origin isolated, so without the headers there SQLite can't open in `expo start --web`
+ * ("Your expenses didn't open"). So once the dev server starts, every response it sends gets the two
+ * headers, unless a handler already set them. This only runs when Metro starts a server.
  */
 config.resolver.assetExts.push('wasm');
+const ISOLATION_HEADERS = {
+  'Cross-Origin-Embedder-Policy': 'credentialless',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+};
+let headersPatched = false;
+function addIsolationHeadersToEveryResponse() {
+  if (headersPatched) return;
+  headersPatched = true;
+  const { ServerResponse } = require('http');
+  const writeHead = ServerResponse.prototype.writeHead;
+  ServerResponse.prototype.writeHead = function (...args) {
+    for (const [name, value] of Object.entries(ISOLATION_HEADERS)) {
+      if (!this.headersSent && !this.hasHeader(name)) this.setHeader(name, value);
+    }
+    return writeHead.apply(this, args);
+  };
+}
 const enhance = config.server.enhanceMiddleware;
 config.server.enhanceMiddleware = (middleware, server) => {
+  addIsolationHeadersToEveryResponse();
   const inner = enhance ? enhance(middleware, server) : middleware;
   return (req, res, next) => {
-    res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
-    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    for (const [name, value] of Object.entries(ISOLATION_HEADERS)) res.setHeader(name, value);
     return inner(req, res, next);
   };
 };
