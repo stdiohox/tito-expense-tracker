@@ -229,7 +229,7 @@ function PaceScene({ active, width }: { active: boolean; width: number }) {
       </Float>
       <Float amp={4} ms={2600} delay={500} style={{ position: 'absolute', right: -6, top: -4, opacity: chipIn }}>
         <GlassCard mark={false} style={{ paddingVertical: space.s, paddingHorizontal: space.m }}>
-          <T variant="caption" style={{ color: c.pop }} numeric>−8% vs last month</T>
+          <T variant="caption" style={{ color: c.popOnBrand }} numeric>−8% vs last month</T>
         </GlassCard>
       </Float>
     </View>

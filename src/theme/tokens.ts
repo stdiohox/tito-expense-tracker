@@ -3,12 +3,14 @@ import { Platform } from 'react-native';
 import type { CategoryIcon } from '@/domain/types';
 
 /*
- * Tito Finance palette (redesign): deep navy #141033, royal blue #2631AD (brand, primary buttons),
- * electric blue #2F5BE7 (gradient, links, active tab, progress), icy blue #CBE9FD (light-mode
- * gradient end, light tints), aqua mint #2AFFCC (the ONE pop: today, active dots, % badges, success;
- * only on dark or blue surfaces, with teal popOnGround for light ones), white, and burgundy/rose for
- * over-budget and errors (always with words). Dark mode is built on the deep navy.
- * Every text and indicator pair here is checked by scripts/check-contrast.mjs (WCAG AA).
+ * Tito Finance palette, the same as the web app (expenses.titofinance.com, css/style.css):
+ * indigo #272C77 (brand, primary buttons), indigo light #353CA0 (pressed, links, active tab,
+ * progress), indigo pale #E6E9FF (tints, selection), gold #C89B3C (the ONE pop: today, active dots,
+ * % badges, success), clay #C75D3F for over budget and errors (always with words), on a warm cream
+ * base. The web app has no dark mode; ours is built from the brand on deep indigo #12143A.
+ * Where a web colour is too light to read as text, a deeper shade of the same hue is used for text
+ * only (DESIGN.md lists them). Every text and indicator pair here is checked by
+ * scripts/check-contrast.mjs (WCAG AA).
  */
 
 export type Palette = {
@@ -30,11 +32,11 @@ export type Palette = {
   brandEnd: string;
   /** Soft highlight in the top-right corner of the gradient. */
   brandGlow: string;
-  /** Colour the gradient's bottom band fades to (icy blue in light mode, the ground in dark). */
+  /** Colour the gradient's bottom band fades to (indigo pale in light mode, the ground in dark). */
   brandFade: string;
   onBrand: string;
   onBrandSoft: string;
-  /** Glass cards on the gradient: a translucent navy tint (see glass) with a light edge. */
+  /** Glass cards on the gradient: a translucent deep indigo tint (see glass) with a light edge. */
   glassTint: string;
   glassEdge: string;
   /** Interactive accent on ground/surface: links, active tab, progress fills, selection. */
@@ -44,14 +46,19 @@ export type Palette = {
   onButton: string;
   buttonPressed: string;
   accentTint: string;
-  /** The ONE pop (aqua mint). Only on dark or blue surfaces: today dot, active dots, success. */
+  /** The ONE pop (gold). Only on dark or indigo surfaces: today dot, active dots, success mark. */
   pop: string;
-  /** The pop as it may appear on this scheme's ground and surface (teal in light, mint in dark). */
+  /** The pop as it may appear on this scheme's ground and surface (deeper gold in light, gold in dark). */
   popOnGround: string;
+  /** The pop as text on glass cards over the brand gradient (a paler gold, for text only). */
+  popOnBrand: string;
   /** Percent badges: background and text. */
   badge: string;
   onBadge: string;
-  /** Budget passed and errors. Always paired with words; never an alarm red. */
+  /**
+   * Budget passed (clay; the name is historical). Always paired with words; never an alarm red.
+   * Used as text and as the over-budget fill, so in light mode it is the deeper, text-safe clay.
+   */
   burgundy: string;
   positive: string;
   danger: string;
@@ -64,7 +71,7 @@ export type Palette = {
   toast: string;
   onToast: string;
   toastAction: string;
-  /** Label on the white onboarding button (royal blue in both schemes). */
+  /** Label on the white onboarding button (indigo in both schemes). */
   onWelcomeButton: string;
   /** Switch thumb. */
   thumb: string;
@@ -75,7 +82,7 @@ export type Palette = {
   focusRing: string;
   /** The floating dock: frosted white glass in both modes (see dockGlass); its content uses the light palette. */
   dock: string;
-  /** Initials avatar on the brand gradient: icy disc, navy letters. */
+  /** Initials avatar on the brand gradient: indigo pale disc, deep indigo letters. */
   avatar: string;
   onAvatar: string;
   /** Dims the page behind a bottom sheet (used at 40%). */
@@ -83,108 +90,110 @@ export type Palette = {
 };
 
 export const light: Palette = {
-  ground: '#F1F5FC',
+  ground: '#FAF6F0',
   surface: '#FFFFFF',
-  raised: '#FFFFFF',
-  ink: '#141033',
-  inkSoft: '#4D4E74',
-  inkMute: '#69698B',
-  line: '#E1E7F3',
-  fieldBorder: '#8589A7',
-  switchOff: '#8589A7',
-  brand: '#2631AD',
-  brandStart: '#141033',
-  brandMid: '#2631AD',
-  brandEnd: '#2F5BE7',
-  brandGlow: '#CBE9FD',
-  brandFade: '#CBE9FD',
+  raised: '#F4EFE5',
+  ink: '#1A1815',
+  inkSoft: '#4A453E',
+  inkMute: '#736C64',
+  line: '#E5DFD2',
+  fieldBorder: '#8A8278',
+  switchOff: '#8A8278',
+  brand: '#272C77',
+  brandStart: '#1A1D4F',
+  brandMid: '#272C77',
+  brandEnd: '#353CA0',
+  brandGlow: '#E6E9FF',
+  brandFade: '#E6E9FF',
   onBrand: '#FFFFFF',
-  onBrandSoft: '#E1EAFB',
-  glassTint: '#141033',
+  onBrandSoft: '#E6E9FF',
+  glassTint: '#1A1D4F',
   glassEdge: '#FFFFFF',
-  accent: '#2F5BE7',
-  button: '#2631AD',
+  accent: '#353CA0',
+  button: '#272C77',
   onButton: '#FFFFFF',
-  buttonPressed: '#1C2589',
-  accentTint: '#E2EEFD',
-  pop: '#2AFFCC',
-  popOnGround: '#0D7B62',
-  badge: '#E9FFFA',
-  onBadge: '#0D7B62',
-  burgundy: '#7A1F3D',
-  positive: '#2B6E47',
-  danger: '#7A1F3D',
-  dangerTint: '#F7E3E9',
-  barMuted: '#7A86D0',
-  chartLine: '#CBE9FD',
+  buttonPressed: '#353CA0',
+  accentTint: '#E6E9FF',
+  pop: '#D0A958',
+  popOnGround: '#876826',
+  popOnBrand: '#E9D7B1',
+  badge: '#F7EFDD',
+  onBadge: '#7A5D22',
+  burgundy: '#A74B31',
+  positive: '#58754A',
+  danger: '#A74B31',
+  dangerTint: '#F5E2D9',
+  barMuted: '#8489CD',
+  chartLine: '#E6E9FF',
   chartGhost: 'rgba(255,255,255,0.45)',
-  toast: '#141033',
+  toast: '#1A1D4F',
   onToast: '#FFFFFF',
-  toastAction: '#CBE9FD',
-  onWelcomeButton: '#2631AD',
+  toastAction: '#E6E9FF',
+  onWelcomeButton: '#272C77',
   thumb: '#FFFFFF',
-  fabShadow: '#141033',
+  fabShadow: '#1A1D4F',
   toastShadow: '#000000',
-  focusRing: '#2F5BE7',
+  focusRing: '#353CA0',
   dock: '#FFFFFF',
-  avatar: '#CBE9FD',
-  onAvatar: '#141033',
-  scrim: '#141033',
+  avatar: '#E6E9FF',
+  onAvatar: '#1A1D4F',
+  scrim: '#1A1815',
 };
 
 export const dark: Palette = {
-  ground: '#141033',
-  surface: '#1E1A4A',
-  raised: '#29245E',
-  ink: '#F4F5FF',
-  inkSoft: '#B7B9D8',
-  inkMute: '#9194B6',
-  line: '#2C2862',
-  fieldBorder: '#6A6999',
-  switchOff: '#6A6999',
-  brand: '#1F2690',
-  brandStart: '#141033',
-  brandMid: '#1F2690',
-  brandEnd: '#2A50CF',
-  brandGlow: '#CBE9FD',
-  brandFade: '#141033',
+  ground: '#12143A',
+  surface: '#1C1F4F',
+  raised: '#252963',
+  ink: '#FAF6F0',
+  inkSoft: '#C9C3B8',
+  inkMute: '#9D968E',
+  line: '#34386E',
+  fieldBorder: '#6569A2',
+  switchOff: '#6569A2',
+  brand: '#272C77',
+  brandStart: '#1A1D4F',
+  brandMid: '#272C77',
+  brandEnd: '#353CA0',
+  brandGlow: '#E6E9FF',
+  brandFade: '#12143A',
   onBrand: '#FFFFFF',
-  onBrandSoft: '#C6D8F8',
-  glassTint: '#141033',
+  onBrandSoft: '#E6E9FF',
+  glassTint: '#1A1D4F',
   glassEdge: '#FFFFFF',
-  accent: '#7693EF',
-  button: '#3560E8',
+  accent: '#9599DC',
+  button: '#5E65CA',
   onButton: '#FFFFFF',
-  buttonPressed: '#2631AD',
-  accentTint: '#212665',
-  pop: '#2AFFCC',
-  popOnGround: '#2AFFCC',
-  badge: '#10383F',
-  onBadge: '#2AFFCC',
-  burgundy: '#E58AA3',
-  positive: '#86D0A4',
-  danger: '#E58AA3',
-  dangerTint: '#3A1838',
-  barMuted: '#5C6CBE',
-  chartLine: '#CBE9FD',
+  buttonPressed: '#353CA0',
+  accentTint: '#2A2F6E',
+  pop: '#C89B3C',
+  popOnGround: '#C89B3C',
+  popOnBrand: '#DEC48C',
+  badge: '#3A3326',
+  onBadge: '#D9B15A',
+  burgundy: '#E88A6E',
+  positive: '#7CA16B',
+  danger: '#E88A6E',
+  dangerTint: '#3D2433',
+  barMuted: '#6167B5',
+  chartLine: '#E6E9FF',
   chartGhost: 'rgba(255,255,255,0.4)',
-  toast: '#29245E',
+  toast: '#252963',
   onToast: '#FFFFFF',
-  toastAction: '#CBE9FD',
-  onWelcomeButton: '#2631AD',
+  toastAction: '#E6E9FF',
+  onWelcomeButton: '#272C77',
   thumb: '#FFFFFF',
   fabShadow: '#000000',
   toastShadow: '#000000',
-  focusRing: '#7693EF',
+  focusRing: '#9599DC',
   dock: '#FFFFFF',
-  avatar: '#CBE9FD',
-  onAvatar: '#141033',
+  avatar: '#E6E9FF',
+  onAvatar: '#1A1D4F',
   scrim: '#000000',
 };
 
 /**
  * Geometry of the brand gradient, shared by BrandGradient and the contrast check: where the middle
- * stop sits, the peak opacity of the icy top-right glow and of the white bottom-left sheen, and the
+ * stop sits, the peak opacity of the indigo pale top-right glow and of the white bottom-left sheen, and the
  * height of the bottom band (no content sits in it) that fades to brandFade.
  */
 export const brandGradient = {
@@ -201,8 +210,8 @@ export const brandGradient = {
 } as const;
 
 /**
- * Frosted glass on the gradient: a navy tint, then a white frost over it, and a light edge.
- * 10% frost is the most that keeps white, soft and mint text at AA over every point of the
+ * Frosted glass on the gradient: a deep indigo tint, then a white frost over it, and a light edge.
+ * 10% frost is the most that keeps white, soft and pale gold text at AA over every point of the
  * gradient (check-contrast.mjs); the frosted look also comes from the edge and a top highlight.
  */
 export const glass = {
@@ -213,7 +222,7 @@ export const glass = {
 
 /**
  * The dock's frosted white glass: fill opacity, and the ink-tinted edge. 94% is the most see-through
- * the dock can be while its grey labels stay at AA even when deep navy scrolls behind it
+ * the dock can be while its grey labels stay at AA even when deep indigo scrolls behind it
  * (check-contrast.mjs); the glass look also comes from the edge, a top highlight and the shadow.
  */
 export const dockGlass = {
@@ -221,24 +230,29 @@ export const dockGlass = {
   edge: { light: 0.1, dark: 0.1 },
 } as const;
 
-/** Category icon colour per scheme; the disc behind it is the same hue at low alpha. */
+/**
+ * Category icon colour per scheme (icon discs only); the disc behind it is the same hue at low alpha.
+ * The web app's category colours (plum, slate, moss, sand, rose, teal) plus indigo, gold and clay.
+ * Where a web colour is too light against its own disc, a deeper (light) or lighter (dark) shade of
+ * the same hue is used.
+ */
 export const categoryColors: Record<CategoryIcon, { light: string; dark: string }> = {
-  rent: { light: '#3443A0', dark: '#9EA8F6' },
-  food: { light: '#2B6E47', dark: '#86D0A4' },
-  transport: { light: '#1D5C94', dark: '#86BDEB' },
-  bills: { light: '#87600F', dark: '#E7BE62' },
-  airtime: { light: '#5A3E9E', dark: '#BBA6F1' },
-  family: { light: '#A4462A', dark: '#F0947B' },
-  faith: { light: '#77502F', dark: '#DDB591' },
-  personal: { light: '#9C3A67', dark: '#EE9FC4' },
-  health: { light: '#A53737', dark: '#F29C9C' },
-  entertainment: { light: '#246868', dark: '#80CFCF' },
-  shopping: { light: '#843D9C', dark: '#DCA3EE' },
-  other: { light: '#53577A', dark: '#B3B6CF' },
-  savings: { light: '#2B6E47', dark: '#86D0A4' },
-  education: { light: '#1D5C94', dark: '#86BDEB' },
-  gift: { light: '#9C3A67', dark: '#EE9FC4' },
-  business: { light: '#3443A0', dark: '#9EA8F6' },
+  rent: { light: '#353CA0', dark: '#6E75CF' }, // indigo
+  food: { light: '#6B8E5A', dark: '#6B8E5A' }, // moss
+  transport: { light: '#4A5B66', dark: '#68808F' }, // slate
+  bills: { light: '#A1804C', dark: '#B89968' }, // sand
+  airtime: { light: '#2D7A7A', dark: '#328989' }, // teal
+  family: { light: '#BF6D84', dark: '#C2748A' }, // rose
+  faith: { light: '#8B4A6B', dark: '#AD658A' }, // plum
+  personal: { light: '#A57F2F', dark: '#C89B3C' }, // gold
+  health: { light: '#C75D3F', dark: '#C75D3F' }, // clay
+  entertainment: { light: '#2D7A7A', dark: '#328989' }, // teal
+  shopping: { light: '#BF6D84', dark: '#C2748A' }, // rose
+  other: { light: '#4A5B66', dark: '#68808F' }, // slate
+  savings: { light: '#6B8E5A', dark: '#6B8E5A' }, // moss
+  education: { light: '#353CA0', dark: '#6E75CF' }, // indigo
+  gift: { light: '#A57F2F', dark: '#C89B3C' }, // gold
+  business: { light: '#A1804C', dark: '#B89968' }, // sand
 };
 
 /** Minimum touch target: 44 pt on iOS, 48 dp on Android. */

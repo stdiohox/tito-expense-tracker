@@ -45,6 +45,7 @@ A calm, private place to see your month, from a personal-finance educator people
 ## Brand Commitments
 
 - Tito Finance brand: indigo `#272c77` as the primary colour, with the web tracker's clay `#C75D3F` and gold `#C89B3C` as supporting colours. Fonts on the web tracker: Fraunces, Manrope, JetBrains Mono.
+  - *Note (30 November 2026):* the app now uses the web app's palette (indigo, indigo light, indigo pale, gold, clay and the warm cream base, from expenses.titofinance.com), with a dark mode built from the brand. A few colours use a deeper shade for text so every pair passes WCAG AA; see DESIGN.md → Colors. The app's font is still Outfit.
 - Feel: calm, clear, encouraging. Never judgemental about spending.
 - Layout reference chosen by the client: Wealthfront iOS (large totals, grouped lists, one accent, one primary button per screen). Take its structure and calm, not its colours, icons or copy.
 - Must not look like: a cluttered bank app, a cartoonish or gamified app, a dark crypto-trader app, or a spreadsheet.

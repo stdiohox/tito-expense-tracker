@@ -22,7 +22,7 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 const mix = (fg, bg, a) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(fg.slice(i, i + 2), 16) * a + parseInt(bg.slice(i, i + 2), 16) * (1 - a)).toString(16).padStart(2, '0')).join('');
 
 // The brand gradient as BrandGradient draws it, in bounding-box units: linear (0,0) -> (1,1) with stops
-// at 0, mid and 1; an icy glow centred (1,0), radius 0.65; a white sheen centred (0,1), radius 0.55;
+// at 0, mid and 1; an indigo pale glow centred (1,0), radius 0.65; a white sheen centred (0,1), radius 0.55;
 // both fading linearly to 0. Sampled on a 21 x 21 grid. The optional hero flare (brandGradient.flare)
 // paints only inside flareRadius of the top-right corner, where heroes place no text, so it is left
 // out of these samples on purpose. The bottom fade band holds no content (the
@@ -81,7 +81,7 @@ for (const [scheme, p] of [['light', block('light')], ['dark', block('dark')]]) 
   check(`${scheme} focusRing on ground (non-text)`, p.focusRing, p.ground, 3);
   check(`${scheme} focusRing on surface (non-text)`, p.focusRing, p.surface, 3);
 
-  // The brand gradient, and frosted glass on it: navy tint at glass.tint, then white frost at glass.frost.
+  // The brand gradient, and frosted glass on it: deep indigo tint at glass.tint, then white frost at glass.frost.
   const pts = gradient(p, scheme);
   const glassPts = pts.map((bg) => mix(p.glassEdge, mix(p.glassTint, bg, glass.tint[scheme]), glass.frost[scheme]));
   check(`${scheme} onBrand on brand (solid fallback)`, p.onBrand, p.brand, 4.5);
@@ -91,7 +91,7 @@ for (const [scheme, p] of [['light', block('light')], ['dark', block('dark')]]) 
   worst(`${scheme} today dot / active dot (pop) on brand gradient (non-text)`, p.pop, pts, 3);
   worst(`${scheme} onBrand on glass card`, p.onBrand, glassPts, 4.5);
   worst(`${scheme} onBrandSoft on glass card`, p.onBrandSoft, glassPts, 4.5);
-  worst(`${scheme} pop text on glass card`, p.pop, glassPts, 4.5);
+  worst(`${scheme} popOnBrand text on glass card`, p.popOnBrand, glassPts, 4.5);
   check(`${scheme} avatar initials (onAvatar on avatar)`, p.onAvatar, p.avatar, 4.5);
   worst(`${scheme} avatar disc on brand gradient (non-text)`, p.avatar, pts, 3);
 

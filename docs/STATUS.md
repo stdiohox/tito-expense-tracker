@@ -1,6 +1,6 @@
 # TET: project status
 
-Branch `feature/nike-reliability` (from `main`), 26 November 2026.
+Branch `feature/nike-brand-colours` (from `main`), 30 November 2026.
 
 ## 1. What the app is
 
@@ -158,6 +158,9 @@ Everything after commit `3529e3d` (README and architecture docs).
 - `bafc038` Long lists use FlashList; a development-only button loads 10,000 test expenses; the slow spots found with it are fixed.
 - `7be1096` GitHub Actions runs every check, the tests and a web build on each pull request and push to main.
 
+**Web app colours** (branch `feature/nike-brand-colours`)
+- Colours only: the app uses the Tito web app's palette (expenses.titofinance.com). Indigo #272C77 for the brand and buttons, indigo light #353CA0 for links, the active tab and progress, indigo pale #E6E9FF for tints, gold #C89B3C as the one pop (in place of mint), clay for over budget, on a warm cream base, and the web's category colours on the icon discs. Dark mode is built from the brand on deep indigo #12143A. Where a web colour is too light to read as text (ink mute, gold and clay on cream), a deeper shade of the same hue is used for text only; DESIGN.md lists them. Every pair passes WCAG AA (190 checks). Layout, spacing, sizes, fonts and motion are unchanged.
+
 ## 4. What works fully vs. what is a placeholder
 
 "Works" means it works on the device. Until Phase 2, everything is lost when the app restarts.
@@ -202,7 +205,7 @@ Everything after commit `3529e3d` (README and architecture docs).
 **Also**
 - **App icon:** final TET icon and splash screen.
 - **Real-phone testing:** work through the checklist in `tasks/todo.md` on iOS and Android: header and dock placement, the keyboard, VoiceOver and TalkBack, 200% text, and glass cards.
-- **PRODUCT.md:** update it to the new look once the client signs off on the redesign.
+- **PRODUCT.md:** the app now uses the web app's palette, which matches the brief's colours again; the fonts still differ (Outfit in the app), so confirm with the client before changing the brief further.
 
 ## 6. Features I plan to add
 
