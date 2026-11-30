@@ -13,6 +13,7 @@ import { Panel } from '@/components/panel';
 import { CurrencyPicker } from '@/components/currency-picker';
 import { Segmented } from '@/components/segmented';
 import { T } from '@/components/text';
+import { useToast } from '@/components/toast';
 import { chosenCurrencies, useActions, useStore } from '@/data/store';
 import { currencyInfo, parseAmount } from '@/domain/money';
 import type { CurrencyCode, SetupMode } from '@/domain/types';
@@ -34,9 +35,12 @@ const MAX_BUDGETS = 4;
 export default function Setup() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { settings, categories } = useStore();
-  const { updateSettings, saveCategory } = useActions();
-  const [step, setStep] = useState(0);
+  const { settings, categories, setupStep } = useStore();
+  const { updateSettings, saveCategory, setSetupStep } = useActions();
+  const toast = useToast();
+  // A new account's setup is saved step by step (it resumes after a restart); Redo setup isn't.
+  const [isNewAccount] = useState(setupStep !== null);
+  const [step, setStep] = useState(Math.min(Math.max(setupStep ?? 0, 0), 2));
   const [currency, setCurrency] = useState<CurrencyCode>(settings.currency);
   const [second, setSecond] = useState<CurrencyCode | null>(settings.secondCurrency);
   const [mode, setMode] = useState<SetupMode>(settings.mode);
@@ -53,18 +57,43 @@ export default function Setup() {
   const mine = chosenCurrencies(settings);
   const curOf = (id: string): CurrencyCode => (budgetCur[id] && mine.includes(budgetCur[id]) ? budgetCur[id] : settings.currency);
 
-  const finish = () => router.dismissTo('/');
-  const next = () => (step < STEPS.length - 1 ? setStep(step + 1) : finish());
+  const finish = async () => {
+    if (!isNewAccount) return router.dismissTo('/');
+    await setSetupStep(null);
+    router.replace('/');
+  };
+  const go = async (to: number) => {
+    if (isNewAccount) await setSetupStep(to);
+    setStep(to);
+  };
+  const next = () => (step < STEPS.length - 1 ? go(step + 1) : finish());
+  /** Skip: moves on without applying this step; if saving the progress fails, says so. */
+  const skip = () => {
+    next().catch(() => toast({ message: 'Your progress couldn’t be saved. Try again.' }));
+  };
+
+  // Each step moves on only once its choices are saved; if saving fails, it stays put and says so.
+  const saving = useRef(false);
+  const saveThen = async (work: () => Promise<unknown>, then: () => Promise<unknown>) => {
+    if (saving.current) return;
+    saving.current = true;
+    try {
+      await work();
+      await then();
+    } catch {
+      toast({ message: 'Your choices couldn’t be saved. Try again.' });
+    } finally {
+      saving.current = false;
+    }
+  };
 
   const proceed = () => {
     if (step === 0) {
-      updateSettings({ currency, secondCurrency: second === currency ? null : second });
-      return next();
+      return saveThen(() => updateSettings({ currency, secondCurrency: second === currency ? null : second }), next);
     }
     if (step === 1) {
       // For now, "Full picture" turns the daily reminder on; other choices leave it as it is.
-      updateSettings(mode === 'full' ? { mode, reminderOn: true } : { mode });
-      return next();
+      return saveThen(() => updateSettings(mode === 'full' ? { mode, reminderOn: true } : { mode }), next);
     }
     setTried(true);
     const chosen = wantsBudgets ? budgetIds.filter((id) => shown[id]) : [];
@@ -73,14 +102,14 @@ export default function Setup() {
       const name = categories.find((k) => k.id === missing)?.name ?? 'this category';
       return announceError(`Enter a monthly budget for ${name}`, { current: fieldRefs.current[missing] });
     }
-    for (const cat of categories) {
+    const changes = categories.flatMap((cat) => {
       const hidden = !shown[cat.id];
       const budget = chosen.includes(cat.id) ? parseAmount(amounts[cat.id] ?? '', curOf(cat.id)) : null;
-      if (hidden !== !!cat.hidden || budget !== null) {
-        saveCategory({ ...cat, hidden, ...(budget !== null ? { budget, budgetCurrency: curOf(cat.id) } : null) });
-      }
-    }
-    finish();
+      return hidden !== !!cat.hidden || budget !== null
+        ? [{ ...cat, hidden, ...(budget !== null ? { budget, budgetCurrency: curOf(cat.id) } : null) }]
+        : [];
+    });
+    return saveThen(() => Promise.all(changes.map((cat) => saveCategory(cat))), finish);
   };
 
   const toggleShown = (id: string) => {
@@ -100,7 +129,7 @@ export default function Setup() {
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: TARGET }}>
           {step > 0 ? (
             <Pressable
-              onPress={() => setStep(step - 1)}
+              onPress={() => go(step - 1).catch(() => toast({ message: 'Your progress couldn’t be saved. Try again.' }))}
               accessibilityRole="button"
               accessibilityLabel="Back to the previous step"
               style={{ width: TARGET, height: TARGET, alignItems: 'center', justifyContent: 'center', marginLeft: -space.s }}>
@@ -110,7 +139,7 @@ export default function Setup() {
             <View style={{ width: TARGET }} />
           )}
           <Pressable
-            onPress={next}
+            onPress={skip}
             accessibilityRole="button"
             accessibilityLabel={step < STEPS.length - 1 ? `Skip ${STEPS[step].toLowerCase()}` : 'Skip and finish'}
             hitSlop={8}
