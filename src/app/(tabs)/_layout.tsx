@@ -54,7 +54,7 @@ export default function TabsLayout() {
         <View
           accessible={false}
           aria-hidden
-          style={{ position: 'absolute', top: 0, left: 28, right: 28, height: 1, backgroundColor: hexAlpha(light.onBrand, 0.9), pointerEvents: 'none' }}
+          style={{ position: 'absolute', top: 0, left: 28, right: 28, height: 1, backgroundColor: hexAlpha(light.dock, 0.9), pointerEvents: 'none' }}
         />
         <TabTrigger name="index" href="/" asChild>
           <TabButton icon={IconHome} label="Home" />

@@ -36,7 +36,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
  * "I already have an account" stays on every slide so returning users never have to swipe.
  */
 export default function Welcome() {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
   const [width, setWidth] = useState(0);
@@ -73,7 +73,7 @@ export default function Welcome() {
 
   return (
     <BrandGradient style={{ flex: 1, paddingTop: insets.top + space.s, paddingBottom: insets.bottom + space.l }}>
-      <StatusBar style="light" />
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: space.xl, minHeight: TARGET }}>
         <Wordmark onBrand />
         {last ? null : (
@@ -164,7 +164,7 @@ export default function Welcome() {
           style={({ pressed }) => ({
             minHeight: 56,
             borderRadius: radius.pill,
-            backgroundColor: pressed ? c.onBrandSoft : c.onBrand,
+            backgroundColor: pressed ? c.welcomeButtonPressed : c.welcomeButton,
             alignItems: 'center',
             justifyContent: 'center',
           })}>

@@ -17,9 +17,9 @@ colors:
   accent-tint: "#E6E9FF"
   on-brand: "#FFFFFF"
   on-brand-soft: "#E6E9FF"
-  pop: "#D0A958"
+  pop: "#AB8430"
   pop-on-ground: "#876826"
-  pop-on-brand: "#E9D7B1"
+  pop-on-brand: "#876826"
   badge: "#F7EFDD"
   on-badge: "#7A5D22"
   burgundy: "#A74B31"
@@ -213,18 +213,18 @@ Colour is rationed. Indigo is the brand and the primary action; indigo light mar
 
 ## Colors
 
-The app uses the Tito web app's palette (expenses.titofinance.com, `css/style.css`): Tito indigo on a warm cream base, gold as the one pop, clay for over budget. The web app has no dark mode; the app's dark mode is built from the brand on deep indigo. Where a web colour is too light to read as text on its background, a deeper (or, in dark mode, lighter) shade of the same hue is used for text only; see **Text-only shades** below. `scripts/check-contrast.mjs` checks every pair.
+The app uses the Tito web app's palette (expenses.titofinance.com, `css/style.css`): Tito indigo on a warm cream base, gold as the one pop, clay for over budget. **Light mode looks like the web app:** the hero card and onboarding are white fading to warm cream (#FFFFFF → #F4EFE5, a faint indigo pale glow top-right, no flare or sheen) with ink text; glass cards are plain white cards with a #E5DFD2 edge; Quick add and Latest are white panels; buttons are indigo with #F4EFE5 labels (the onboarding button too); the toast is ink #1A1815 with cream text; the pace line is indigo light. The web app has no dark mode; the app's dark mode keeps the indigo gradient hero, glass cards and white button labels, built from the brand on deep indigo. Where a web colour is too light to read as text on its background, a deeper (or, in dark mode, lighter) shade of the same hue is used for text only; see **Text-only shades** below. `scripts/check-contrast.mjs` checks every pair.
 
 ### Primary
-- **Brand gradient** (tab heroes and onboarding): a static diagonal from **Deep Indigo** (#1A1D4F, top left) through **Indigo** (#272C77) to **Indigo Light** (#353CA0, bottom right), the same in both modes, with an **Indigo Pale** (#E6E9FF) glow at 22% (14% dark) in the text-free top-right corner and a faint white sheen bottom-left. Heroes add a white **flare** (55% at the corner, fading to 0 within 32% of the box) in the same corner; no text sits there. On the Home header a 28px band at the bottom fades to indigo pale in light mode (to the deep indigo ground in dark mode); no content ever sits in that band. Drawn by `BrandGradient` with react-native-svg; the gradient itself never animates (on onboarding a separate soft glow drifts behind the illustration; see Motion).
+- **Brand gradient** (tab heroes and onboarding, dark mode; light mode uses the white-to-cream hero above): a static diagonal from **Deep Indigo** (#1A1D4F, top left) through **Indigo** (#272C77) to **Indigo Light** (#353CA0, bottom right), the same in both modes, with an **Indigo Pale** (#E6E9FF) glow at 22% (14% dark) in the text-free top-right corner and a faint white sheen bottom-left. Heroes add a white **flare** (55% at the corner, fading to 0 within 32% of the box) in the same corner; no text sits there. On the Home header a 28px band at the bottom fades to indigo pale in light mode (to the deep indigo ground in dark mode); no content ever sits in that band. Drawn by `BrandGradient` with react-native-svg; the gradient itself never animates (on onboarding a separate soft glow drifts behind the illustration; see Motion).
 - **Indigo** (#272C77, brand / button): the primary button and the dock's + in light mode; pressed lifts to **Indigo Light**.
 - **Indigo Light** (#353CA0, accent): links, the active tab, progress fills, the focused field border and selection outlines, on the light ground. In dark mode text needs more light, so the accent lifts to **#9599DC**; the dark primary button is **#5E65CA**, an indigo that keeps its white label at 5.0:1 and still stands 3:1 off the dark surface.
 - **Indigo Pale** (#E6E9FF): tints behind selected items and the secondary button, the gradient's glow, the pace line, the toast's Undo, the avatar disc and secondary text on the gradient (`onBrandSoft`).
 
 ### The pop
-- **Gold** (`pop`): the ONE pop colour. The today dot on the pace line, the active onboarding indicator and the check on success toasts. Only on dark or indigo surfaces (gradient, glass, dark panels, toasts). Dark mode uses the web gold #C89B3C; light mode uses #D0A958, a touch lighter, so the dot still stands 3:1 off the brightest corner of the light gradient.
+- **Gold** (`pop`): the ONE pop colour. The today dot on the pace line, the active onboarding indicator and the check on success toasts. Only on dark or indigo surfaces (gradient, glass, dark panels, toasts). Dark mode uses the web gold #C89B3C; light mode uses #AB8430, a touch deeper, so the dot stands 3:1 on the white hero.
 - **Deep Gold** (#876826, `popOnGround`): the pop on cream and white: the mark above the selected Reports bar and the wordmark dot on light grounds. In dark mode it is the web gold itself.
-- **Pale Gold** (#E9D7B1 light, #DEC48C dark, `popOnBrand`): the pop as text on glass cards (the % chip on the onboarding pace card).
+- **`popOnBrand`** (#876826 light, pale gold #DEC48C dark): the pop as text on glass cards (the % chip on the onboarding pace card).
 - **% badges:** deep gold #7A5D22 on a gold tint #F7EFDD (light); #D9B15A on #3A3326 (dark).
 
 ### Warning
@@ -246,7 +246,7 @@ Web colours that fail WCAG AA as text where the app uses them, and the shade use
 | Ink mute #8A8278 | cream, white, warm surface | 3.3–3.8 | #736C64 | 4.5–5.2 |
 | Gold #C89B3C | cream, white, warm surface | 2.2–2.6 | #876826 (`popOnGround`) | 4.5–5.2 |
 | Gold #C89B3C | its badge tint | under 3 | #7A5D22 (`onBadge`) | 4.5+ |
-| Gold #C89B3C | glass cards on the gradient | 2.5 light / 3.0 dark | #E9D7B1 light, #DEC48C dark (`popOnBrand`) | 4.5 |
+| Gold #C89B3C | white cards (light), glass on the gradient (dark) | 2.6 / 3.0 | #876826 light, #DEC48C dark (`popOnBrand`) | 5.2 / 4.5 |
 | Clay #C75D3F | cream, white, warm surface, clay tint | 3.3–4.2 | #A74B31 | 4.5+ |
 
 The web's ink mute #8A8278 is still used, unchanged, for field borders and the switch track, where 3:1 is the bar.
@@ -378,4 +378,4 @@ This version replaces the earlier navy-ivory-gold palette and the Manrope + Frau
 
 ## Change note (web app palette, 2026-11-30)
 
-Colours only: the app now uses the Tito web app's palette (indigo, indigo light, indigo pale, gold, clay, the warm cream base and the web's category colours), with a dark mode built from the brand on deep indigo. Layout, spacing, sizes, type, motion and components are unchanged. This brings the app back in line with PRODUCT.md's Brand Commitments (Tito indigo, clay and gold).
+Colours only: the app now uses the Tito web app's palette (indigo, indigo light, indigo pale, gold, clay, the warm cream base and the web's category colours), and light mode looks like the web app (white and cream hero, white cards and panels, ink text, indigo buttons), with a dark mode built from the brand on deep indigo. Layout, spacing, sizes, type, motion and components are unchanged; the hero, Quick add/Latest panels and the onboarding glass no longer force one palette, so they follow light or dark. This brings the app back in line with PRODUCT.md's Brand Commitments (Tito indigo, clay and gold).

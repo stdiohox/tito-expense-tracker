@@ -7,7 +7,10 @@ import type { CategoryIcon } from '@/domain/types';
  * indigo #272C77 (brand, primary buttons), indigo light #353CA0 (pressed, links, active tab,
  * progress), indigo pale #E6E9FF (tints, selection), gold #C89B3C (the ONE pop: today, active dots,
  * % badges, success), clay #C75D3F for over budget and errors (always with words), on a warm cream
- * base. The web app has no dark mode; ours is built from the brand on deep indigo #12143A.
+ * base. Light mode looks like the web app: the hero and onboarding are white and warm cream with ink
+ * text, glass cards are plain white cards with a hairline edge (glass.tint 1, no frost or flare), and
+ * panels follow the scheme. The web app has no dark mode; ours keeps the indigo gradient hero and is
+ * built from the brand on deep indigo #12143A.
  * Where a web colour is too light to read as text, a deeper shade of the same hue is used for text
  * only (DESIGN.md lists them). Every text and indicator pair here is checked by
  * scripts/check-contrast.mjs (WCAG AA).
@@ -71,7 +74,10 @@ export type Palette = {
   toast: string;
   onToast: string;
   toastAction: string;
-  /** Label on the white onboarding button (indigo in both schemes). */
+  /** The onboarding button: indigo with a cream label in light mode (like the web app), a white pill
+   * with an indigo label on the gradient in dark mode. */
+  welcomeButton: string;
+  welcomeButtonPressed: string;
   onWelcomeButton: string;
   /** Switch thumb. */
   thumb: string;
@@ -99,24 +105,24 @@ export const light: Palette = {
   line: '#E5DFD2',
   fieldBorder: '#8A8278',
   switchOff: '#8A8278',
-  brand: '#272C77',
-  brandStart: '#1A1D4F',
-  brandMid: '#272C77',
-  brandEnd: '#353CA0',
+  brand: '#FFFFFF',
+  brandStart: '#FFFFFF',
+  brandMid: '#FFFFFF',
+  brandEnd: '#F4EFE5',
   brandGlow: '#E6E9FF',
-  brandFade: '#E6E9FF',
-  onBrand: '#FFFFFF',
-  onBrandSoft: '#E6E9FF',
-  glassTint: '#1A1D4F',
-  glassEdge: '#FFFFFF',
+  brandFade: '#FAF6F0',
+  onBrand: '#1A1815',
+  onBrandSoft: '#4A453E',
+  glassTint: '#FFFFFF',
+  glassEdge: '#E5DFD2',
   accent: '#353CA0',
   button: '#272C77',
-  onButton: '#FFFFFF',
+  onButton: '#F4EFE5',
   buttonPressed: '#353CA0',
   accentTint: '#E6E9FF',
-  pop: '#D0A958',
+  pop: '#AB8430',
   popOnGround: '#876826',
-  popOnBrand: '#E9D7B1',
+  popOnBrand: '#876826',
   badge: '#F7EFDD',
   onBadge: '#7A5D22',
   burgundy: '#A74B31',
@@ -124,19 +130,21 @@ export const light: Palette = {
   danger: '#A74B31',
   dangerTint: '#F5E2D9',
   barMuted: '#8489CD',
-  chartLine: '#E6E9FF',
-  chartGhost: 'rgba(255,255,255,0.45)',
-  toast: '#1A1D4F',
-  onToast: '#FFFFFF',
+  chartLine: '#353CA0',
+  chartGhost: 'rgba(26,24,21,0.35)',
+  toast: '#1A1815',
+  onToast: '#FAF6F0',
   toastAction: '#E6E9FF',
-  onWelcomeButton: '#272C77',
+  welcomeButton: '#272C77',
+  welcomeButtonPressed: '#353CA0',
+  onWelcomeButton: '#F4EFE5',
   thumb: '#FFFFFF',
-  fabShadow: '#1A1D4F',
+  fabShadow: '#1A1815',
   toastShadow: '#000000',
   focusRing: '#353CA0',
   dock: '#FFFFFF',
-  avatar: '#E6E9FF',
-  onAvatar: '#1A1D4F',
+  avatar: '#272C77',
+  onAvatar: '#F4EFE5',
   scrim: '#1A1815',
 };
 
@@ -180,6 +188,8 @@ export const dark: Palette = {
   toast: '#252963',
   onToast: '#FFFFFF',
   toastAction: '#E6E9FF',
+  welcomeButton: '#FFFFFF',
+  welcomeButtonPressed: '#E6E9FF',
   onWelcomeButton: '#272C77',
   thumb: '#FFFFFF',
   fabShadow: '#000000',
@@ -199,12 +209,12 @@ export const dark: Palette = {
 export const brandGradient = {
   mid: { light: 0.45, dark: 0.5 },
   glow: { light: 0.22, dark: 0.14 },
-  sheen: { light: 0.06, dark: 0.04 },
+  sheen: { light: 0, dark: 0.04 },
   /**
    * Optional white flare in the top-right corner (screen heroes): peak opacity, fading to 0 at
    * flareRadius of the box. Heroes keep text out of that corner, so text contrast is unaffected.
    */
-  flare: { light: 0.55, dark: 0.45 },
+  flare: { light: 0, dark: 0.45 },
   flareRadius: 0.32,
   fade: 28,
 } as const;
@@ -215,9 +225,9 @@ export const brandGradient = {
  * gradient (check-contrast.mjs); the frosted look also comes from the edge and a top highlight.
  */
 export const glass = {
-  tint: { light: 0.25, dark: 0.3 },
-  frost: { light: 0.1, dark: 0.1 },
-  edge: { light: 0.32, dark: 0.28 },
+  tint: { light: 1, dark: 0.3 },
+  frost: { light: 0, dark: 0.1 },
+  edge: { light: 1, dark: 0.28 },
 } as const;
 
 /**

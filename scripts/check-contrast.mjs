@@ -60,8 +60,8 @@ for (const [scheme, p] of [['light', block('light')], ['dark', block('dark')]]) 
   check(`${scheme} onBadge on badge (% badge)`, p.onBadge, p.badge, 4.5);
   check(`${scheme} onToast on toast`, p.onToast, p.toast, 4.5);
   check(`${scheme} toastAction on toast`, p.toastAction, p.toast, 4.5);
-  check(`${scheme} onWelcomeButton on onBrand (white pill)`, p.onWelcomeButton, p.onBrand, 4.5);
-  check(`${scheme} onWelcomeButton on onBrandSoft (pressed)`, p.onWelcomeButton, p.onBrandSoft, 4.5);
+  check(`${scheme} onWelcomeButton on welcomeButton`, p.onWelcomeButton, p.welcomeButton, 4.5);
+  check(`${scheme} onWelcomeButton on welcomeButtonPressed`, p.onWelcomeButton, p.welcomeButtonPressed, 4.5);
 
   // Non-text indicators.
   for (const bg of ['ground', 'surface']) check(`${scheme} primary button on ${bg} (non-text)`, p.button, p[bg], 3);
