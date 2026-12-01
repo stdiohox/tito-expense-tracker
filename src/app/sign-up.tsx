@@ -7,6 +7,7 @@ import { Button } from '@/components/button';
 import { announceError } from '@/components/announce';
 import { Field } from '@/components/field';
 import { T } from '@/components/text';
+import * as auth from '@/data/auth';
 import { useActions } from '@/data/store';
 import { space } from '@/theme/tokens';
 import { BrandGradient } from '@/components/brand-gradient';
@@ -27,11 +28,13 @@ export default function SignUp() {
 
 function SignUpScreen() {
   const insets = useSafeAreaInsets();
-  const { signIn, updateSettings } = useActions();
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { signIn, updateSettings, setSetupStep } = useActions();
+  const alive = useRef(true);
   useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
+    alive.current = false;
   }, []);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const [first, setFirst] = useState('');
   const [last, setLast] = useState('');
   const [email, setEmail] = useState('');
@@ -58,15 +61,55 @@ function SignUpScreen() {
     if (!EMAIL.test(email.trim())) return announceError('Enter a valid email', emailRef);
     if (password.length < 8) return announceError('Use at least 8 characters for the password', passwordRef);
     setBusy(true);
-    // Phase 2: Supabase Auth sign-up + email confirmation.
-    timer.current = setTimeout(() => {
-      updateSettings({ firstName: first.trim(), lastName: last.trim(), email: email.trim() })
-        .then(() => signIn({ newAccount: true }))
+    setFormError(null);
+    auth
+      .signUp({ firstName: first, lastName: last, email, password })
+      .then(async (r) => {
+        if (!r.ok) {
+          if (alive.current) {
+            setFormError(r.message);
+            setBusy(false);
+          }
+          return;
+        }
+        await updateSettings({ firstName: first.trim(), lastName: last.trim(), email: email.trim() });
+        if (r.needsConfirmation) {
+          // The account exists but isn't confirmed yet: setup runs after the first sign-in.
+          await setSetupStep(0);
+          if (alive.current) {
+            setSentTo(email.trim());
+            setBusy(false);
+          }
+          return;
+        }
+        await signIn({ newAccount: true });
         // New accounts go through the three-step setup, which ends on Home.
-        .then(() => router.replace('/setup'))
-        .catch(() => setBusy(false));
-    }, 500);
+        router.replace('/setup');
+      })
+      .catch(() => {
+        if (alive.current) {
+          setFormError('Something went wrong. Try again in a moment.');
+          setBusy(false);
+        }
+      });
   };
+
+  if (sentTo) {
+    return (
+      <View style={{ flex: 1, paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.l }}>
+        <View style={{ flex: 1, gap: space.l }}>
+          <T variant="largeTitle" accessibilityRole="header">
+            Check your email
+          </T>
+          <T variant="body" tone="inkSoft">
+            We sent a link to {sentTo}. Open it to confirm your account, then come back and sign in. It can take a few
+            minutes; check spam too.
+          </T>
+        </View>
+        <Button label="Go to sign in" onPress={() => router.replace({ pathname: '/sign-in', params: { email: sentTo } })} />
+      </View>
+    );
+  }
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: 'transparent' }} behavior="padding">
@@ -81,6 +124,11 @@ function SignUpScreen() {
         <Field ref={lastRef} label="Last name" value={last} onChangeText={setLast} autoComplete="family-name" textContentType="familyName" error={errors.last} />
         <Field ref={emailRef} label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" error={errors.email} />
         <Field ref={passwordRef} label="Password" value={password} onChangeText={setPassword} secure autoComplete="new-password" textContentType="newPassword" error={errors.password} hint="At least 8 characters" />
+        {formError ? (
+          <T variant="sub" tone="danger" accessibilityLiveRegion="polite" accessibilityRole="alert">
+            {formError}
+          </T>
+        ) : null}
         <T variant="sub" tone="inkMute">
           By creating an account you agree to the Terms and Privacy Policy.
         </T>

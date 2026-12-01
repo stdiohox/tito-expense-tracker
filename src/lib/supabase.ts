@@ -1,5 +1,3 @@
-import 'expo-sqlite/localStorage/install';
-
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
@@ -18,17 +16,23 @@ import { AppState, Platform } from 'react-native';
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-export const supabase: SupabaseClient | null =
-  url && key
-    ? createClient(url, key, {
-        auth: {
-          storage: localStorage,
-          autoRefreshToken: true,
-          persistSession: true,
-          detectSessionInUrl: false,
-        },
-      })
-    : null;
+function makeClient(): SupabaseClient | null {
+  if (!url || !key) return null;
+  // Installs a localStorage backed by expo-sqlite (a no-op where the platform has one). Loaded only
+  // when Supabase is configured, so tests and key-less runs never touch it.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require('expo-sqlite/localStorage/install');
+  return createClient(url, key, {
+    auth: {
+      storage: globalThis.localStorage,
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: false,
+    },
+  });
+}
+
+export const supabase: SupabaseClient | null = makeClient();
 
 export const isSupabaseConfigured = supabase !== null;
 

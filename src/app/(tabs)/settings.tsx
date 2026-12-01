@@ -14,6 +14,7 @@ import { useTabBarClearance } from '@/components/tab-bar';
 import { T } from '@/components/text';
 import { Wordmark } from '@/components/wordmark';
 import { useToast } from '@/components/toast';
+import { signOut as endSession } from '@/data/auth';
 import { fullName, useActions, useStore } from '@/data/store';
 import type { AppearanceMode } from '@/domain/types';
 import { radius, space } from '@/theme/tokens';
@@ -138,7 +139,8 @@ export default function Settings() {
           tone="accent"
           onPress={() => {
             // Your expenses stay on this phone; signing back in shows them again.
-            signOut()
+            endSession()
+              .then(() => signOut())
               .then(() => router.replace('/welcome'))
               .catch(() => toast({ message: 'You couldn’t be signed out. Try again.' }));
           }}
