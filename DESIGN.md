@@ -362,3 +362,10 @@ The app tried the Tito web app's indigo, gold and cream palette (PR #5) and has 
 - The onboarding button is royal with a white label in light mode; the avatar is a royal disc with white initials.
 - Every pair is checked by scripts/check-contrast.mjs (194 pairs, all AA).
 
+## Change note (in-between blue, 2026-12-01)
+
+The light-mode gradient sits between the first navy one and the sky one:
+- **Hero card and onboarding:** a medium blue gradient, #2A3FC0 → electric #2F5BE7 → #3F6FE6, with white text, soft text #EFF4FF, navy-tinted glass (32%, 10% frost) and mint as the pop; the icy corner glow is gentler (8%) so white text stays at AA everywhere. The onboarding button is a white pill with a royal label.
+- **Form screens** (sign in, create account, reset password, setup): a pale blue-mist gradient, #F5F9FF → #EAF2FE (`pale` on BrandGradient), with navy text, so long forms stay easy to read.
+- Dark mode is unchanged. 201 contrast pairs pass (scripts/check-contrast.mjs also checks form text on the pale gradient).
+

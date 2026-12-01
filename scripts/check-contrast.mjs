@@ -97,6 +97,13 @@ for (const [scheme, p] of [['light', block('light')], ['dark', block('dark')]]) 
   check(`${scheme} avatar initials (onAvatar on avatar)`, p.onAvatar, p.avatar, 4.5);
   worst(`${scheme} avatar disc on brand gradient (non-text)`, p.avatar, pts, 3);
 
+  // Form screens on the pale gradient (always light): text against its darkest stop.
+  if (scheme === 'light') for (const fg of ['ink', 'inkSoft', 'inkMute', 'accent', 'danger']) check(`${scheme} ${fg} on the pale gradient (paleEnd)`, p[fg], p.paleEnd, 4.5);
+  if (scheme === 'light') {
+    check(`${scheme} primary button on the pale gradient (non-text)`, p.button, p.paleEnd, 3);
+    check(`${scheme} field border on the pale gradient (non-text)`, p.fieldBorder, p.paleEnd, 3);
+  }
+
   // Category icons on their discs, over each surface a disc sits on.
   cats.forEach(([, l, d], i) => {
     const fg = scheme === 'light' ? l : d;

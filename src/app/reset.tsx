@@ -17,7 +17,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function Reset() {
   return (
     <AppearanceProvider mode="light">
-      <BrandGradient style={{ flex: 1 }}>
+      <BrandGradient pale style={{ flex: 1 }}>
         <ResetScreen />
       </BrandGradient>
     </AppearanceProvider>

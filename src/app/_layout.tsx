@@ -127,12 +127,12 @@ function Navigation() {
  */
 function Routes({ screenOptions, sheet }: { screenOptions: object; sheet: object }) {
   const { signedIn, setupStep } = useStore();
-  // Signed-out screens are always light, on the onboarding gradient (white at the top).
+  // Signed-out form screens are always light, on the pale blue-mist gradient.
   const quiet = {
     headerTitle: '',
     headerTintColor: light.accent,
-    headerStyle: { backgroundColor: light.brandStart },
-    contentStyle: { backgroundColor: light.brandStart },
+    headerStyle: { backgroundColor: light.paleStart },
+    contentStyle: { backgroundColor: light.paleStart },
   };
   return (
     <Stack screenOptions={screenOptions}>
