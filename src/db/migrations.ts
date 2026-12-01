@@ -94,6 +94,13 @@ export const MIGRATIONS: readonly Migration[] = [
     // straight to the month's rows in that currency.
     sql: `CREATE INDEX expenses_currency_day ON expenses (currency, day);`,
   },
+  {
+    version: 3,
+    name: 'settings get a version, for sync',
+    // Sync (Phase 2B) applies a change only when its version is higher than the other copy's, as
+    // expenses and categories already do.
+    sql: `ALTER TABLE settings ADD COLUMN version INTEGER NOT NULL DEFAULT 1;`,
+  },
 ];
 
 export const LATEST_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;

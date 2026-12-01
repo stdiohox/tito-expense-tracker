@@ -28,6 +28,15 @@ Source of truth for scope: `proposals/tito-expense-app/PLAN.md` in the Koret Tec
 - [ ] Aggregates (month totals, by category, by day) in SQL with an index on `day`, not in JS over all rows
 - [ ] Parse DB/CSV rows through validating `toDayKey`/`toMonthKey` constructors (branded types)
 - [ ] Delete account calls the Edge Function, with an error path; sign-in/up get real error states
+- [x] Supabase schema + RLS, push/pull functions (supabase/migrations/0001), real sign-up/sign-in/reset/sign-out
+- [x] Confirmation email link opens the app (titoexpenses://auth-callback), not the website
+- [ ] Password reset link opens the app, with a "set a new password" screen
+
+## Before launch (accounts and email)
+- [ ] Fallback web page for a confirmation link tapped on a computer or a phone without TET ("Your account is confirmed: open TET on your phone to sign in"); add its https address to Supabase Redirect URLs
+- [ ] Own email sender in Supabase (Authentication > Emails > SMTP Settings: e.g. Resend, Postmark, Brevo or the Tito Finance provider), so emails arrive in seconds from our address with no hourly cap
+- [ ] If TET ships on the web too: add the web app's https address to Supabase Redirect URLs and handle the link there
+- Note: testing the email link in Expo Go needs `npx expo start --tunnel` (Supabase refuses links to raw IP addresses); the store app's titoexpenses:// link already passes
 
 ## Check on real devices (no simulator on this Mac)
 - [ ] iOS: Home header runs under the status bar; tab content insets; toast clears the dock

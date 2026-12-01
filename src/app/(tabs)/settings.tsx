@@ -24,7 +24,7 @@ export default function Settings() {
   const { c } = useTheme();
   const clearance = useTabBarClearance();
   const { settings } = useStore();
-  const { updateSettings, signOut, loadStressData } = useActions();
+  const { updateSettings, signOut, loadStressData, syncNow } = useActions();
   const toast = useToast();
   const set = (patch: Parameters<typeof updateSettings>[0]) =>
     updateSettings(patch).catch(() => toast({ message: 'That setting couldn’t be saved. Try again.' }));
@@ -138,8 +138,10 @@ export default function Settings() {
           label="Sign out"
           tone="accent"
           onPress={() => {
-            // Your expenses stay on this phone; signing back in shows them again.
-            endSession()
+            // Your expenses stay on this phone; signing back in shows them again. Anything not yet
+            // sent goes up first (up to 5 seconds, so signing out offline still works).
+            Promise.race([syncNow().catch(() => {}), new Promise((done) => setTimeout(done, 5_000))])
+              .then(() => endSession())
               .then(() => signOut())
               .then(() => router.replace('/welcome'))
               .catch(() => toast({ message: 'You couldn’t be signed out. Try again.' }));

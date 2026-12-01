@@ -11,6 +11,7 @@ import { ToastProvider } from '@/components/toast';
 import { CurrencyViewProvider } from '@/data/currency-view';
 import { MonthProvider } from '@/data/month';
 import { StoreProvider, useStore, useStoreStatus } from '@/data/store';
+import { SyncRunner } from '@/data/sync-runner';
 import { startCrashReporting } from '@/lib/crash-reporting';
 import { installGlobalErrorHandlers } from '@/lib/report';
 import { fonts, light } from '@/theme/tokens';
@@ -70,6 +71,7 @@ function ThemedApp() {
   }, [appearance]);
   return (
     <AppearanceProvider mode={appearance}>
+      <SyncRunner />
       <Navigation />
     </AppearanceProvider>
   );
