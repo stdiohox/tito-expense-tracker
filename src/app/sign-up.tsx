@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import * as Linking from 'expo-linking';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -63,7 +64,8 @@ function SignUpScreen() {
     setBusy(true);
     setFormError(null);
     auth
-      .signUp({ firstName: first, lastName: last, email, password })
+      // The email's link opens the app (auth-callback), never the website.
+      .signUp({ firstName: first, lastName: last, email, password, redirectTo: Linking.createURL('auth-callback') })
       .then(async (r) => {
         if (!r.ok) {
           if (alive.current) {

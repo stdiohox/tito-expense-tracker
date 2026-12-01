@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { authMessage, sendPasswordReset, signIn, signOut, signUp } from '../auth';
+import { authMessage, completeFromLink, parseAuthLink, sendPasswordReset, signIn, signOut, signUp } from '../auth';
 
 /** A loosely typed mock: these fakes answer with plain objects shaped like Supabase's replies. */
 const mock = () => jest.fn<(...args: unknown[]) => Promise<unknown>>();
@@ -102,5 +102,35 @@ describe('error messages', () => {
   it('falls back to a calm sentence', () => {
     expect(authMessage({ message: 'weird' })).toBe('Something went wrong. Try again in a moment.');
     expect(authMessage(null)).toBe('Something went wrong. Try again in a moment.');
+  });
+});
+
+describe('the confirmation link', () => {
+  it('reads tokens from the fragment or the query string', () => {
+    expect(parseAuthLink('titoexpenses://auth-callback#access_token=a.b&refresh_token=r1&type=signup&expires_in=3600')).toEqual({ accessToken: 'a.b', refreshToken: 'r1', type: 'signup' });
+    expect(parseAuthLink('exp://192.168.0.2:8081/--/auth-callback?access_token=x&refresh_token=y')).toEqual({ accessToken: 'x', refreshToken: 'y', type: '' });
+  });
+
+  it('reads an error, and ignores a link with nothing in it', () => {
+    expect(parseAuthLink('titoexpenses://auth-callback#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid')).toEqual({ error: 'otp_expired' });
+    expect(parseAuthLink('titoexpenses://auth-callback')).toBeNull();
+  });
+
+  it('starts the session and says a sign-up is a first sign-in', async () => {
+    const setSession = mock().mockResolvedValue({ data: { user: { id: 'u1', email: 'ada@x.co', user_metadata: {} } }, error: null });
+    const client = fakeClient();
+    (client as unknown as { auth: Record<string, unknown> }).auth.setSession = setSession;
+    const r = await completeFromLink('titoexpenses://auth-callback#access_token=a&refresh_token=r&type=signup', client);
+    expect(setSession).toHaveBeenCalledWith({ access_token: 'a', refresh_token: 'r' });
+    expect(r).toEqual({ ok: true, firstSignIn: true, profile: { firstName: 'Ada', lastName: 'Obi', email: 'ada@x.co' } });
+  });
+
+  it('explains an expired link without calling the server', async () => {
+    const setSession = mock();
+    const client = fakeClient();
+    (client as unknown as { auth: Record<string, unknown> }).auth.setSession = setSession;
+    const r = await completeFromLink('titoexpenses://auth-callback#error=access_denied&error_code=otp_expired', client);
+    expect(r).toEqual({ ok: false, message: expect.stringContaining('expired') });
+    expect(setSession).not.toHaveBeenCalled();
   });
 });

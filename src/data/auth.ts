@@ -31,7 +31,14 @@ export function authMessage(error: { message?: string; code?: string; status?: n
   return 'Something went wrong. Try again in a moment.';
 }
 
-export type SignUpInput = { firstName: string; lastName: string; email: string; password: string };
+export type SignUpInput = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  /** Where the confirmation link sends people: the app's auth-callback screen (see confirmLink). */
+  redirectTo?: string;
+};
 
 /**
  * Creates the account. The first and last name go into the user's metadata, and the database copies
@@ -44,7 +51,10 @@ export async function signUp(input: SignUpInput, client: Client = supabase): Pro
     const { data, error } = await client.auth.signUp({
       email: input.email.trim(),
       password: input.password,
-      options: { data: { first_name: input.firstName.trim(), last_name: input.lastName.trim() } },
+      options: {
+        data: { first_name: input.firstName.trim(), last_name: input.lastName.trim() },
+        ...(input.redirectTo ? { emailRedirectTo: input.redirectTo } : {}),
+      },
     });
     if (error) return { ok: false, message: authMessage(error) };
     // Supabase answers an already-registered, confirmed email with a user that has no identities
@@ -66,17 +76,81 @@ export async function signIn(email: string, password: string, client: Client = s
   try {
     const { data, error } = await client.auth.signInWithPassword({ email: email.trim(), password });
     if (error || !data.user) return { ok: false, message: authMessage(error) };
-    const user = data.user;
-    const meta = (user.user_metadata ?? {}) as { first_name?: string; last_name?: string };
-    let firstName = meta.first_name ?? '';
-    let lastName = meta.last_name ?? '';
-    // The profile row is the source of truth once it exists (the name can change there later).
-    const { data: row } = await client.from('profiles').select('first_name, last_name').eq('id', user.id).maybeSingle();
-    if (row) {
-      firstName = (row as { first_name?: string }).first_name || firstName;
-      lastName = (row as { last_name?: string }).last_name || lastName;
+    return { ok: true, profile: await loadProfile(client, data.user, email.trim()) };
+  } catch {
+    return { ok: false, message: OFFLINE };
+  }
+}
+
+type User = { id: string; email?: string; user_metadata?: Record<string, unknown> };
+
+/** The account's name (the profile row wins over the sign-up metadata) and email. */
+async function loadProfile(client: NonNullable<Client>, user: User, fallbackEmail = ''): Promise<Profile> {
+  const meta = (user.user_metadata ?? {}) as { first_name?: string; last_name?: string };
+  let firstName = meta.first_name ?? '';
+  let lastName = meta.last_name ?? '';
+  // The profile row is the source of truth once it exists (the name can change there later).
+  const { data: row } = await client.from('profiles').select('first_name, last_name').eq('id', user.id).maybeSingle();
+  if (row) {
+    firstName = (row as { first_name?: string }).first_name || firstName;
+    lastName = (row as { last_name?: string }).last_name || lastName;
+  }
+  return { firstName, lastName, email: user.email ?? fallbackEmail };
+}
+
+/**
+ * Reads what Supabase put on the link it opened the app with, after the user tapped the link in
+ * their email: tokens (`#access_token=…&refresh_token=…&type=signup`) or an error
+ * (`#error=…&error_code=otp_expired&error_description=…`), in the fragment or the query string.
+ */
+export function parseAuthLink(url: string): { accessToken: string; refreshToken: string; type: string } | { error: string } | null {
+  const params = new Map<string, string>();
+  const take = (part: string | undefined) => {
+    if (!part) return;
+    for (const pair of part.split('&')) {
+      const i = pair.indexOf('=');
+      if (i <= 0) continue;
+      try {
+        params.set(decodeURIComponent(pair.slice(0, i)), decodeURIComponent(pair.slice(i + 1).replace(/\+/g, ' ')));
+      } catch {
+        // A malformed pair is ignored.
+      }
     }
-    return { ok: true, profile: { firstName, lastName, email: user.email ?? email.trim() } };
+  };
+  const hash = url.indexOf('#');
+  const query = url.indexOf('?');
+  take(query >= 0 ? url.slice(query + 1, hash > query ? hash : undefined) : undefined);
+  take(hash >= 0 ? url.slice(hash + 1) : undefined);
+  const code = params.get('error_code') ?? params.get('error');
+  if (code) return { error: code };
+  const accessToken = params.get('access_token');
+  const refreshToken = params.get('refresh_token');
+  if (accessToken && refreshToken) return { accessToken, refreshToken, type: params.get('type') ?? '' };
+  return null;
+}
+
+/**
+ * Finishes signing in from the link in a confirmation email: starts the session with the link's
+ * tokens and returns the account's name and email. `firstSignIn` is true for a sign-up
+ * confirmation, so the app can run setup.
+ */
+export async function completeFromLink(url: string, client: Client = supabase): Promise<AuthResult<{ profile: Profile; firstSignIn: boolean }>> {
+  if (!client) return { ok: false, message: 'Accounts aren’t set up in this build.' };
+  const link = parseAuthLink(url);
+  if (!link) return { ok: false, message: 'This link isn’t complete. Open the newest email from us and tap the link again, or sign in.' };
+  if ('error' in link) {
+    return {
+      ok: false,
+      message:
+        link.error === 'otp_expired'
+          ? 'This link has expired or was already used. If you confirmed already, just sign in.'
+          : 'This link didn’t work. Sign in, or create the account again to get a new link.',
+    };
+  }
+  try {
+    const { data, error } = await client.auth.setSession({ access_token: link.accessToken, refresh_token: link.refreshToken });
+    if (error || !data.user) return { ok: false, message: authMessage(error) };
+    return { ok: true, profile: await loadProfile(client, data.user), firstSignIn: link.type === 'signup' };
   } catch {
     return { ok: false, message: OFFLINE };
   }
