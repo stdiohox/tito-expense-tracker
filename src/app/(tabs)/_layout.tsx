@@ -5,6 +5,7 @@ import { forwardRef, type ComponentRef } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { GradientFill } from '@/components/gradient-fill';
 import { STROKE } from '@/components/icons';
 import { TAB_BAR, useKeyboardOpen } from '@/components/tab-bar';
 import { T } from '@/components/text';
@@ -99,10 +100,14 @@ function AddDockButton() {
               height: ADD_SIZE,
               borderRadius: radius.pill,
               backgroundColor: pressed ? light.buttonPressed : light.button,
+              overflow: 'hidden',
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <IconPlus size={26} color={light.onButton} strokeWidth={2.25} />
+            {pressed ? null : <GradientFill from={light.button} to={light.barEnd} diagonal />}
+            <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+              <IconPlus size={26} color={light.onButton} strokeWidth={2.25} />
+            </View>
           </View>
         )}
       </Pressable>

@@ -7,9 +7,9 @@ import type { CategoryIcon } from '@/domain/types';
  * indigo #272C77 (brand, primary buttons), indigo light #353CA0 (pressed, links, active tab,
  * progress), indigo pale #E6E9FF (tints, selection), gold #C89B3C (the ONE pop: today, active dots,
  * % badges, success), clay #C75D3F for over budget and errors (always with words), on a warm cream
- * base. Light mode looks like the web app: the hero and onboarding are white and warm cream with ink
- * text, glass cards are plain white cards with a hairline edge (glass.tint 1, no frost or flare), and
- * panels follow the scheme. The web app has no dark mode; ours keeps the indigo gradient hero and is
+ * base. Light mode follows the web app with more depth: the hero and onboarding are a soft white to
+ * indigo pale gradient with a warm gold glow and ink text, glass cards are frosted white (62%) with a
+ * white edge, and cards and panels carry the web's soft shadow and hairline edge. The web app has no dark mode; ours keeps the indigo gradient hero and is
  * built from the brand on deep indigo #12143A.
  * Where a web colour is too light to read as text, a deeper shade of the same hue is used for text
  * only (DESIGN.md lists them). Every text and indicator pair here is checked by
@@ -93,6 +93,11 @@ export type Palette = {
   onAvatar: string;
   /** Dims the page behind a bottom sheet (used at 40%). */
   scrim: string;
+  /** Soft lift under white cards and panels (the web app's card shadow), as a CSS box-shadow. */
+  cardShadow: string;
+  /** Budget and progress fills: a left-to-right gradient, both ends 3:1 against the track (line). */
+  barStart: string;
+  barEnd: string;
 };
 
 export const light: Palette = {
@@ -107,20 +112,20 @@ export const light: Palette = {
   switchOff: '#8A8278',
   brand: '#FFFFFF',
   brandStart: '#FFFFFF',
-  brandMid: '#FFFFFF',
-  brandEnd: '#F4EFE5',
-  brandGlow: '#E6E9FF',
+  brandMid: '#F3F4FF',
+  brandEnd: '#E6E9FF',
+  brandGlow: '#F1DDAF',
   brandFade: '#FAF6F0',
   onBrand: '#1A1815',
   onBrandSoft: '#4A453E',
   glassTint: '#FFFFFF',
-  glassEdge: '#E5DFD2',
+  glassEdge: '#FFFFFF',
   accent: '#353CA0',
   button: '#272C77',
   onButton: '#F4EFE5',
   buttonPressed: '#353CA0',
   accentTint: '#E6E9FF',
-  pop: '#AB8430',
+  pop: '#A57F2E',
   popOnGround: '#876826',
   popOnBrand: '#876826',
   badge: '#F7EFDD',
@@ -146,6 +151,9 @@ export const light: Palette = {
   avatar: '#272C77',
   onAvatar: '#F4EFE5',
   scrim: '#1A1815',
+  cardShadow: '0px 1px 2px rgba(26,24,21,0.05), 0px 8px 24px rgba(26,24,21,0.07)',
+  barStart: '#272C77',
+  barEnd: '#6E75CF',
 };
 
 export const dark: Palette = {
@@ -199,6 +207,9 @@ export const dark: Palette = {
   avatar: '#E6E9FF',
   onAvatar: '#1A1D4F',
   scrim: '#000000',
+  cardShadow: '0px 1px 2px rgba(0,0,0,0.3), 0px 8px 24px rgba(0,0,0,0.28)',
+  barStart: '#7A80D6',
+  barEnd: '#B3B6EE',
 };
 
 /**
@@ -208,7 +219,7 @@ export const dark: Palette = {
  */
 export const brandGradient = {
   mid: { light: 0.45, dark: 0.5 },
-  glow: { light: 0.22, dark: 0.14 },
+  glow: { light: 0.55, dark: 0.14 },
   sheen: { light: 0, dark: 0.04 },
   /**
    * Optional white flare in the top-right corner (screen heroes): peak opacity, fading to 0 at
@@ -225,9 +236,9 @@ export const brandGradient = {
  * gradient (check-contrast.mjs); the frosted look also comes from the edge and a top highlight.
  */
 export const glass = {
-  tint: { light: 1, dark: 0.3 },
+  tint: { light: 0.62, dark: 0.3 },
   frost: { light: 0, dark: 0.1 },
-  edge: { light: 1, dark: 0.28 },
+  edge: { light: 0.9, dark: 0.28 },
 } as const;
 
 /**

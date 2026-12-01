@@ -5,6 +5,7 @@ import type { Category, CurrencyCode } from '@/domain/types';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
+import { GradientFill } from './gradient-fill';
 import { IconDisc } from './icon-disc';
 import { T } from './text';
 import { useProgress } from './use-progress';
@@ -43,7 +44,9 @@ export function BudgetChart({ lines, currency, monthKey }: { lines: BudgetLine[]
               </T>
             </View>
             <View style={{ height: 10, borderRadius: 5, backgroundColor: c.line, overflow: 'hidden' }}>
-              <View style={{ width: `${fill * 100}%`, height: '100%', borderRadius: 5, backgroundColor: over ? c.burgundy : c.accent }} />
+              <View style={{ width: `${fill * 100}%`, height: '100%', borderRadius: 5, overflow: 'hidden', backgroundColor: over ? c.burgundy : c.barStart }}>
+                {over ? null : <GradientFill from={c.barStart} to={c.barEnd} />}
+              </View>
             </View>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.s }}>
               <T variant="sub" tone="inkSoft" numeric>

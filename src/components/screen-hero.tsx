@@ -32,13 +32,14 @@ export function ScreenHero({
   /** Shown before the title on the same line (the small initials avatar on Home). */
   leading?: ReactNode;
 }) {
-  const { scheme } = useTheme();
+  const { c, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <View style={{ paddingTop: insets.top + space.s, paddingHorizontal: space.l }}>
       {/* The status bar now sits on the page's ground, not on the gradient. */}
       <FocusStatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <Reveal>
+        <View style={{ borderRadius: radius.xxl, boxShadow: c.cardShadow }}>
         <BrandGradient flare style={{ borderRadius: radius.xxl, paddingVertical: space.l }}>
           <View style={{ paddingHorizontal: space.l, gap: space.xs }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
@@ -51,6 +52,7 @@ export function ScreenHero({
           </View>
           {bleed}
         </BrandGradient>
+        </View>
         </Reveal>
     </View>
   );

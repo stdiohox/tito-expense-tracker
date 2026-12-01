@@ -170,6 +170,7 @@ Everything after commit `3529e3d` (README and architecture docs).
 **Web app colours** (branch `feature/nike-brand-colours`)
 - Colours only: the app uses the Tito web app's palette (expenses.titofinance.com). Indigo #272C77 for the brand and buttons, indigo light #353CA0 for links, the active tab and progress, indigo pale #E6E9FF for tints, gold #C89B3C as the one pop (in place of mint), clay for over budget, on a warm cream base, and the web's category colours on the icon discs. Dark mode is built from the brand on deep indigo #12143A. Where a web colour is too light to read as text (ink mute, gold and clay on cream), a deeper shade of the same hue is used for text only; DESIGN.md lists them. Every pair passes WCAG AA (190 checks). Layout, spacing, sizes, fonts and motion are unchanged.
 - Light mode looks like the web app: the hero card and onboarding are white and warm cream with ink text (no indigo gradient), cards and the Quick add and Latest panels are white, buttons are indigo with cream labels, and the toast is ink. Dark mode keeps the indigo gradient hero.
+- More depth, same screens and layout: the onboarding keeps its three slides but always uses the web look (also in dark mode); the hero is a soft white to indigo pale gradient with a warm glow, its cards are frosted glass, white cards and panels have the web's soft shadow and hairline edge, and budget bars and the + button are indigo gradients. 194 contrast checks pass.
 
 ## 4. What works fully vs. what is a placeholder
 

@@ -76,6 +76,8 @@ for (const [scheme, p] of [['light', block('light')], ['dark', block('dark')]]) 
   check(`${scheme} last-month line (inkMute) on surface (non-text)`, p.inkMute, p.surface, 3);
   check(`${scheme} selected bar on ground (non-text)`, p.button, p.ground, 3);
   check(`${scheme} progress fill on its track (non-text)`, p.accent, p.line, 3);
+  check(`${scheme} gradient bar start on its track (non-text)`, p.barStart, p.line, 3);
+  check(`${scheme} gradient bar end on its track (non-text)`, p.barEnd, p.line, 3);
   check(`${scheme} over-budget fill on its track (non-text)`, p.burgundy, p.line, 3);
   check(`${scheme} success mark (pop) on toast (non-text)`, p.pop, p.toast, 3);
   check(`${scheme} focusRing on ground (non-text)`, p.focusRing, p.ground, 3);

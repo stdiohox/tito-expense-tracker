@@ -33,7 +33,7 @@ export function Panel({
 function PanelBody({ title, action, children, style }: { title?: string; action?: ReactNode; children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
   return (
-    <View style={[{ backgroundColor: c.surface, borderRadius: radius.xxl, paddingHorizontal: space.l, paddingTop: title ? space.l : space.xs, paddingBottom: space.xs }, style]}>
+    <View style={[{ backgroundColor: c.surface, borderRadius: radius.xxl, borderWidth: 1, borderColor: c.line, boxShadow: c.cardShadow, paddingHorizontal: space.l, paddingTop: title ? space.l : space.xs, paddingBottom: space.xs }, style]}>
       {title ? (
         <View accessibilityRole="header" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m, minHeight: 28 }}>
           <T variant="title">{title}</T>
