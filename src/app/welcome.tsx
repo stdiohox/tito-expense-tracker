@@ -19,7 +19,7 @@ import { SafePart } from '@/components/route-error';
 import { T } from '@/components/text';
 import { Wordmark } from '@/components/wordmark';
 import { TARGET, radius, space } from '@/theme/tokens';
-import { useTheme } from '@/theme/use-theme';
+import { AppearanceProvider, useTheme } from '@/theme/use-theme';
 
 const SLIDES = [
   { title: 'Log what you spend in seconds', text: 'Pick a category, type the amount, done. It takes about as long as paying.' },
@@ -34,9 +34,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
  * indicator (each segment is a button, so keyboard, VoiceOver, TalkBack and web all work).
  * With Reduce Motion on, Next, Skip and the indicator jump instead of scrolling.
  * "I already have an account" stays on every slide so returning users never have to swipe.
+ * The onboarding always uses the light (web app) palette, like expenses.titofinance.com, which has
+ * no dark mode; the signed-in app follows the Appearance setting.
  */
 export default function Welcome() {
-  const { c } = useTheme();
+  return (
+    <AppearanceProvider mode="light">
+      <WelcomeSlides />
+    </AppearanceProvider>
+  );
+}
+
+function WelcomeSlides() {
+  const { c, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
   const [width, setWidth] = useState(0);
@@ -73,7 +83,7 @@ export default function Welcome() {
 
   return (
     <BrandGradient style={{ flex: 1, paddingTop: insets.top + space.s, paddingBottom: insets.bottom + space.l }}>
-      <StatusBar style="light" />
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: space.xl, minHeight: TARGET }}>
         <Wordmark onBrand />
         {last ? null : (
@@ -164,7 +174,7 @@ export default function Welcome() {
           style={({ pressed }) => ({
             minHeight: 56,
             borderRadius: radius.pill,
-            backgroundColor: pressed ? c.onBrandSoft : c.onBrand,
+            backgroundColor: pressed ? c.welcomeButtonPressed : c.welcomeButton,
             alignItems: 'center',
             justifyContent: 'center',
           })}>

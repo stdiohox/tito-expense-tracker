@@ -2,16 +2,15 @@ import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { radius, space } from '@/theme/tokens';
-import { AppearanceProvider, useTheme } from '@/theme/use-theme';
+import { useTheme } from '@/theme/use-theme';
 
 import { T } from './text';
 
 /**
- * A rounded panel. `dark` renders its contents in the dark palette in both modes (Quick add, Latest,
- * the tab bar), so text, icons and category discs inside use their checked dark pairs.
+ * A rounded panel. `dark` used to force the dark palette in both modes; panels now follow the scheme
+ * (white in light mode, like the web app's cards). The prop is kept so callers don't change.
  */
 export function Panel({
-  dark,
   title,
   action,
   children,
@@ -28,13 +27,13 @@ export function Panel({
       {children}
     </PanelBody>
   );
-  return dark ? <AppearanceProvider mode="dark">{body}</AppearanceProvider> : body;
+  return body;
 }
 
 function PanelBody({ title, action, children, style }: { title?: string; action?: ReactNode; children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
   return (
-    <View style={[{ backgroundColor: c.surface, borderRadius: radius.xxl, paddingHorizontal: space.l, paddingTop: title ? space.l : space.xs, paddingBottom: space.xs }, style]}>
+    <View style={[{ backgroundColor: c.surface, borderRadius: radius.xxl, borderWidth: 1, borderColor: c.line, boxShadow: c.cardShadow, paddingHorizontal: space.l, paddingTop: title ? space.l : space.xs, paddingBottom: space.xs }, style]}>
       {title ? (
         <View accessibilityRole="header" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m, minHeight: 28 }}>
           <T variant="title">{title}</T>

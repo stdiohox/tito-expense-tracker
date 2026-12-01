@@ -15,7 +15,7 @@ import Svg, { Circle, Defs, Path, RadialGradient, Rect, Stop } from 'react-nativ
 
 import { formatMoney } from '@/domain/money';
 import { radius, space } from '@/theme/tokens';
-import { AppearanceProvider, hexAlpha, useTheme } from '@/theme/use-theme';
+import { hexAlpha, useTheme } from '@/theme/use-theme';
 
 import { Badge } from './badge';
 import { BudgetBar } from './budget-bar';
@@ -116,10 +116,7 @@ function LogScene({ active }: { active: boolean }) {
     <View style={{ width: 300, height: 260 }}>
       <Float amp={5} ms={3200} style={{ position: 'absolute', top: 6, left: 0, right: 26, transform: [{ rotate: '-4deg' }] }}>
         <GlassCard mark={false} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.m }}>
-          {/* On glass, discs use their dark-mode hues, as in the dark panels. */}
-          <AppearanceProvider mode="dark">
-            <IconDisc icon="transport" size={36} />
-          </AppearanceProvider>
+          <IconDisc icon="transport" size={36} />
           <View style={{ flex: 1 }}>
             <T variant="bodyStrong" tone="onBrand">Transport</T>
             <T variant="caption" tone="onBrandSoft">Yesterday</T>
@@ -229,7 +226,7 @@ function PaceScene({ active, width }: { active: boolean; width: number }) {
       </Float>
       <Float amp={4} ms={2600} delay={500} style={{ position: 'absolute', right: -6, top: -4, opacity: chipIn }}>
         <GlassCard mark={false} style={{ paddingVertical: space.s, paddingHorizontal: space.m }}>
-          <T variant="caption" style={{ color: c.pop }} numeric>−8% vs last month</T>
+          <T variant="caption" style={{ color: c.popOnBrand }} numeric>−8% vs last month</T>
         </GlassCard>
       </Float>
     </View>

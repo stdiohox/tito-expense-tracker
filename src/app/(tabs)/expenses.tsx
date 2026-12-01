@@ -1,6 +1,6 @@
 import { IconSearch, IconX } from '@tabler/icons-react-native';
 import { router } from 'expo-router';
-import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { memo, useDeferredValue, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { FlashList } from '@shopify/flash-list';
 import { AccessibilityInfo, Platform, Pressable, TextInput, View } from 'react-native';
 
@@ -37,6 +37,7 @@ export default function Expenses() {
   const { now } = useSummary(month, view);
   const [query, setQuery] = useState('');
   const searchFocus = useFocusBorder();
+  const searchRef = useRef<ComponentRef<typeof TextInput>>(null);
   const q = useDeferredValue(query.trim().toLowerCase());
   const catById = useMemo(() => new Map(categories.map((k) => [k.id, k])), [categories]);
   // Days so far: a month in progress is averaged over the days it has had, not its full length.
@@ -108,24 +109,29 @@ export default function Expenses() {
 
         <Reveal order={1} style={{ gap: space.m }}>
         <CurrencyToggle />
-        <View
+        <Pressable
+          onPress={() => searchRef.current?.focus()}
+          accessible={false}
           style={{
             flexDirection: 'row',
             alignItems: 'center',
             gap: space.s,
+            minHeight: 48,
             backgroundColor: c.surface,
             borderRadius: radius.xl,
             ...searchFocus.border,
             paddingLeft: space.l - searchFocus.inset,
           }}>
-          {/* The input has a fixed height, no padding and (Android) no extra font padding, so its
-              text is centred. The magnifier's lens sits above the middle of its own box (the handle
-              hangs below), and Outfit's lowercase sits a little low, so the icon drops 2px to put
-              the lens on the same line as the placeholder. */}
+          {/* The input is exactly one line tall (no fixed height, no padding, no Android font
+              padding), and the row centres it and the icon, so no platform centres text inside a
+              taller box its own way (iOS and the web differ there). The whole row focuses the input
+              and keeps the bar 48px tall. The magnifier's lens sits above the middle of its box (the
+              handle hangs below), so the icon drops 2px to put the lens on the text's centre line. */}
           <View style={{ width: 24, height: 24, alignItems: 'center', justifyContent: 'center', transform: [{ translateY: 2 }] }}>
             <IconSearch size={20} color={c.inkMute} strokeWidth={STROKE} />
           </View>
           <TextInput
+            ref={searchRef}
             value={query}
             onChangeText={setQuery}
             placeholder={`Search ${monthName(month)}`}
@@ -134,7 +140,7 @@ export default function Expenses() {
             returnKeyType="search"
             {...searchFocus.focusProps}
             maxFontSizeMultiplier={2}
-            style={{ flex: 1, minWidth: 0, height: 48, paddingVertical: 0, textAlignVertical: 'center', includeFontPadding: false, fontFamily: fonts.regular, fontSize: 16, color: c.ink }}
+            style={{ flex: 1, minWidth: 0, paddingVertical: 0, paddingTop: 0, paddingBottom: 0, includeFontPadding: false, fontFamily: fonts.regular, fontSize: 16, color: c.ink }}
           />
           {query ? (
             <Pressable
@@ -145,7 +151,7 @@ export default function Expenses() {
               <IconX size={18} color={c.inkMute} strokeWidth={STROKE} />
             </Pressable>
           ) : null}
-        </View>
+        </Pressable>
         </Reveal>
 
           {sections.length === 0 ? (

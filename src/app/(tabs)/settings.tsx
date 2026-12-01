@@ -79,16 +79,15 @@ export default function Settings() {
         <View style={{ paddingVertical: space.m, gap: space.s }}>
           <Segmented<AppearanceMode>
             label="Appearance"
-            value={settings.appearance}
+            value={settings.appearance === 'dark' ? 'dark' : 'light'}
             onChange={(appearance) => set({ appearance })}
             options={[
-              { key: 'system', label: 'System', a11yLabel: 'System, follows your phone' },
               { key: 'light', label: 'Light' },
               { key: 'dark', label: 'Dark' },
             ]}
           />
           <T variant="sub" tone="inkMute">
-            System follows your phone’s light or dark setting.
+            Light uses the Tito colours, the same as the web app. Dark is optional.
           </T>
         </View>
       </Group>

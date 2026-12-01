@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { IconShare } from '@tabler/icons-react-native';
 import { useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -8,6 +9,7 @@ import { CurrencyToggle } from '@/components/currency-toggle';
 import { DailyChart } from '@/components/daily-chart';
 import { IconDisc } from '@/components/icon-disc';
 import { MonthSwitcher } from '@/components/month-switcher';
+import { LinkButton } from '@/components/link-button';
 import { Panel } from '@/components/panel';
 import { Row } from '@/components/row';
 import { Reveal } from '@/components/reveal';
@@ -147,7 +149,18 @@ export default function Reports() {
             </SafePart>
           </Panel>
           </Reveal>
-        ) : null}
+        ) : (
+          <Reveal order={3}>
+          <Panel title="Budgets">
+            <View style={{ paddingVertical: space.m, gap: space.s }}>
+              <T variant="sub" tone="inkSoft">
+                No budgets in this currency yet. Set a monthly budget for any category.
+              </T>
+              <LinkButton label="Set a budget" onPress={() => router.push('/categories')} />
+            </View>
+          </Panel>
+          </Reveal>
+        )}
 
         <Reveal order={4}>
         <Panel title="By category">

@@ -1,6 +1,6 @@
 # TET: project status
 
-Branch `feature/nike-storage` (from `main`), 26 November 2026.
+Branch `feature/nike-brand-colours` (from `main`, with main's on-device storage work from `feature/nike-storage` merged in), 30 November 2026.
 
 ## 1. What the app is
 
@@ -167,6 +167,13 @@ Everything after commit `3529e3d` (README and architecture docs).
 - `5c8a5b0` Name, email, currencies, appearance, budgets, hidden categories, sign-in and setup progress survive restarts. Sign out keeps the data; Delete account wipes it.
 - Tests for the database and for closing and reopening the app; docs updated.
 
+**Web app colours** (branch `feature/nike-brand-colours`)
+- Colours only: the app uses the Tito web app's palette (expenses.titofinance.com). Indigo #272C77 for the brand and buttons, indigo light #353CA0 for links, the active tab and progress, indigo pale #E6E9FF for tints, gold #C89B3C as the one pop (in place of mint), clay for over budget, on a warm cream base, and the web's category colours on the icon discs. Dark mode is built from the brand on deep indigo #12143A. Where a web colour is too light to read as text (ink mute, gold and clay on cream), a deeper shade of the same hue is used for text only; DESIGN.md lists them. Every pair passes WCAG AA (190 checks). Layout, spacing, sizes, fonts and motion are unchanged.
+- Light mode looks like the web app: the hero card and onboarding are white and warm cream with ink text (no indigo gradient), cards and the Quick add and Latest panels are white, buttons are indigo with cream labels, and the toast is ink. Dark mode keeps the indigo gradient hero.
+- More depth, same screens and layout: the onboarding keeps its three slides but always uses the web look (also in dark mode); the hero is a soft white to indigo pale gradient with a warm glow, its cards are frosted glass, white cards and panels have the web's soft shadow and hairline edge, and budget bars and the + button are indigo gradients. 194 contrast checks pass.
+- Every screen uses the new palette: the app is light (the Tito web colours) unless Dark is picked in Settings → Appearance (System is gone; older "System" settings count as Light). Sign in, Create account, Reset password and Setup are always light, on the onboarding's gradient.
+- Budgets any time: Home and Reports always show a Budgets section; with none it says "No budgets yet" with Set a budget, and with some there's Add a budget (both open Categories and budgets). Setup no longer caps budgets at four.
+
 ## 4. What works fully vs. what is a placeholder
 
 "Works" means it works on the device. Data is saved on the device and survives restarts; nothing is sent online yet.
@@ -212,7 +219,7 @@ Everything after commit `3529e3d` (README and architecture docs).
 **Also**
 - **App icon:** final TET icon and splash screen.
 - **Real-phone testing:** work through the checklist in `tasks/todo.md` on iOS and Android: header and dock placement, the keyboard, VoiceOver and TalkBack, 200% text, and glass cards.
-- **PRODUCT.md:** update it to the new look once the client signs off on the redesign.
+- **PRODUCT.md:** the app now uses the web app's palette, which matches the brief's colours again; the fonts still differ (Outfit in the app), so confirm with the client before changing the brief further.
 
 ## 6. Features I plan to add
 

@@ -55,7 +55,7 @@ export type Settings = {
 export const DEFAULT_SETTINGS: Settings = {
   currency: 'NGN',
   secondCurrency: null,
-  appearance: 'system',
+  appearance: 'light',
   mode: 'track',
   reminderOn: true,
   reminderTime: '20:00',

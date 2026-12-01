@@ -243,7 +243,7 @@ describe('data survives a restart', () => {
     await signUp();
     expect(screen.getByText(/^Nothing logged in /)).toBeTruthy();
     expect(screen.queryByText('₦2,500')).toBeNull();
-    expect(screen.queryByText('Budgets')).toBeNull();
+    expect(screen.getByText('No budgets yet')).toBeTruthy();
   });
 });
 

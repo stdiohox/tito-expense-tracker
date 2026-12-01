@@ -13,7 +13,7 @@ export function StatCard({ label, value, note }: { label: string; value: string;
     <View
       accessible
       accessibilityLabel={`${label}: ${value}${typeof note === 'string' ? `, ${note}` : ''}`}
-      style={{ flex: 1, flexBasis: 0, minWidth: 0, backgroundColor: c.surface, borderRadius: radius.xl, padding: space.l, gap: space.xs }}>
+      style={{ flex: 1, flexBasis: 0, minWidth: 0, backgroundColor: c.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: c.line, boxShadow: c.cardShadow, padding: space.l, gap: space.xs }}>
       <T variant="caption" tone="inkMute" numberOfLines={1}>
         {label}
       </T>

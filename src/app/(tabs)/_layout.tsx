@@ -5,6 +5,7 @@ import { forwardRef, type ComponentRef } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { GradientFill } from '@/components/gradient-fill';
 import { STROKE } from '@/components/icons';
 import { TAB_BAR, useKeyboardOpen } from '@/components/tab-bar';
 import { T } from '@/components/text';
@@ -54,7 +55,7 @@ export default function TabsLayout() {
         <View
           accessible={false}
           aria-hidden
-          style={{ position: 'absolute', top: 0, left: 28, right: 28, height: 1, backgroundColor: hexAlpha(light.onBrand, 0.9), pointerEvents: 'none' }}
+          style={{ position: 'absolute', top: 0, left: 28, right: 28, height: 1, backgroundColor: hexAlpha(light.dock, 0.9), pointerEvents: 'none' }}
         />
         <TabTrigger name="index" href="/" asChild>
           <TabButton icon={IconHome} label="Home" />
@@ -99,10 +100,14 @@ function AddDockButton() {
               height: ADD_SIZE,
               borderRadius: radius.pill,
               backgroundColor: pressed ? light.buttonPressed : light.button,
+              overflow: 'hidden',
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <IconPlus size={26} color={light.onButton} strokeWidth={2.25} />
+            {pressed ? null : <GradientFill from={light.button} to={light.barEnd} diagonal />}
+            <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+              <IconPlus size={26} color={light.onButton} strokeWidth={2.25} />
+            </View>
           </View>
         )}
       </Pressable>

@@ -9,12 +9,23 @@ import { Field } from '@/components/field';
 import { T } from '@/components/text';
 import { useActions } from '@/data/store';
 import { space } from '@/theme/tokens';
-import { useTheme } from '@/theme/use-theme';
+import { BrandGradient } from '@/components/brand-gradient';
+import { AppearanceProvider } from '@/theme/use-theme';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Always the light Tito palette, on the same soft gradient as the onboarding. */
 export default function SignUp() {
-  const { c } = useTheme();
+  return (
+    <AppearanceProvider mode="light">
+      <BrandGradient style={{ flex: 1 }}>
+        <SignUpScreen />
+      </BrandGradient>
+    </AppearanceProvider>
+  );
+}
+
+function SignUpScreen() {
   const insets = useSafeAreaInsets();
   const { signIn, updateSettings } = useActions();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -58,7 +69,7 @@ export default function SignUp() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.ground }} behavior="padding">
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: 'transparent' }} behavior="padding">
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space.xl, gap: space.l, paddingBottom: space.xxl }}>
         <T variant="largeTitle" accessibilityRole="header">
           Create your account
