@@ -8,12 +8,23 @@ import { Field } from '@/components/field';
 import { backOr } from '@/components/nav';
 import { T } from '@/components/text';
 import { space } from '@/theme/tokens';
-import { useTheme } from '@/theme/use-theme';
+import { BrandGradient } from '@/components/brand-gradient';
+import { AppearanceProvider } from '@/theme/use-theme';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Always the light Tito palette, on the same soft gradient as the onboarding. */
 export default function Reset() {
-  const { c } = useTheme();
+  return (
+    <AppearanceProvider mode="light">
+      <BrandGradient style={{ flex: 1 }}>
+        <ResetScreen />
+      </BrandGradient>
+    </AppearanceProvider>
+  );
+}
+
+function ResetScreen() {
   const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
   const [tried, setTried] = useState(false);
@@ -22,7 +33,7 @@ export default function Reset() {
 
   if (sent) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.ground, paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.l }}>
+      <View style={{ flex: 1, backgroundColor: 'transparent', paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.l }}>
         <View style={{ flex: 1, gap: space.l }}>
           <T variant="largeTitle" accessibilityRole="header">
             Check your email
@@ -38,7 +49,7 @@ export default function Reset() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.ground }}>
+    <View style={{ flex: 1, backgroundColor: 'transparent' }}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space.xl, gap: space.l }}>
         <T variant="largeTitle" accessibilityRole="header">
           Reset your password

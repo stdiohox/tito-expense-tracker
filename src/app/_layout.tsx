@@ -13,7 +13,7 @@ import { MonthProvider } from '@/data/month';
 import { StoreProvider, useStore, useStoreStatus } from '@/data/store';
 import { startCrashReporting } from '@/lib/crash-reporting';
 import { installGlobalErrorHandlers } from '@/lib/report';
-import { fonts } from '@/theme/tokens';
+import { fonts, light } from '@/theme/tokens';
 import { AppearanceProvider, useTheme } from '@/theme/use-theme';
 import { applyWebFocusRing } from '@/theme/web-focus';
 
@@ -127,7 +127,13 @@ function Navigation() {
  */
 function Routes({ screenOptions, sheet }: { screenOptions: object; sheet: object }) {
   const { signedIn, setupStep } = useStore();
-  const quiet = { headerTitle: '' };
+  // Signed-out screens are always light, on the onboarding gradient (white at the top).
+  const quiet = {
+    headerTitle: '',
+    headerTintColor: light.accent,
+    headerStyle: { backgroundColor: light.brandStart },
+    contentStyle: { backgroundColor: light.brandStart },
+  };
   return (
     <Stack screenOptions={screenOptions}>
       <Stack.Protected guard={signedIn} redirectTo="/welcome">

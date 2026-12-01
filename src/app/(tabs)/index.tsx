@@ -213,12 +213,26 @@ export default function Home() {
           </Panel>
           </Reveal>
 
-          {/* Budgets show as soon as they are set, before anything is spent. */}
-          {budgets.length > 0 ? (
-            <Reveal order={2} style={{ gap: space.s }}>
-              <T variant="title" accessibilityRole="header" style={{ paddingHorizontal: space.xs }}>
+          {/* Budgets show as soon as they are set, before anything is spent. The section is always
+              here, so anyone can add a budget at any time, whatever they chose in setup. */}
+          <Reveal order={2} style={{ gap: space.s }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xs }}>
+              <T variant="title" accessibilityRole="header">
                 Budgets
               </T>
+              {budgets.length > 0 ? <LinkButton label="Add a budget" onPress={() => router.push('/categories')} /> : null}
+            </View>
+            {budgets.length === 0 ? (
+              <Panel>
+                <View style={{ paddingVertical: space.l, gap: space.s }}>
+                  <T variant="headline">No budgets yet</T>
+                  <T variant="body" tone="inkSoft">
+                    Set a monthly budget for any category, in any of your currencies. You can change or remove it any time.
+                  </T>
+                  <LinkButton label="Set a budget" onPress={() => router.push('/categories')} />
+                </View>
+              </Panel>
+            ) : null}
               {pairs(budgets).map((row) => (
                 <View key={row[0].category.id} style={{ flexDirection: 'row', gap: space.m }}>
                   {row.map((b) => (
@@ -235,8 +249,7 @@ export default function Home() {
                   {row.length === 1 ? <View style={{ flex: 1, flexBasis: 0, padding: space.l }} /> : null}
                 </View>
               ))}
-            </Reveal>
-          ) : null}
+          </Reveal>
 
           {allCount === 0 ? (
             <Reveal order={3}>

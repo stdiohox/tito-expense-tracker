@@ -18,7 +18,8 @@ import { chosenCurrencies, useActions, useStore } from '@/data/store';
 import { currencyInfo, parseAmount } from '@/domain/money';
 import type { CurrencyCode, SetupMode } from '@/domain/types';
 import { TARGET, radius, space } from '@/theme/tokens';
-import { useTheme } from '@/theme/use-theme';
+import { BrandGradient } from '@/components/brand-gradient';
+import { AppearanceProvider, useTheme } from '@/theme/use-theme';
 
 const MODES: { key: SetupMode; title: string; text: string }[] = [
   { key: 'track', title: 'Just track', text: 'Log what you spend and see your month.' },
@@ -26,13 +27,23 @@ const MODES: { key: SetupMode; title: string; text: string }[] = [
   { key: 'full', title: 'Full picture', text: 'Budgets, plus a daily reminder if you haven’t logged anything.' },
 ];
 const STEPS = ['Your currencies', 'How hands-on', 'Your categories'] as const;
-const MAX_BUDGETS = 4;
 
 /**
  * Three-step setup after sign-up (and from Settings → Redo setup). Each step has Skip, which leaves
  * that step's setting as it is; Continue applies it. Finish (or Skip on the last step) lands on Home.
  */
+/** Always the light Tito palette, on the same soft gradient as the onboarding. */
 export default function Setup() {
+  return (
+    <AppearanceProvider mode="light">
+      <BrandGradient style={{ flex: 1 }}>
+        <SetupScreen />
+      </BrandGradient>
+    </AppearanceProvider>
+  );
+}
+
+function SetupScreen() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { settings, categories, setupStep } = useStore();
@@ -120,11 +131,11 @@ export default function Setup() {
   };
   const toggleBudget = (id: string) => {
     if (budgetIds.includes(id)) setBudgetIds(budgetIds.filter((b) => b !== id));
-    else if (budgetIds.length < MAX_BUDGETS) setBudgetIds([...budgetIds, id]);
+    else setBudgetIds([...budgetIds, id]);
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.ground }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: 'transparent' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={{ paddingTop: insets.top + space.s, paddingHorizontal: space.l, gap: space.s }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: TARGET }}>
           {step > 0 ? (
@@ -268,21 +279,19 @@ export default function Setup() {
             {wantsBudgets ? (
               <Panel title="Monthly budgets (optional)">
                 <T variant="sub" tone="inkSoft" style={{ marginTop: space.xs }}>
-                  Pick up to {MAX_BUDGETS} categories to keep an eye on. You can add more later.
+                  Pick any categories to keep an eye on. You can add, change or remove budgets any time from Home.
                 </T>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s, marginTop: space.m }}>
                   {categories
                     .filter((k) => shown[k.id])
                     .map((cat) => {
                       const on = budgetIds.includes(cat.id);
-                      const full = !on && budgetIds.length >= MAX_BUDGETS;
                       return (
                         <Pressable
                           key={cat.id}
                           onPress={() => toggleBudget(cat.id)}
-                          disabled={full}
                           accessibilityRole="checkbox"
-                          accessibilityState={{ checked: on, disabled: full }}
+                          accessibilityState={{ checked: on }}
                           accessibilityLabel={`Budget for ${cat.name}`}
                           style={{
                             minHeight: TARGET,
@@ -292,7 +301,6 @@ export default function Setup() {
                             borderWidth: 1.5,
                             borderColor: on ? c.accent : c.fieldBorder,
                             backgroundColor: on ? c.accentTint : 'transparent',
-                            opacity: full ? 0.45 : 1,
                           }}>
                           <T variant="sub" tone="ink">
                             {cat.name}
@@ -340,7 +348,7 @@ export default function Setup() {
         ) : null}
       </ScrollView>
 
-      <View style={{ paddingHorizontal: space.l, paddingTop: space.m, paddingBottom: insets.bottom + space.m, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.ground }}>
+      <View style={{ paddingHorizontal: space.l, paddingTop: space.m, paddingBottom: insets.bottom + space.m, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: 'transparent' }}>
         <Button label={step < STEPS.length - 1 ? 'Continue' : 'Finish'} onPress={proceed} />
       </View>
     </KeyboardAvoidingView>
