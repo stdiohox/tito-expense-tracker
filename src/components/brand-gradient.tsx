@@ -24,9 +24,8 @@ export function BrandGradient({
   fade,
   fadeTo,
   flare,
-  pale,
   ...rest
-}: ViewProps & { fade?: boolean; fadeTo?: string; flare?: boolean; /** The pale blue-mist version, for screens full of form text. */ pale?: boolean }) {
+}: ViewProps & { fade?: boolean; fadeTo?: string; flare?: boolean }) {
   const { c, scheme } = useTheme();
   // Gradient ids are global in the web DOM; useId keeps two instances apart (minus its colons).
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -36,10 +35,9 @@ export function BrandGradient({
     if (width !== size.w || height !== size.h) setSize({ w: width, h: height });
   };
   const band = brandGradient.fade;
-  const [start, mid, end] = pale ? [c.paleStart, c.paleMid, c.paleEnd] : [c.brandStart, c.brandMid, c.brandEnd];
 
   return (
-    <View style={[{ backgroundColor: pale ? c.paleMid : c.brand, overflow: 'hidden' }, style]} {...rest}>
+    <View style={[{ backgroundColor: c.brand, overflow: 'hidden' }, style]} {...rest}>
       <View
         onLayout={onLayout}
         accessible={false}
@@ -51,9 +49,9 @@ export function BrandGradient({
           <Svg width={size.w} height={size.h}>
             <Defs>
               <LinearGradient id={`${id}base`} x1="0%" y1="0%" x2="100%" y2="100%">
-                <Stop offset="0" stopColor={start} />
-                <Stop offset={brandGradient.mid[scheme]} stopColor={mid} />
-                <Stop offset="1" stopColor={end} />
+                <Stop offset="0" stopColor={c.brandStart} />
+                <Stop offset={brandGradient.mid[scheme]} stopColor={c.brandMid} />
+                <Stop offset="1" stopColor={c.brandEnd} />
               </LinearGradient>
               <RadialGradient id={`${id}glow`} cx="100%" cy="0%" fx="100%" fy="0%" r="65%">
                 <Stop offset="0" stopColor={c.brandGlow} stopOpacity={brandGradient.glow[scheme]} />
@@ -73,8 +71,8 @@ export function BrandGradient({
               </LinearGradient>
             </Defs>
             <Rect x={0} y={0} width={size.w} height={size.h} fill={`url(#${id}base)`} />
-            {pale ? null : <Rect x={0} y={0} width={size.w} height={size.h} fill={`url(#${id}glow)`} />}
-            {pale ? null : <Rect x={0} y={0} width={size.w} height={size.h} fill={`url(#${id}sheen)`} />}
+            <Rect x={0} y={0} width={size.w} height={size.h} fill={`url(#${id}glow)`} />
+            <Rect x={0} y={0} width={size.w} height={size.h} fill={`url(#${id}sheen)`} />
             {flare ? <Rect x={0} y={0} width={size.w} height={size.h} fill={`url(#${id}flare)`} /> : null}
             {fade ? <Rect x={0} y={size.h - band} width={size.w} height={band} fill={`url(#${id}fade)`} /> : null}
           </Svg>

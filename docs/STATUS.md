@@ -176,7 +176,6 @@ Everything after commit `3529e3d` (README and architecture docs).
 
 **Back to blue** (branch `feature/nike-blue`)
 - The whole app is back on the blue palette (royal #2631AD buttons, electric #2F5BE7 links and progress, icy and blue-mist tints, mint on dark surfaces, the blue category colours), keeping light by default, the depth (glass, soft shadows, gradient bars) and budgets any time. The gradient is lighter: in light mode the hero card, onboarding, sign-in and setup sit on blue mist → icy → sky blue with navy text; dark mode keeps navy → royal → electric. 194 contrast checks pass.
-- Then settled in between: the hero and onboarding use a medium blue gradient (#2A3FC0 → #2F5BE7 → #3F6FE6) with white text; sign in, create account, reset and setup use a pale blue-mist gradient with navy text. 201 contrast checks pass.
 
 ## 4. What works fully vs. what is a placeholder
 

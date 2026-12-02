@@ -36,7 +36,7 @@ const STEPS = ['Your currencies', 'How hands-on', 'Your categories'] as const;
 export default function Setup() {
   return (
     <AppearanceProvider mode="light">
-      <BrandGradient pale style={{ flex: 1 }}>
+      <BrandGradient style={{ flex: 1 }}>
         <SetupScreen />
       </BrandGradient>
     </AppearanceProvider>
