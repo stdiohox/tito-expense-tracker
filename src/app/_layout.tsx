@@ -143,6 +143,8 @@ function Routes({ screenOptions, sheet }: { screenOptions: object; sheet: object
   return (
     <Stack screenOptions={screenOptions}>
       {/* Opened by the link in a confirmation email, signed in or not. */}
+      {/* The Privacy Policy and Terms, signed in or out. */}
+      <Stack.Screen name="legal" options={{ title: 'Privacy Policy', headerTitle: '', headerBackButtonDisplayMode: 'minimal' }} />
       <Stack.Screen name="auth-callback" options={{ headerShown: false, title: 'Confirming your account' }} />
       <Stack.Screen name="new-password" options={{ title: 'Set a new password', ...quiet }} />
       <Stack.Protected guard={signedIn} redirectTo="/welcome">

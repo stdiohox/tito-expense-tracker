@@ -159,7 +159,8 @@ export default function Settings() {
             if (!r.ok) toast({ message: r.message });
           }}
         />
-        <Item label="Privacy policy" onPress={() => toast({ message: 'Opens the privacy policy once it is published' })} last />
+        <Item label="Privacy policy" onPress={() => router.push({ pathname: '/legal', params: { doc: 'privacy' } })} />
+        <Item label="Terms of use" onPress={() => router.push({ pathname: '/legal', params: { doc: 'terms' } })} last />
       </Group>
 
       {/* Development builds only: production builds remove this block (__DEV__ is false there). */}
