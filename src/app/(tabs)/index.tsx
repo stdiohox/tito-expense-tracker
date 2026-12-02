@@ -10,6 +10,7 @@ import { IconDisc } from '@/components/icon-disc';
 import { LinkButton } from '@/components/link-button';
 import { MonthSwitcher } from '@/components/month-switcher';
 import { PaceChart } from '@/components/pace-chart';
+import { InsightsPanel } from '@/components/insights-panel';
 import { Panel } from '@/components/panel';
 import { Row } from '@/components/row';
 import { PartUnavailable, SafePart } from '@/components/route-error';
@@ -249,6 +250,11 @@ export default function Home() {
                   {row.length === 1 ? <View style={{ flex: 1, flexBasis: 0, padding: space.l }} /> : null}
                 </View>
               ))}
+          </Reveal>
+
+          {/* AI insights about the month, on request. */}
+          <Reveal order={3}>
+            <InsightsPanel month={month} currency={cur} />
           </Reveal>
 
           {allCount === 0 ? (
