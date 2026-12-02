@@ -8,7 +8,7 @@ const ModeCtx = createContext<AppearanceMode>('system');
 
 /**
  * The user's Appearance choice (Settings). The root layout fills it from the store, so the theme
- * layer never reads data itself. The app uses the light Tito palette (the web app's) unless Dark is
+ * layer never reads data itself. The app uses the light Tito palette unless Dark is
  * chosen; "system", saved by older versions, counts as light.
  */
 export function AppearanceProvider({ mode, children }: { mode: AppearanceMode; children: ReactNode }) {

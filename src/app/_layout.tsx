@@ -11,6 +11,7 @@ import { ToastProvider } from '@/components/toast';
 import { CurrencyViewProvider } from '@/data/currency-view';
 import { MonthProvider } from '@/data/month';
 import { StoreProvider, useStore, useStoreStatus } from '@/data/store';
+import { SyncRunner } from '@/data/sync-runner';
 import { startCrashReporting } from '@/lib/crash-reporting';
 import { installGlobalErrorHandlers } from '@/lib/report';
 import { fonts, light } from '@/theme/tokens';
@@ -70,6 +71,7 @@ function ThemedApp() {
   }, [appearance]);
   return (
     <AppearanceProvider mode={appearance}>
+      <SyncRunner />
       <Navigation />
     </AppearanceProvider>
   );
@@ -136,6 +138,9 @@ function Routes({ screenOptions, sheet }: { screenOptions: object; sheet: object
   };
   return (
     <Stack screenOptions={screenOptions}>
+      {/* Opened by the link in a confirmation email, signed in or not. */}
+      <Stack.Screen name="auth-callback" options={{ headerShown: false, title: 'Confirming your account' }} />
+      <Stack.Screen name="new-password" options={{ title: 'Set a new password', ...quiet }} />
       <Stack.Protected guard={signedIn} redirectTo="/welcome">
         {/* A new account that closed the app mid-setup comes back to setup, not Home. */}
         <Stack.Protected guard={setupStep === null} redirectTo="/setup">

@@ -14,6 +14,7 @@ import { useTabBarClearance } from '@/components/tab-bar';
 import { T } from '@/components/text';
 import { Wordmark } from '@/components/wordmark';
 import { useToast } from '@/components/toast';
+import { signOut as endSession } from '@/data/auth';
 import { fullName, useActions, useStore } from '@/data/store';
 import type { AppearanceMode } from '@/domain/types';
 import { radius, space } from '@/theme/tokens';
@@ -23,7 +24,7 @@ export default function Settings() {
   const { c } = useTheme();
   const clearance = useTabBarClearance();
   const { settings } = useStore();
-  const { updateSettings, signOut, loadStressData } = useActions();
+  const { updateSettings, signOut, loadStressData, syncNow } = useActions();
   const toast = useToast();
   const set = (patch: Parameters<typeof updateSettings>[0]) =>
     updateSettings(patch).catch(() => toast({ message: 'That setting couldn’t be saved. Try again.' }));
@@ -87,7 +88,7 @@ export default function Settings() {
             ]}
           />
           <T variant="sub" tone="inkMute">
-            Light uses the Tito colours, the same as the web app. Dark is optional.
+            Light uses the Tito colours. Dark is optional.
           </T>
         </View>
       </Group>
@@ -137,8 +138,11 @@ export default function Settings() {
           label="Sign out"
           tone="accent"
           onPress={() => {
-            // Your expenses stay on this phone; signing back in shows them again.
-            signOut()
+            // Your expenses stay on this phone; signing back in shows them again. Anything not yet
+            // sent goes up first (up to 5 seconds, so signing out offline still works).
+            Promise.race([syncNow().catch(() => {}), new Promise((done) => setTimeout(done, 5_000))])
+              .then(() => endSession())
+              .then(() => signOut())
               .then(() => router.replace('/welcome'))
               .catch(() => toast({ message: 'You couldn’t be signed out. Try again.' }));
           }}

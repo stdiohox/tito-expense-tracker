@@ -34,8 +34,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
  * indicator (each segment is a button, so keyboard, VoiceOver, TalkBack and web all work).
  * With Reduce Motion on, Next, Skip and the indicator jump instead of scrolling.
  * "I already have an account" stays on every slide so returning users never have to swipe.
- * The onboarding always uses the light (web app) palette, like expenses.titofinance.com, which has
- * no dark mode; the signed-in app follows the Appearance setting.
+ * The onboarding always uses the light palette; the signed-in app follows the Appearance setting.
  */
 export default function Welcome() {
   return (

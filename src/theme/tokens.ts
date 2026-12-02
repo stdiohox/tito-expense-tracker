@@ -71,7 +71,7 @@ export type Palette = {
   toast: string;
   onToast: string;
   toastAction: string;
-  /** The onboarding button: indigo with a cream label in light mode (like the web app), a white pill
+  /** The onboarding button: indigo with a cream label in light mode, a white pill
    * with an indigo label on the gradient in dark mode. */
   welcomeButton: string;
   welcomeButtonPressed: string;
@@ -90,7 +90,7 @@ export type Palette = {
   onAvatar: string;
   /** Dims the page behind a bottom sheet (used at 40%). */
   scrim: string;
-  /** Soft lift under white cards and panels (the web app's card shadow), as a CSS box-shadow. */
+  /** Soft lift under white cards and panels as a CSS box-shadow. */
   cardShadow: string;
   /** Budget and progress fills: a left-to-right gradient, both ends 3:1 against the track (line). */
   barStart: string;

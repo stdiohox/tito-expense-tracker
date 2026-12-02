@@ -99,7 +99,7 @@ export async function saveCategory(db: SqlDb, c: Category, now: number): Promise
       );
     }
     const row = await db.getFirstAsync(
-      `SELECT id, name, icon, budget, budget_currency, built_in, hidden, version, created_at, updated_at, deleted_at FROM categories WHERE id = ?`,
+      `SELECT id, name, icon, budget, budget_currency, built_in, hidden, position, version, created_at, updated_at, deleted_at FROM categories WHERE id = ?`,
       c.id,
     );
     await enqueueChange(db, 'category', c.id, before ? 'update' : 'create', row, before?.version ?? null, now);
@@ -129,7 +129,7 @@ export async function saveSettings(db: SqlDb, values: Record<string, unknown>, n
       const json = JSON.stringify(value ?? null);
       await db.runAsync(
         `INSERT INTO settings (id, value, created_at, updated_at) VALUES (?, ?, ?, ?)
-           ON CONFLICT (id) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at, deleted_at = NULL`,
+           ON CONFLICT (id) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at, deleted_at = NULL, version = settings.version + 1`,
         id,
         json,
         now,

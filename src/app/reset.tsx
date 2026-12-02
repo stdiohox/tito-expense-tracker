@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { announceError } from '@/components/announce';
 import { Button } from '@/components/button';
 import { Field } from '@/components/field';
+import * as Linking from 'expo-linking';
+import { sendPasswordReset } from '@/data/auth';
 import { backOr } from '@/components/nav';
 import { T } from '@/components/text';
 import { space } from '@/theme/tokens';
@@ -29,6 +31,8 @@ function ResetScreen() {
   const [email, setEmail] = useState('');
   const [tried, setTried] = useState(false);
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   if (sent) {
@@ -67,15 +71,29 @@ function ResetScreen() {
           autoComplete="email"
           error={tried && !EMAIL.test(email.trim()) ? 'Enter a valid email' : null}
         />
+        {formError ? (
+          <T variant="sub" tone="danger" accessibilityLiveRegion="polite" accessibilityRole="alert">
+            {formError}
+          </T>
+        ) : null}
       </ScrollView>
       <View style={{ paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.l }}>
         <Button
           label="Send reset link"
           onPress={() => {
+            if (busy) return;
             setTried(true);
             if (!EMAIL.test(email.trim())) return announceError('Enter a valid email', emailRef);
-            setSent(true); // Phase 2: Supabase resetPasswordForEmail.
+            setBusy(true);
+            setFormError(null);
+            // The email's link opens the app (auth-callback → Set a new password), not the website.
+            sendPasswordReset(email, undefined, Linking.createURL('auth-callback')).then((r) => {
+              setBusy(false);
+              if (r.ok) setSent(true);
+              else setFormError(r.message);
+            });
           }}
+          loading={busy}
         />
       </View>
     </View>

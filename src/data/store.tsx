@@ -9,8 +9,10 @@ import { STARTER_CATEGORIES } from '@/domain/categories';
 import { monthKey } from '@/domain/dates';
 import type { AppearanceMode, Category, CurrencyCode, Expense, SetupMode } from '@/domain/types';
 import { reportError } from '@/lib/report';
+import { supabase } from '@/lib/supabase';
 
 import { WriteQueue } from './write-queue';
+import { syncOnce, type Exec } from './sync';
 
 /*
  * The store: expo-sqlite on the device is where the data lives and the only thing screens read.
@@ -100,6 +102,11 @@ export type Actions = {
   deleteAccount: () => Promise<void>;
   /** Development only: replaces the expenses with 10,000 generated ones (see data/stress.ts). */
   loadStressData: () => Promise<void>;
+  /**
+   * Syncs with Supabase when someone is signed in and it is set up (data/sync.ts); then shows what
+   * came down. Throws on a network or server error, for SyncRunner to retry.
+   */
+  syncNow: () => Promise<void>;
 };
 
 type Status = { ready: boolean; error: Error | null; retry: () => void };
@@ -297,6 +304,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             changed();
           }
         }),
+      syncNow: async () => {
+        if (!supabase || !stateRef.current.signedIn) return;
+        const { data } = await supabase.auth.getSession();
+        const userId = data.session?.user.id;
+        if (!userId) return;
+        const exec: Exec = (task) => write(task);
+        const r = await syncOnce(exec, supabase, userId);
+        if (r.pulled || r.skipped || r.switchedAccount) {
+          // Show what came down: categories and settings in memory, and every list (version).
+          const loaded = await write((d) => readState(d));
+          setState((s) => ({ ...loaded, signedIn: s.signedIn, setupStep: s.setupStep }));
+          changed();
+        }
+      },
     };
   }, []);
 

@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,7 +8,8 @@ import { announceError } from '@/components/announce';
 import { Field } from '@/components/field';
 import { LinkButton } from '@/components/link-button';
 import { T } from '@/components/text';
-import { useActions } from '@/data/store';
+import * as auth from '@/data/auth';
+import { useActions, useStore } from '@/data/store';
 import { space } from '@/theme/tokens';
 import { BrandGradient } from '@/components/brand-gradient';
 import { AppearanceProvider } from '@/theme/use-theme';
@@ -29,11 +30,14 @@ export default function SignIn() {
 function SignInScreen() {
   const insets = useSafeAreaInsets();
   const { signIn, updateSettings } = useActions();
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { settings, setupStep } = useStore();
+  const params = useLocalSearchParams<{ email?: string }>();
+  const alive = useRef(true);
   useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
+    alive.current = false;
   }, []);
-  const [email, setEmail] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
+  const [email, setEmail] = useState(typeof params.email === 'string' ? params.email : '');
   const [password, setPassword] = useState('');
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -49,14 +53,32 @@ function SignInScreen() {
     if (!EMAIL.test(email.trim())) return announceError('Enter the email you signed up with', emailRef);
     if (!password) return announceError('Enter your password', passwordRef);
     setBusy(true);
-    // Phase 2: Supabase Auth sign-in, with an error path that resets busy.
-    timer.current = setTimeout(() => {
-      // Settings shows the account that signed in, not whoever was stored before.
-      updateSettings({ email: email.trim() })
-        .then(() => signIn())
-        .then(() => router.replace('/'))
-        .catch(() => setBusy(false));
-    }, 500);
+    setFormError(null);
+    // A sign-up that was waiting for its email confirmation still has setup to do.
+    const firstSignIn = setupStep === 0 && settings.email.trim().toLowerCase() === email.trim().toLowerCase();
+    auth
+      .signIn(email, password)
+      .then(async (r) => {
+        if (!r.ok) {
+          if (alive.current) {
+            setFormError(r.message);
+            setBusy(false);
+          }
+          return;
+        }
+        // Settings shows the account that signed in, not whoever was stored before.
+        await updateSettings(
+          r.profile ? { firstName: r.profile.firstName, lastName: r.profile.lastName, email: r.profile.email } : { email: email.trim() },
+        );
+        await signIn(firstSignIn ? { newAccount: true } : undefined);
+        router.replace(firstSignIn ? '/setup' : '/');
+      })
+      .catch(() => {
+        if (alive.current) {
+          setFormError('Something went wrong. Try again in a moment.');
+          setBusy(false);
+        }
+      });
   };
 
   return (
@@ -67,6 +89,11 @@ function SignInScreen() {
         </T>
         <Field ref={emailRef} label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" error={emailErr} />
         <Field ref={passwordRef} label="Password" value={password} onChangeText={setPassword} secure autoComplete="current-password" textContentType="password" error={pwErr} onSubmitEditing={submit} />
+        {formError ? (
+          <T variant="sub" tone="danger" accessibilityLiveRegion="polite" accessibilityRole="alert">
+            {formError}
+          </T>
+        ) : null}
         <LinkButton label="Forgot your password?" onPress={() => router.push('/reset')} />
       </ScrollView>
       <View style={{ paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.l }}>
