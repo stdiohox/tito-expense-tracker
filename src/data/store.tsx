@@ -6,7 +6,8 @@ import { openDatabase } from '@/db/open';
 import * as profile from '@/db/profile';
 import type { SqlDb } from '@/db/sql';
 import { STARTER_CATEGORIES } from '@/domain/categories';
-import { monthKey } from '@/domain/dates';
+import { monthKey, todayKey } from '@/domain/dates';
+import { cleanRules, dueDates, recurringExpenseId, type RecurringRule } from '@/domain/recurring';
 import type { AppearanceMode, Category, CurrencyCode, Expense, SetupMode } from '@/domain/types';
 import { reportError } from '@/lib/report';
 import { supabase } from '@/lib/supabase';
@@ -50,6 +51,8 @@ export type Settings = {
   reminderTime: string;
   /** A notification when a budget reaches 80% and 100% (once each a month). */
   budgetAlerts: boolean;
+  /** Recurring expenses (domain/recurring.ts); synced, so every phone has them. */
+  recurring: RecurringRule[];
   firstName: string;
   lastName: string;
   email: string;
@@ -64,6 +67,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reminderOn: true,
   reminderTime: '20:00',
   budgetAlerts: true,
+  recurring: [],
   firstName: '',
   lastName: '',
   email: '',
@@ -110,6 +114,12 @@ export type Actions = {
    * came down. Throws on a network or server error, for SyncRunner to retry.
    */
   syncNow: () => Promise<void>;
+  /** Starts repeating an expense (its first occurrence is saved separately, as usual). */
+  addRecurring: (rule: RecurringRule) => Promise<void>;
+  /** Stops a recurring expense; the expenses it already added stay. */
+  stopRecurring: (id: string) => Promise<void>;
+  /** Adds every recurring expense that has fallen due. Resolves to how many were added. */
+  runRecurring: () => Promise<number>;
 };
 
 type Status = { ready: boolean; error: Error | null; retry: () => void };
@@ -137,6 +147,7 @@ function savedSettings(saved: Record<string, unknown>): Settings {
     const ok = key === 'secondCurrency' ? value === null || typeof value === 'string' : typeof value === typeof fallback;
     if (ok) settings[key] = value;
   }
+  settings.recurring = cleanRules(saved.recurring);
   return applySettings(settings as Settings, {});
 }
 
@@ -201,6 +212,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setError(null);
     setAttempt((n) => n + 1);
   }, []);
+
+  const updateSettingsRef = useRef<(patch: Partial<Settings>) => Promise<void>>(() => Promise.resolve());
 
   // Actions are built once: their identities never change, so components that only write never
   // re-render when the data changes.
@@ -321,9 +334,45 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           changed();
         }
       },
+      addRecurring: (rule) => updateSettingsRef.current({ recurring: [...stateRef.current.settings.recurring, rule] }),
+      stopRecurring: (id) => updateSettingsRef.current({ recurring: stateRef.current.settings.recurring.filter((r) => r.id !== id) }),
+      runRecurring: () =>
+        write(async (d) => {
+          const rules = savedSettings(profile.loadSettings(d)).recurring;
+          if (!rules.length) return 0;
+          const today = todayKey();
+          const now = Date.now();
+          let added = 0;
+          let moved = false;
+          const updated: RecurringRule[] = [];
+          for (const r of rules) {
+            const { dates, next } = dueDates(r, today);
+            for (const day of dates) {
+              const id = recurringExpenseId(r.id, day);
+              if (repo.expenseExists(d, id)) continue; // already added here, by another phone, or deleted on purpose
+              try {
+                await repo.insertExpense(d, { id, amount: r.amount, currency: r.currency, categoryId: r.categoryId, day, note: r.note, createdAt: now, updatedAt: now });
+                added += 1;
+              } catch {
+                // An occurrence this build can't store (an unknown currency, say) is skipped.
+              }
+            }
+            if (next !== r.next) moved = true;
+            updated.push({ ...r, next });
+          }
+          if (moved) {
+            await profile.saveSettings(d, { recurring: updated }, now, true);
+            setState((st) => ({ ...st, settings: { ...st.settings, recurring: updated } }));
+          }
+          if (added) changed();
+          return added;
+        }),
     };
   }, []);
 
+  useEffect(() => {
+    updateSettingsRef.current = actions.updateSettings;
+  }, [actions]);
   const status = useMemo<Status>(() => ({ ready: db !== null, error, retry }), [db, error, retry]);
   const dbValue = useMemo(() => (db ? { db, version } : null), [db, version]);
 

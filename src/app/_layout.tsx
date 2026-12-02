@@ -12,6 +12,7 @@ import { CurrencyViewProvider } from '@/data/currency-view';
 import { MonthProvider } from '@/data/month';
 import { StoreProvider, useStore, useStoreStatus } from '@/data/store';
 import { BudgetAlertRunner } from '@/data/budget-alert-runner';
+import { RecurringRunner } from '@/data/recurring-runner';
 import { ReminderRunner } from '@/data/reminder-runner';
 import { SyncRunner } from '@/data/sync-runner';
 import { startCrashReporting } from '@/lib/crash-reporting';
@@ -76,6 +77,7 @@ function ThemedApp() {
       <SyncRunner />
       <ReminderRunner />
       <BudgetAlertRunner />
+      <RecurringRunner />
       <Navigation />
     </AppearanceProvider>
   );
@@ -156,6 +158,7 @@ function Routes({ screenOptions, sheet }: { screenOptions: object; sheet: object
           <Stack.Screen name="category/[id]" options={{ title: 'Category' }} />
           <Stack.Screen name="category/edit" options={{ ...sheet, title: 'Category' }} />
           <Stack.Screen name="categories" options={{ title: 'Categories and budgets' }} />
+          <Stack.Screen name="recurring" options={{ title: 'Recurring expenses' }} />
           <Stack.Screen name="account/delete" options={{ title: 'Delete account', ...quiet }} />
         </Stack.Protected>
         <Stack.Screen name="setup" options={{ title: 'Set up', headerShown: false }} />

@@ -78,7 +78,8 @@ export default function Settings() {
             Each currency is tracked on its own and never converted. Saved expenses keep the currency you entered them in, and budgets keep the currency you set them in.
           </T>
         </View>
-        <Item label="Categories and budgets" onPress={() => router.push('/categories')} last />
+        <Item label="Categories and budgets" onPress={() => router.push('/categories')} />
+        <Item label="Recurring expenses" onPress={() => router.push('/recurring')} last />
       </Group>
 
       <Group title="Appearance">

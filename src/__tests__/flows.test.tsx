@@ -56,6 +56,26 @@ async function signUp({ second, budgets = 0 }: { second?: string; budgets?: numb
   await screen.findByText('Hello, Ada');
 }
 
+describe('recurring expenses', () => {
+  it('repeats an expense every month and lists it in Settings, where it can be stopped', async () => {
+    await signUp();
+    await press('Add expense');
+    await screen.findByText('Save expense');
+    await type(/^Amount in /, '150000');
+    await press('Rent & Housing');
+    await press('Repeat every month');
+    await screen.findByText(/^Every month on the \d+/);
+    await press('Save expense');
+    await screen.findByText(/^Saved .* to Rent & Housing, every month$/);
+    await press('Settings');
+    await pressText('Recurring expenses');
+    await screen.findByText(/^Every month on the \d+/);
+    expect(screen.getAllByText('₦150,000').length).toBeGreaterThan(0);
+    await pressText('Stop repeating');
+    await screen.findByText('No recurring expenses');
+  });
+});
+
 /** Opens Add expense from the dock and saves an amount in a category. */
 async function addExpense(amount: string, category: string, currency?: string) {
   await press('Add expense');
