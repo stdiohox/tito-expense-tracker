@@ -1,7 +1,7 @@
 import { IconChevronRight } from '@tabler/icons-react-native';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, Switch, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Switch, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
 import { CurrencyPicker } from '@/components/currency-picker';
@@ -15,7 +15,11 @@ import { T } from '@/components/text';
 import { Wordmark } from '@/components/wordmark';
 import { useToast } from '@/components/toast';
 import { signOut as endSession } from '@/data/auth';
+import { useAllExpensesReader } from '@/data/expenses';
 import { fullName, useActions, useStore } from '@/data/store';
+import { todayKey } from '@/domain/dates';
+import { expensesToCsv, shareCsv } from '@/lib/export';
+import { askPermission } from '@/lib/reminders';
 import type { AppearanceMode } from '@/domain/types';
 import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
@@ -23,7 +27,8 @@ import { useTheme } from '@/theme/use-theme';
 export default function Settings() {
   const { c } = useTheme();
   const clearance = useTabBarClearance();
-  const { settings } = useStore();
+  const { settings, categories } = useStore();
+  const readAllExpenses = useAllExpensesReader();
   const { updateSettings, signOut, loadStressData, syncNow } = useActions();
   const toast = useToast();
   const set = (patch: Parameters<typeof updateSettings>[0]) =>
@@ -105,7 +110,13 @@ export default function Settings() {
           </View>
           <Switch
             value={settings.reminderOn}
-            onValueChange={(v) => set({ reminderOn: v })}
+            onValueChange={async (v) => {
+              if (!v) return void set({ reminderOn: false });
+              if (Platform.OS === 'web') return toast({ message: 'Reminders work in the app on your phone.' });
+              // Ask the phone first; without permission the switch stays off and says how to allow it.
+              if (await askPermission()) set({ reminderOn: true });
+              else toast({ message: 'Allow notifications for TET in your phone’s Settings to get the reminder.' });
+            }}
             accessibilityLabel="Daily reminder"
             accessibilityHint={`A nudge at ${settings.reminderTime} if you haven’t logged anything that day`}
             {...switchColors(c)}
@@ -114,7 +125,15 @@ export default function Settings() {
       </Group>
 
       <Group title="Your data">
-        <Item label="Export as spreadsheet (CSV)" onPress={() => toast({ message: 'Export arrives in the next build' })} />
+        <Item
+          label="Export as spreadsheet (CSV)"
+          onPress={async () => {
+            const expenses = readAllExpenses();
+            if (!expenses.length) return toast({ message: 'Nothing to export yet. Add an expense first.' });
+            const r = await shareCsv(expensesToCsv(expenses, categories), `TET expenses ${todayKey()}.csv`);
+            if (!r.ok) toast({ message: r.message });
+          }}
+        />
         <Item label="Privacy policy" onPress={() => toast({ message: 'Opens the privacy policy once it is published' })} last />
       </Group>
 

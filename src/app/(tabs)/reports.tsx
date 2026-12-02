@@ -11,6 +11,7 @@ import { IconDisc } from '@/components/icon-disc';
 import { MonthSwitcher } from '@/components/month-switcher';
 import { LinkButton } from '@/components/link-button';
 import { Panel } from '@/components/panel';
+import { monthReportHtml, sharePdf } from '@/lib/export';
 import { Row } from '@/components/row';
 import { Reveal } from '@/components/reveal';
 import { PartUnavailable, SafePart } from '@/components/route-error';
@@ -22,7 +23,7 @@ import { CountUpMoney } from '@/components/use-count-up';
 import { useToast } from '@/components/toast';
 import { useCurrencyView } from '@/data/currency-view';
 import { useMonth } from '@/data/month';
-import { useStore } from '@/data/store';
+import { fullName, useStore } from '@/data/store';
 import { useFirstMonth } from '@/data/expenses';
 import { useMonthTotals, useSummary } from '@/data/use-summary';
 import { addMonths, dayOfMonth, daysInMonth, monthName, shortMonth } from '@/domain/dates';
@@ -36,7 +37,7 @@ export default function Reports() {
   const { c } = useTheme();
   const clearance = useTabBarClearance();
   const { month, current, set, isCurrent, today } = useMonth();
-  const { categories } = useStore();
+  const { categories, settings } = useStore();
   // One currency at a time (the toggle switches); totals, charts and budgets are never converted.
   const { view: cur } = useCurrencyView();
   const { now, before } = useSummary(month, cur);
@@ -252,7 +253,17 @@ export default function Reports() {
             label={`Share ${monthName(month)} as PDF`}
             variant="secondary"
             icon={<IconShare size={20} color={c.accent} strokeWidth={1.75} />}
-            onPress={() => toast({ message: 'PDF sharing arrives in the next build' })}
+            onPress={async () => {
+              const html = monthReportHtml({
+                month,
+                summary: now,
+                lastMonthTotal: before.total > 0 ? before.total : null,
+                budgets: budgetLines,
+                name: fullName(settings),
+              });
+              const r = await sharePdf(html, `TET ${monthName(month)} ${month.slice(0, 4)}.pdf`);
+              if (!r.ok) toast({ message: r.message });
+            }}
           />
         </Reveal>
         </View>

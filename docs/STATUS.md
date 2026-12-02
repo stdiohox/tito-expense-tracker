@@ -203,9 +203,9 @@ Everything after commit `3529e3d` (README and architecture docs).
 | Real accounts (sign up, sign in) | Placeholder: no server yet |
 | Reset password | Placeholder: no email is sent |
 | Delete account | Placeholder: wipes this device only (no server yet) |
-| Share report as PDF | Placeholder: shows "arrives in the next build" |
-| Export as CSV | Placeholder: shows "arrives in the next build" |
-| Daily reminder | Placeholder: the switch saves, but no notification is sent |
+| Share report as PDF | Works: Reports → Share as PDF makes a one-page month report (total, comparison, categories, budgets) and opens the share sheet; on the web, the print dialog |
+| Export as CSV | Works: Settings → Export makes a spreadsheet of every expense (date, category, amount, currency, note) and opens the share sheet; on the web, a download |
+| Daily reminder | Works: a local notification at the chosen time on days with nothing logged (the next 14 evenings are scheduled, skipping logged days); asks permission when switched on. Not on the web |
 | Privacy policy | Placeholder: not published yet |
 | App icon | Placeholder |
 

@@ -94,6 +94,16 @@ export function countExpenses(db: SqlDb): number {
   return db.getFirstSync<{ n: number }>(`SELECT COUNT(*) AS n FROM expenses WHERE ${LIVE}`)?.n ?? 0;
 }
 
+/** Every expense, newest first (for the CSV export). */
+export function allExpenses(db: SqlDb): Expense[] {
+  return db.getAllSync<ExpenseRow>(`SELECT ${EXPENSE_COLUMNS} FROM expenses WHERE ${LIVE} ORDER BY day DESC, created_at DESC`).map(toExpense);
+}
+
+/** Whether anything was logged on this day (the daily reminder skips days that have something). */
+export function hasExpenseOn(db: SqlDb, day: string): boolean {
+  return (db.getFirstSync<{ n: number }>(`SELECT COUNT(*) AS n FROM expenses WHERE ${LIVE} AND day = ?`, day)?.n ?? 0) > 0;
+}
+
 /** Every currency that has at least one expense. */
 export function usedCurrencies(db: SqlDb): CurrencyCode[] {
   // As stored: an older code no longer on the list still comes back, so its expenses stay visible.

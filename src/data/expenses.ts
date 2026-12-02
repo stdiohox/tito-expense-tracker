@@ -70,3 +70,9 @@ export function useCategoryMonth(
     };
   }, categoryId, currency, month);
 }
+
+/** Reads every expense on demand (the CSV export), without re-reading on every change. */
+export function useAllExpensesReader(): () => Expense[] {
+  const { db } = useDb();
+  return () => repo.allExpenses(db);
+}
