@@ -3,17 +3,14 @@ import { Platform } from 'react-native';
 import type { CategoryIcon } from '@/domain/types';
 
 /*
- * Tito Finance palette, the same as the web app (expenses.titofinance.com, css/style.css):
- * indigo #272C77 (brand, primary buttons), indigo light #353CA0 (pressed, links, active tab,
- * progress), indigo pale #E6E9FF (tints, selection), gold #C89B3C (the ONE pop: today, active dots,
- * % badges, success), clay #C75D3F for over budget and errors (always with words), on a warm cream
- * base. Light mode follows the web app with more depth: the hero and onboarding are a soft white to
- * indigo pale gradient with a warm gold glow and ink text, glass cards are frosted white (62%) with a
- * white edge, and cards and panels carry the web's soft shadow and hairline edge. The web app has no dark mode; ours keeps the indigo gradient hero and is
- * built from the brand on deep indigo #12143A.
- * Where a web colour is too light to read as text, a deeper shade of the same hue is used for text
- * only (DESIGN.md lists them). Every text and indicator pair here is checked by
- * scripts/check-contrast.mjs (WCAG AA).
+ * Tito Finance palette (blue): deep navy #141033 (ink, toast), royal blue #2631AD (brand, primary
+ * buttons), electric blue #2F5BE7 (links, active tab, progress), icy blue #CBE9FD and blue mist
+ * #E2EEFD (tints), aqua mint #2AFFCC (the ONE pop, only on dark surfaces; teal #0D7B62 on light
+ * ones), white, and burgundy/rose for over budget and errors (always with words).
+ * Light mode: the hero card, onboarding and sign-in sit on a LIGHT blue gradient (blue mist → icy →
+ * sky #9FCDF8) with navy text, frosted white glass cards, and cards with a soft blue-tinted shadow.
+ * Dark mode is built on the deep navy with the royal → electric gradient and white text.
+ * Every text and indicator pair here is checked by scripts/check-contrast.mjs (WCAG AA).
  */
 
 export type Palette = {
@@ -101,115 +98,115 @@ export type Palette = {
 };
 
 export const light: Palette = {
-  ground: '#FAF6F0',
+  ground: '#F1F5FC',
   surface: '#FFFFFF',
-  raised: '#F4EFE5',
-  ink: '#1A1815',
-  inkSoft: '#4A453E',
-  inkMute: '#736C64',
-  line: '#E5DFD2',
-  fieldBorder: '#8A8278',
-  switchOff: '#8A8278',
-  brand: '#FFFFFF',
-  brandStart: '#FFFFFF',
-  brandMid: '#F3F4FF',
-  brandEnd: '#E6E9FF',
-  brandGlow: '#F1DDAF',
-  brandFade: '#FAF6F0',
-  onBrand: '#1A1815',
-  onBrandSoft: '#4A453E',
+  raised: '#FFFFFF',
+  ink: '#141033',
+  inkSoft: '#4D4E74',
+  inkMute: '#69698B',
+  line: '#E1E7F3',
+  fieldBorder: '#8589A7',
+  switchOff: '#8589A7',
+  brand: '#CBE9FD',
+  brandStart: '#E2EEFD',
+  brandMid: '#CBE9FD',
+  brandEnd: '#9FCDF8',
+  brandGlow: '#FFFFFF',
+  brandFade: '#F1F5FC',
+  onBrand: '#141033',
+  onBrandSoft: '#3E3F66',
   glassTint: '#FFFFFF',
   glassEdge: '#FFFFFF',
-  accent: '#353CA0',
-  button: '#272C77',
-  onButton: '#F4EFE5',
-  buttonPressed: '#353CA0',
-  accentTint: '#E6E9FF',
-  pop: '#A57F2E',
-  popOnGround: '#876826',
-  popOnBrand: '#876826',
-  badge: '#F7EFDD',
-  onBadge: '#7A5D22',
-  burgundy: '#A74B31',
-  positive: '#58754A',
-  danger: '#A74B31',
-  dangerTint: '#F5E2D9',
-  barMuted: '#8489CD',
-  chartLine: '#353CA0',
-  chartGhost: 'rgba(26,24,21,0.35)',
-  toast: '#1A1815',
-  onToast: '#FAF6F0',
-  toastAction: '#E6E9FF',
-  welcomeButton: '#272C77',
-  welcomeButtonPressed: '#353CA0',
-  onWelcomeButton: '#F4EFE5',
+  accent: '#2F5BE7',
+  button: '#2631AD',
+  onButton: '#FFFFFF',
+  buttonPressed: '#1C2589',
+  accentTint: '#E2EEFD',
+  pop: '#0D7B62',
+  popOnGround: '#0D7B62',
+  popOnBrand: '#0A6550',
+  badge: '#E9FFFA',
+  onBadge: '#0D7B62',
+  burgundy: '#7A1F3D',
+  positive: '#2B6E47',
+  danger: '#7A1F3D',
+  dangerTint: '#F7E3E9',
+  barMuted: '#7A86D0',
+  chartLine: '#2631AD',
+  chartGhost: 'rgba(20,16,51,0.35)',
+  toast: '#141033',
+  onToast: '#FFFFFF',
+  toastAction: '#CBE9FD',
+  welcomeButton: '#2631AD',
+  welcomeButtonPressed: '#1C2589',
+  onWelcomeButton: '#FFFFFF',
   thumb: '#FFFFFF',
-  fabShadow: '#1A1815',
+  fabShadow: '#141033',
   toastShadow: '#000000',
-  focusRing: '#353CA0',
+  focusRing: '#2F5BE7',
   dock: '#FFFFFF',
-  avatar: '#272C77',
-  onAvatar: '#F4EFE5',
-  scrim: '#1A1815',
-  cardShadow: '0px 1px 2px rgba(26,24,21,0.05), 0px 8px 24px rgba(26,24,21,0.07)',
-  barStart: '#272C77',
-  barEnd: '#6E75CF',
+  avatar: '#2631AD',
+  onAvatar: '#FFFFFF',
+  scrim: '#141033',
+  cardShadow: '0px 1px 2px rgba(20,16,51,0.05), 0px 8px 24px rgba(38,49,173,0.08)',
+  barStart: '#2631AD',
+  barEnd: '#2F5BE7',
 };
 
 export const dark: Palette = {
-  ground: '#12143A',
-  surface: '#1C1F4F',
-  raised: '#252963',
-  ink: '#FAF6F0',
-  inkSoft: '#C9C3B8',
-  inkMute: '#9D968E',
-  line: '#34386E',
-  fieldBorder: '#6569A2',
-  switchOff: '#6569A2',
-  brand: '#272C77',
-  brandStart: '#1A1D4F',
-  brandMid: '#272C77',
-  brandEnd: '#353CA0',
-  brandGlow: '#E6E9FF',
-  brandFade: '#12143A',
+  ground: '#141033',
+  surface: '#1E1A4A',
+  raised: '#29245E',
+  ink: '#F4F5FF',
+  inkSoft: '#B7B9D8',
+  inkMute: '#9194B6',
+  line: '#2C2862',
+  fieldBorder: '#6A6999',
+  switchOff: '#6A6999',
+  brand: '#1F2690',
+  brandStart: '#141033',
+  brandMid: '#1F2690',
+  brandEnd: '#2A50CF',
+  brandGlow: '#CBE9FD',
+  brandFade: '#141033',
   onBrand: '#FFFFFF',
-  onBrandSoft: '#E6E9FF',
-  glassTint: '#1A1D4F',
+  onBrandSoft: '#C6D8F8',
+  glassTint: '#141033',
   glassEdge: '#FFFFFF',
-  accent: '#9599DC',
-  button: '#5E65CA',
+  accent: '#7693EF',
+  button: '#3560E8',
   onButton: '#FFFFFF',
-  buttonPressed: '#353CA0',
-  accentTint: '#2A2F6E',
-  pop: '#C89B3C',
-  popOnGround: '#C89B3C',
-  popOnBrand: '#DEC48C',
-  badge: '#3A3326',
-  onBadge: '#D9B15A',
-  burgundy: '#E88A6E',
-  positive: '#7CA16B',
-  danger: '#E88A6E',
-  dangerTint: '#3D2433',
-  barMuted: '#6167B5',
-  chartLine: '#E6E9FF',
+  buttonPressed: '#2631AD',
+  accentTint: '#212665',
+  pop: '#2AFFCC',
+  popOnGround: '#2AFFCC',
+  popOnBrand: '#2AFFCC',
+  badge: '#10383F',
+  onBadge: '#2AFFCC',
+  burgundy: '#E58AA3',
+  positive: '#86D0A4',
+  danger: '#E58AA3',
+  dangerTint: '#3A1838',
+  barMuted: '#5C6CBE',
+  chartLine: '#CBE9FD',
   chartGhost: 'rgba(255,255,255,0.4)',
-  toast: '#252963',
+  toast: '#29245E',
   onToast: '#FFFFFF',
-  toastAction: '#E6E9FF',
+  toastAction: '#CBE9FD',
   welcomeButton: '#FFFFFF',
-  welcomeButtonPressed: '#E6E9FF',
-  onWelcomeButton: '#272C77',
+  welcomeButtonPressed: '#E1EAFB',
+  onWelcomeButton: '#2631AD',
   thumb: '#FFFFFF',
   fabShadow: '#000000',
   toastShadow: '#000000',
-  focusRing: '#9599DC',
+  focusRing: '#7693EF',
   dock: '#FFFFFF',
-  avatar: '#E6E9FF',
-  onAvatar: '#1A1D4F',
+  avatar: '#CBE9FD',
+  onAvatar: '#141033',
   scrim: '#000000',
   cardShadow: '0px 1px 2px rgba(0,0,0,0.3), 0px 8px 24px rgba(0,0,0,0.28)',
-  barStart: '#7A80D6',
-  barEnd: '#B3B6EE',
+  barStart: '#5C7DEB',
+  barEnd: '#9DB5F5',
 };
 
 /**
@@ -253,27 +250,24 @@ export const dockGlass = {
 
 /**
  * Category icon colour per scheme (icon discs only); the disc behind it is the same hue at low alpha.
- * The web app's category colours (plum, slate, moss, sand, rose, teal) plus indigo, gold and clay.
- * Where a web colour is too light against its own disc, a deeper (light) or lighter (dark) shade of
- * the same hue is used.
  */
 export const categoryColors: Record<CategoryIcon, { light: string; dark: string }> = {
-  rent: { light: '#353CA0', dark: '#6E75CF' }, // indigo
-  food: { light: '#6B8E5A', dark: '#6B8E5A' }, // moss
-  transport: { light: '#4A5B66', dark: '#68808F' }, // slate
-  bills: { light: '#A1804C', dark: '#B89968' }, // sand
-  airtime: { light: '#2D7A7A', dark: '#328989' }, // teal
-  family: { light: '#BF6D84', dark: '#C2748A' }, // rose
-  faith: { light: '#8B4A6B', dark: '#AD658A' }, // plum
-  personal: { light: '#A57F2F', dark: '#C89B3C' }, // gold
-  health: { light: '#C75D3F', dark: '#C75D3F' }, // clay
-  entertainment: { light: '#2D7A7A', dark: '#328989' }, // teal
-  shopping: { light: '#BF6D84', dark: '#C2748A' }, // rose
-  other: { light: '#4A5B66', dark: '#68808F' }, // slate
-  savings: { light: '#6B8E5A', dark: '#6B8E5A' }, // moss
-  education: { light: '#353CA0', dark: '#6E75CF' }, // indigo
-  gift: { light: '#A57F2F', dark: '#C89B3C' }, // gold
-  business: { light: '#A1804C', dark: '#B89968' }, // sand
+  rent: { light: '#3443A0', dark: '#9EA8F6' },
+  food: { light: '#2B6E47', dark: '#86D0A4' },
+  transport: { light: '#1D5C94', dark: '#86BDEB' },
+  bills: { light: '#87600F', dark: '#E7BE62' },
+  airtime: { light: '#5A3E9E', dark: '#BBA6F1' },
+  family: { light: '#A4462A', dark: '#F0947B' },
+  faith: { light: '#77502F', dark: '#DDB591' },
+  personal: { light: '#9C3A67', dark: '#EE9FC4' },
+  health: { light: '#A53737', dark: '#F29C9C' },
+  entertainment: { light: '#246868', dark: '#80CFCF' },
+  shopping: { light: '#843D9C', dark: '#DCA3EE' },
+  other: { light: '#53577A', dark: '#B3B6CF' },
+  savings: { light: '#2B6E47', dark: '#86D0A4' },
+  education: { light: '#1D5C94', dark: '#86BDEB' },
+  gift: { light: '#9C3A67', dark: '#EE9FC4' },
+  business: { light: '#3443A0', dark: '#9EA8F6' },
 };
 
 /** Minimum touch target: 44 pt on iOS, 48 dp on Android. */
