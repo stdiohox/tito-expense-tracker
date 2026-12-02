@@ -1,5 +1,7 @@
 import { Pressable, View } from 'react-native';
 
+import type { BudgetPace } from '@/domain/budget-pace';
+
 import { formatMoney } from '@/domain/money';
 import type { Category, CurrencyCode } from '@/domain/types';
 import { radius, space } from '@/theme/tokens';
@@ -17,23 +19,27 @@ export function BudgetCard({
   budget,
   currency,
   onPress,
+  pace,
 }: {
   category: Category;
   spent: number;
   budget: number;
   currency: CurrencyCode;
   onPress: () => void;
+  /** This month's pace (null for a past month). */
+  pace?: BudgetPace | null;
 }) {
   const { c } = useTheme();
   const pct = Math.round((spent / budget) * 100);
   const over = spent > budget;
-  const status = over ? `${formatMoney(spent - budget, currency)} over` : `${formatMoney(budget - spent, currency, { compact: true })} left`;
+  const left = `${formatMoney(budget - spent, currency, { compact: true })} left`;
+  const status = over ? `${formatMoney(spent - budget, currency)} over` : pace?.status === 'ahead' ? `Ahead of pace · ${left}` : pace ? `On track · ${left}` : left;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${category.name} budget: ${formatMoney(spent, currency)} of ${formatMoney(budget, currency)} spent, ${pct}%, ${
-        over ? `${formatMoney(spent - budget, currency)} over budget` : `${formatMoney(budget - spent, currency)} left`
+        over ? `${formatMoney(spent - budget, currency)} over budget` : `${formatMoney(budget - spent, currency)} left${pace?.status === 'ahead' ? ', ahead of pace' : pace ? ', on track' : ''}`
       }`}
       accessibilityHint="Opens this category"
       style={({ pressed }) => ({ flex: 1, flexBasis: 0, minWidth: 0, backgroundColor: c.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: c.line, boxShadow: c.cardShadow, padding: space.l, gap: space.s, opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
@@ -48,7 +54,7 @@ export function BudgetCard({
         {formatMoney(spent, currency, { compact: true })} / {formatMoney(budget, currency, { compact: true })}
       </T>
       <View style={{ marginTop: -4 }}>
-        <BudgetBar spent={spent} budget={budget} />
+        <BudgetBar spent={spent} budget={budget} mark={pace?.fraction} />
       </View>
       <T variant="caption" tone={over ? 'burgundy' : 'inkMute'} numeric numberOfLines={1}>
         {status}

@@ -124,6 +124,31 @@ export default function Settings() {
         </View>
       </Group>
 
+      <Group title="Budget alerts">
+        <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56, gap: space.m, paddingVertical: space.m }}>
+          <View style={{ flex: 1 }}>
+            <T variant="bodyStrong" importantForAccessibility="no">
+              Budget alerts
+            </T>
+            <T variant="sub" tone="inkMute">
+              A heads-up when a budget reaches 80%, and when it’s used up
+            </T>
+          </View>
+          <Switch
+            value={settings.budgetAlerts}
+            onValueChange={async (v) => {
+              if (!v) return void set({ budgetAlerts: false });
+              if (Platform.OS === 'web') return toast({ message: 'Alerts work in the app on your phone.' });
+              if (await askPermission()) set({ budgetAlerts: true });
+              else toast({ message: 'Allow notifications for TET in your phone’s Settings to get budget alerts.' });
+            }}
+            accessibilityLabel="Budget alerts"
+            accessibilityHint="A heads-up when a budget reaches 80%, and when it’s used up"
+            {...switchColors(c)}
+          />
+        </View>
+      </Group>
+
       <Group title="Your data">
         <Item
           label="Export as spreadsheet (CSV)"

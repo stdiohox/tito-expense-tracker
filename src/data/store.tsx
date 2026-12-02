@@ -48,6 +48,8 @@ export type Settings = {
   mode: SetupMode;
   reminderOn: boolean;
   reminderTime: string;
+  /** A notification when a budget reaches 80% and 100% (once each a month). */
+  budgetAlerts: boolean;
   firstName: string;
   lastName: string;
   email: string;
@@ -61,6 +63,7 @@ export const DEFAULT_SETTINGS: Settings = {
   mode: 'track',
   reminderOn: true,
   reminderTime: '20:00',
+  budgetAlerts: true,
   firstName: '',
   lastName: '',
   email: '',

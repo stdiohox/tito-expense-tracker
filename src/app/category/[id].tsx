@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
 import { BudgetBar } from '@/components/budget-bar';
+import { budgetPace } from '@/domain/budget-pace';
 import { IconDisc } from '@/components/icon-disc';
 import { LinkButton } from '@/components/link-button';
 import { Panel } from '@/components/panel';
@@ -25,7 +26,7 @@ import { useTheme } from '@/theme/use-theme';
 export default function CategoryDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const category = useCategory(id);
-  const { month } = useMonth();
+  const { month, today } = useMonth();
   const { view } = useCurrencyView();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
@@ -100,11 +101,15 @@ export default function CategoryDetail() {
                 <T variant="title" numeric style={{ marginTop: space.xs }}>
                   {formatMoney(total, cur)} / {formatMoney(budget, cur)}
                 </T>
-                <BudgetBar spent={total} budget={budget} />
+                <BudgetBar spent={total} budget={budget} mark={budgetPace(total, budget, month, today)?.fraction} />
                 <T variant="sub" tone={over ? 'burgundy' : 'inkSoft'} style={{ marginTop: space.s }}>
                   {over
                     ? `${formatMoney(total - budget, cur)} over budget. That's fine; it helps to know.`
-                    : `${formatMoney(budget - total, cur)} left this month`}
+                    : budgetPace(total, budget, month, today)?.status === 'ahead'
+                      ? `${formatMoney(budget - total, cur)} left. You're ahead of an even pace: about ${formatMoney(budgetPace(total, budget, month, today)!.expectedByNow, cur)} would be on track by today.`
+                      : budgetPace(total, budget, month, today)
+                        ? `${formatMoney(budget - total, cur)} left. On track for the month.`
+                        : `${formatMoney(budget - total, cur)} left this month`}
                 </T>
               </>
             ) : (

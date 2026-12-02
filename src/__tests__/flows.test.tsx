@@ -129,7 +129,7 @@ describe('currencies', () => {
 describe('budgets', () => {
   it('shows a budget set in setup straight away, at ₦0', async () => {
     await signUp({ budgets: 1 });
-    expect(screen.getByLabelText(/budget: ₦0 of ₦90,000 spent, 0%, ₦90,000 left$/)).toBeTruthy();
+    expect(screen.getByLabelText(/budget: ₦0 of ₦90,000 spent, 0%, ₦90,000 left(, on track|, ahead of pace)?$/)).toBeTruthy();
   });
 });
 
@@ -154,7 +154,7 @@ describe('data survives a restart', () => {
     await restart();
     await screen.findByText('Hello, Ada');
     expect(screen.getByLabelText(/^US dollar: \$15 in /)).toBeTruthy();
-    expect(screen.getByLabelText(/budget: ₦0 of ₦90,000 spent, 0%, ₦90,000 left$/)).toBeTruthy();
+    expect(screen.getByLabelText(/budget: ₦0 of ₦90,000 spent, 0%, ₦90,000 left(, on track|, ahead of pace)?$/)).toBeTruthy();
   });
 
   it('keeps the appearance', async () => {

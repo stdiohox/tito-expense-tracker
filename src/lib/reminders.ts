@@ -68,6 +68,18 @@ async function cancelOurs(): Promise<void> {
   await Promise.all(scheduled.filter((n) => n.identifier.startsWith(PREFIX)).map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)));
 }
 
+/** Shows a notification now (budget alerts). Quietly does nothing without permission. */
+export async function notifyNow(title: string, body: string): Promise<void> {
+  if (!supported) return;
+  try {
+    const perm = await Notifications.getPermissionsAsync();
+    if (!perm.granted && perm.ios?.status !== IosAuthorizationStatus.PROVISIONAL) return;
+    await Notifications.scheduleNotificationAsync({ content: { title, body }, trigger: null });
+  } catch {
+    // No notifications on this build.
+  }
+}
+
 /**
  * Brings the scheduled reminders in line with the setting: none when off (or no permission),
  * otherwise the next evenings without an expense. Never throws.

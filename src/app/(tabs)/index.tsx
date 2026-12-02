@@ -11,6 +11,7 @@ import { LinkButton } from '@/components/link-button';
 import { MonthSwitcher } from '@/components/month-switcher';
 import { PaceChart } from '@/components/pace-chart';
 import { InsightsPanel } from '@/components/insights-panel';
+import { budgetPace } from '@/domain/budget-pace';
 import { Panel } from '@/components/panel';
 import { Row } from '@/components/row';
 import { PartUnavailable, SafePart } from '@/components/route-error';
@@ -243,6 +244,7 @@ export default function Home() {
                       spent={b.total}
                       budget={b.budget}
                       currency={b.currency}
+                      pace={budgetPace(b.total, b.budget, month, today)}
                       onPress={() => router.push({ pathname: '/category/[id]', params: { id: b.category.id } })}
                     />
                   ))}
