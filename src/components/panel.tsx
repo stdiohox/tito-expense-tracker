@@ -8,7 +8,7 @@ import { T } from './text';
 
 /**
  * A rounded panel. `dark` used to force the dark palette in both modes; panels now follow the scheme
- * (white in light mode, like the web app's cards). The prop is kept so callers don't change.
+ * (white in light mode). The prop is kept so callers don't change.
  */
 export function Panel({
   title,

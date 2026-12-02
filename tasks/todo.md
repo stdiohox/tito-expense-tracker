@@ -34,9 +34,9 @@ Source of truth for scope: `proposals/tito-expense-app/PLAN.md` in the Koret Tec
 - [x] Password reset link opens the app, with a "Set a new password" screen
 
 ## Before launch (accounts and email)
-- [ ] Fallback web page for a confirmation link tapped on a computer or a phone without TET ("Your account is confirmed: open TET on your phone to sign in"); add its https address to Supabase Redirect URLs
+- [ ] A confirmation or reset link tapped on a computer, or a phone without TET, can't open the app: say so in the email text ("Open this email on the phone where TET is installed") in Supabase > Authentication > Emails > Templates
 - [ ] Own email sender in Supabase (Authentication > Emails > SMTP Settings: e.g. Resend, Postmark, Brevo or the Tito Finance provider), so emails arrive in seconds from our address with no hourly cap
-- [ ] If TET ships on the web too: add the web app's https address to Supabase Redirect URLs and handle the link there
+- [x] Nothing points at the old web app: Supabase Site URL is the app (titoexpenses://auth-callback), so any fallback opens TET
 - Note: testing the email link in Expo Go needs `npx expo start --tunnel` (Supabase refuses links to raw IP addresses); the store app's titoexpenses:// link already passes
 
 ## Check on real devices (no simulator on this Mac)

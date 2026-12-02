@@ -88,7 +88,7 @@ export default function Settings() {
             ]}
           />
           <T variant="sub" tone="inkMute">
-            Light uses the Tito colours, the same as the web app. Dark is optional.
+            Light uses the Tito colours. Dark is optional.
           </T>
         </View>
       </Group>

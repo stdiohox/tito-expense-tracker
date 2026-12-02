@@ -15,7 +15,7 @@ import { T } from './text';
  * set 16px in from the screen edges, so the page's ground shows around it. The page title sits in
  * the same place and style on every tab, then the page's own content (month switcher, headline
  * figure); `bleed` content (the glass currency strip) runs edge to edge inside the card. The card
- * follows the scheme: white and cream with ink text in light mode (like the web app), the indigo
+ * follows the scheme: white and cream with ink text in light mode, the indigo
  * gradient in dark mode; both are checked gradient pairs. Its inner
  * padding lines its text up with the text inside the panels below. Keep content out of the card's
  * top-right corner, where the flare is.
