@@ -7,7 +7,8 @@ import { Button } from '@/components/button';
 import { announceError } from '@/components/announce';
 import { Field } from '@/components/field';
 import { T } from '@/components/text';
-import { useActions } from '@/data/store';
+import { applyOnboarding, hasAnswers, useOnboarding } from '@/data/onboarding';
+import { useActions, useStore } from '@/data/store';
 import { space } from '@/theme/tokens';
 import { BrandGradient } from '@/components/brand-gradient';
 import { AppearanceProvider } from '@/theme/use-theme';
@@ -27,7 +28,9 @@ export default function SignUp() {
 
 function SignUpScreen() {
   const insets = useSafeAreaInsets();
-  const { signIn, updateSettings } = useActions();
+  const { signIn, updateSettings, saveCategory, setSetupStep } = useActions();
+  const { categories } = useStore();
+  const { answers } = useOnboarding();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
@@ -62,8 +65,14 @@ function SignUpScreen() {
     timer.current = setTimeout(() => {
       updateSettings({ firstName: first.trim(), lastName: last.trim(), email: email.trim() })
         .then(() => signIn({ newAccount: true }))
-        // New accounts go through the three-step setup, which ends on Home.
-        .then(() => router.replace('/setup'))
+        .then(async () => {
+          // The onboarding quiz already asked what setup would: apply it and go Home. Without
+          // answers (the quiz was skipped), new accounts go through the three-step setup.
+          if (hasAnswers(answers)) {
+            await applyOnboarding(answers, { updateSettings, saveCategory, setSetupStep }, categories);
+            router.replace('/');
+          } else router.replace('/setup');
+        })
         .catch(() => setBusy(false));
     }, 500);
   };

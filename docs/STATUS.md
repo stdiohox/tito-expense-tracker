@@ -178,6 +178,9 @@ Everything after commit `3529e3d` (README and architecture docs).
 - The whole app is back on the blue palette (royal #2631AD buttons, electric #2F5BE7 links and progress, icy and blue-mist tints, mint on dark surfaces, the blue category colours), keeping light by default, the depth (glass, soft shadows, gradient bars) and budgets any time. The gradient is lighter: in light mode the hero card, onboarding, sign-in and setup sit on blue mist → icy → sky blue with navy text; dark mode keeps navy → royal → electric. 194 contrast checks pass.
 - Then settled in between: the hero and onboarding use a medium blue gradient (#2A3FC0 → #2F5BE7 → #3F6FE6) with white text; sign in, create account, reset and setup use a pale blue-mist gradient with navy text. 201 contrast checks pass.
 
+**New onboarding** (branch `feature/nike-onboarding`)
+- Welcome is a cinematic full-screen film of the app's own scenes with one line and Get started; then a four-question quiz (goal, categories, currency, investing interest) with big tap cards and a progress bar; a "Your TET is ready" preview; and quotes from web app users before Create account. The answers set up the account, so setup is skipped. The quotes are placeholders, marked "Sample quote" on screen, until real ones are supplied.
+
 ## 4. What works fully vs. what is a placeholder
 
 "Works" means it works on the device. Data is saved on the device and survives restarts; nothing is sent online yet.

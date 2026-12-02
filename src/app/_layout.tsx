@@ -11,6 +11,7 @@ import { ToastProvider } from '@/components/toast';
 import { CurrencyViewProvider } from '@/data/currency-view';
 import { MonthProvider } from '@/data/month';
 import { StoreProvider, useStore, useStoreStatus } from '@/data/store';
+import { OnboardingProvider } from '@/data/onboarding';
 import { startCrashReporting } from '@/lib/crash-reporting';
 import { installGlobalErrorHandlers } from '@/lib/report';
 import { fonts, light } from '@/theme/tokens';
@@ -135,6 +136,7 @@ function Routes({ screenOptions, sheet }: { screenOptions: object; sheet: object
     contentStyle: { backgroundColor: light.paleStart },
   };
   return (
+    <OnboardingProvider>
     <Stack screenOptions={screenOptions}>
       <Stack.Protected guard={signedIn} redirectTo="/welcome">
         {/* A new account that closed the app mid-setup comes back to setup, not Home. */}
@@ -151,11 +153,15 @@ function Routes({ screenOptions, sheet }: { screenOptions: object; sheet: object
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="welcome" options={{ headerShown: false, title: 'Welcome', animation: 'fade' }} />
+        <Stack.Screen name="quiz" options={{ headerShown: false, title: 'A few questions' }} />
+        <Stack.Screen name="your-tet" options={{ headerShown: false, title: 'Your TET is ready' }} />
+        <Stack.Screen name="what-people-say" options={{ headerShown: false, title: 'Made for people like you' }} />
         <Stack.Screen name="sign-in" options={{ title: 'Sign in', ...quiet }} />
         <Stack.Screen name="sign-up" options={{ title: 'Create account', ...quiet }} />
         <Stack.Screen name="reset" options={{ title: 'Reset password', ...quiet }} />
       </Stack.Protected>
     </Stack>
+    </OnboardingProvider>
   );
 }
 

@@ -24,12 +24,25 @@ const press = async (label: string | RegExp) => fireEvent.press(screen.getAllByL
 const pressText = async (text: string) => fireEvent.press(screen.getAllByText(text).at(-1)!);
 const type = async (label: string | RegExp, text: string) => fireEvent.changeText(screen.getAllByLabelText(label).at(-1)!, text);
 
+/** Welcome → Get started → the quiz (skipped, or answered) → Your TET → Create my account. */
+async function throughOnboarding(answer?: (step: number) => Promise<void>) {
+  await screen.findByLabelText('Get started');
+  await press('Get started');
+  for (let step = 1; step <= 4; step++) {
+    await screen.findAllByLabelText('Skip this question');
+    if (answer) await answer(step);
+    else await press('Skip this question');
+  }
+  await screen.findByText('Your TET is ready');
+  await press('Continue');
+  await screen.findByText('Made for people like you');
+  await press('Create my account');
+}
+
 /** Onboarding → Create an account → setup → Home, as a new user does it. */
 async function signUp({ second, budgets = 0 }: { second?: string; budgets?: number } = {}) {
   await renderRouter(APP, { initialUrl: '/' });
-  await screen.findByLabelText('Skip to the last slide');
-  await press('Skip to the last slide');
-  await press('Create an account');
+  await throughOnboarding();
   await screen.findByLabelText('First name');
   await type('First name', 'Ada');
   await type('Last name', 'Obi');
@@ -55,6 +68,36 @@ async function signUp({ second, budgets = 0 }: { second?: string; budgets?: numb
   await press('Finish');
   await screen.findByText('Hello, Ada');
 }
+
+describe('onboarding quiz', () => {
+  it('shapes the new account from the answers and skips setup', async () => {
+    await renderRouter(APP, { initialUrl: '/' });
+    await throughOnboarding(async (step) => {
+      if (step === 1) await press(/^Stick to a budget/);
+      if (step === 2) {
+        await press(/^Food & Groceries/);
+        await press(/^Transportation/);
+      }
+      if (step === 3) await press(/^USD · /);
+      if (step === 4) await press(/^Maybe later/);
+      await press(step === 4 ? 'See my TET' : step === 2 ? /^Continue with / : 'Continue');
+    });
+    await screen.findByLabelText('First name');
+    await type('First name', 'Ada');
+    await type('Last name', 'Obi');
+    await type('Email', 'ada@example.test');
+    await type('Password', 'testpass123');
+    await press('Create account');
+    // Straight to Home: no three-step setup.
+    await screen.findByText('Hello, Ada');
+    expect(screen.queryByText('Your currencies')).toBeNull();
+    // Quick add shows only what was picked, and the money is in dollars (not naira).
+    expect(screen.getAllByLabelText('Add to Food & Groceries').length).toBeGreaterThan(0);
+    expect(screen.queryByLabelText('Add to Rent & Housing')).toBeNull();
+    expect(screen.getAllByText(/USD/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/NGN/)).toBeNull();
+  });
+});
 
 /** Opens Add expense from the dock and saves an amount in a category. */
 async function addExpense(amount: string, category: string, currency?: string) {
@@ -191,9 +234,7 @@ describe('data survives a restart', () => {
 
   it('carries on with setup where it stopped', async () => {
     await renderRouter(APP, { initialUrl: '/' });
-    await screen.findByLabelText('Skip to the last slide');
-    await press('Skip to the last slide');
-    await press('Create an account');
+    await throughOnboarding();
     await screen.findByLabelText('First name');
     await type('First name', 'Ada');
     await type('Last name', 'Obi');
@@ -217,10 +258,9 @@ describe('data survives a restart', () => {
     await addExpense('2500', 'Food & Groceries');
     await press('Settings');
     await pressText('Sign out');
-    await screen.findByLabelText('Skip to the last slide');
+    await screen.findByLabelText('Get started');
     await restart();
-    await screen.findByLabelText('Skip to the last slide');
-    await press('Skip to the last slide');
+    await screen.findByLabelText('Get started');
     await pressText('I already have an account');
     await screen.findByLabelText('Email');
     await type('Email', 'ada@example.test');
@@ -238,7 +278,7 @@ describe('data survives a restart', () => {
     await screen.findByText('Type DELETE to confirm');
     await type('Type DELETE to confirm', 'DELETE');
     await press('Delete account');
-    await screen.findByLabelText('Skip to the last slide');
+    await screen.findByLabelText('Get started');
     await restart();
     await signUp();
     expect(screen.getByText(/^Nothing logged in /)).toBeTruthy();
@@ -256,7 +296,7 @@ describe('when the saved data can’t be opened', () => {
     await renderRouter(APP, { initialUrl: '/' });
     await screen.findByText('Your expenses didn’t open');
     await press('Try again');
-    await screen.findByLabelText('Skip to the last slide');
+    await screen.findByLabelText('Get started');
   });
 });
 

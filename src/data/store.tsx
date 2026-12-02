@@ -49,6 +49,8 @@ export type Settings = {
   firstName: string;
   lastName: string;
   email: string;
+  /** From the onboarding quiz: interest in investing ('yes', 'later', 'no'), or '' if not asked. */
+  investing: string;
 };
 
 /** A fresh account's settings. Deleting the account returns to these. */
@@ -62,6 +64,7 @@ export const DEFAULT_SETTINGS: Settings = {
   firstName: '',
   lastName: '',
   email: '',
+  investing: '',
 };
 
 type State = {

@@ -29,6 +29,12 @@ Source of truth for scope: `proposals/tito-expense-app/PLAN.md` in the Koret Tec
 - [ ] Parse DB/CSV rows through validating `toDayKey`/`toMonthKey` constructors (branded types)
 - [ ] Delete account calls the Edge Function, with an error path; sign-in/up get real error states
 
+## Onboarding (feature/nike-onboarding)
+- [x] Cinematic welcome (the app's own scenes as a film), quiz with big tap cards and a progress bar, "Your TET is ready" preview, "Made for people like you" quotes, answers applied after sign-up (setup skipped)
+- [ ] BEFORE LAUNCH: replace the placeholder quotes in src/domain/testimonials.ts with real quotes from Tito Finance web app users, with their permission (words, first name, city if they agree), and set `placeholder: false`. Never ship invented reviews as real
+- [ ] Star rating on the quotes screen only once the app has a real rating in the stores
+- [ ] Investing feature (from the quiz's investing question): learning guides, links to licensed brokers (ideally a partner), tracking what the user invests next to expenses. Any stock tips only from a licensed source, labelled "not financial advice"
+
 ## Check on real devices (no simulator on this Mac)
 - [ ] iOS: Home header runs under the status bar; tab content insets; toast clears the dock
 - [ ] Android: keyboard does not cover Save in the form sheets (edge-to-edge); dock sits above the nav bar

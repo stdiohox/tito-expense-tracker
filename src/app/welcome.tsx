@@ -1,16 +1,8 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import {
-  AccessibilityInfo,
-  Platform,
-  Pressable,
-  ScrollView,
-  View,
-  type LayoutChangeEvent,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from 'react-native';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Pressable, View, type LayoutChangeEvent } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BrandGradient } from '@/components/brand-gradient';
@@ -18,43 +10,34 @@ import { IntroScene } from '@/components/intro-scene';
 import { SafePart } from '@/components/route-error';
 import { T } from '@/components/text';
 import { Wordmark } from '@/components/wordmark';
+import { useOnboarding } from '@/data/onboarding';
 import { TARGET, radius, space } from '@/theme/tokens';
 import { AppearanceProvider, useTheme } from '@/theme/use-theme';
 
-const SLIDES = [
-  { title: 'Log what you spend in seconds', text: 'Pick a category, type the amount, done. It takes about as long as paying.' },
-  { title: 'See your month at a glance', text: 'Your total, where it went and how it compares with last month, on one screen.' },
-  { title: 'Budgets that help, not nag', text: 'Set a monthly amount where it matters. Going over is shown calmly, in words.' },
-] as const;
-
-const pad = (n: number) => String(n).padStart(2, '0');
+/** How long each scene of the welcome film plays before the next fades in. */
+const SCENE_MS = 3_800;
 
 /**
- * Three intro slides on the brand gradient. Swipe between them, or use Next, Skip and the
- * indicator (each segment is a button, so keyboard, VoiceOver, TalkBack and web all work).
- * With Reduce Motion on, Next, Skip and the indicator jump instead of scrolling.
- * "I already have an account" stays on every slide so returning users never have to swipe.
- * The onboarding always uses the light (web app) palette, like expenses.titofinance.com, which has
- * no dark mode; the signed-in app follows the Appearance setting.
+ * The cinematic welcome: full screen on the brand gradient, the app's own animated scenes playing
+ * one after another like a short film (logging an expense, the month's pace, budgets), one line and
+ * one button. "I already have an account" skips the onboarding. With Reduce Motion on, the first
+ * scene shows still. The film is decorative and hidden from screen readers.
  */
 export default function Welcome() {
   return (
     <AppearanceProvider mode="light">
-      <WelcomeSlides />
+      <WelcomeFilm />
     </AppearanceProvider>
   );
 }
 
-function WelcomeSlides() {
-  const { c, scheme } = useTheme();
+function WelcomeFilm() {
+  const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const pager = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [width, setWidth] = useState(0);
-  const [heroHeight, setHeroHeight] = useState(0);
-  const [index, setIndex] = useState(0);
+  const { reset } = useOnboarding();
+  const [scene, setScene] = useState<0 | 1 | 2>(0);
   const [reduceMotion, setReduceMotion] = useState(false);
-  const first = useRef(true);
-  const last = index === SLIDES.length - 1;
+  const [box, setBox] = useState({ w: 0, h: 0 });
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => {});
@@ -62,115 +45,51 @@ function WelcomeSlides() {
     return () => sub.remove();
   }, []);
 
-  // iOS has no live regions: say which slide is showing after each change.
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(`Slide ${index + 1} of ${SLIDES.length}: ${SLIDES[index].title}`);
-  }, [index]);
+    if (reduceMotion) return;
+    const t = setInterval(() => setScene((s) => ((s + 1) % 3) as 0 | 1 | 2), SCENE_MS);
+    return () => clearInterval(t);
+  }, [reduceMotion]);
 
-  const goTo = (i: number) => {
-    setIndex(i);
-    pager.current?.scrollTo({ x: i * width, animated: !reduceMotion });
-  };
-  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (!width) return;
-    const i = Math.round(e.nativeEvent.contentOffset.x / width);
-    if (i !== index && i >= 0 && i < SLIDES.length) setIndex(i);
+  const onLayout = (e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    if (width !== box.w || height !== box.h) setBox({ w: width, h: height });
   };
 
   return (
-    <BrandGradient style={{ flex: 1, paddingTop: insets.top + space.s, paddingBottom: insets.bottom + space.l }}>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: space.xl, minHeight: TARGET }}>
+    <BrandGradient flare style={{ flex: 1, paddingTop: insets.top + space.s, paddingBottom: insets.bottom + space.l }}>
+      <StatusBar style="light" />
+      <View style={{ paddingHorizontal: space.xl, minHeight: TARGET }}>
         <Wordmark onBrand />
-        {last ? null : (
-          <Pressable
-            onPress={() => goTo(SLIDES.length - 1)}
-            accessibilityRole="button"
-            accessibilityLabel="Skip to the last slide"
-            hitSlop={8}
-            style={({ pressed }) => ({ minHeight: TARGET, minWidth: TARGET, alignItems: 'flex-end', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-            <T variant="bodyStrong" tone="onBrand">
-              Skip
-            </T>
-          </Pressable>
-        )}
       </View>
-      <T
-        variant="headline"
-        tone="onBrand"
-        numeric
-        accessibilityLabel={`Slide ${index + 1} of ${SLIDES.length}`}
-        accessibilityLiveRegion="polite"
-        aria-live="polite"
-        style={{ paddingHorizontal: space.xl, marginTop: space.m }}>
-        {pad(index + 1)} / {pad(SLIDES.length)}
-      </T>
 
-      <View style={{ flex: 1 }} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}>
-        {width > 0 ? (
-          <ScrollView
-            ref={pager}
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            onScroll={onScroll}
-            scrollEventThrottle={32}
-            accessibilityLabel="Introduction"
-            style={{ flex: 1 }}>
-            {SLIDES.map((s, i) => (
-              <View
-                key={s.title}
-                style={{ width, flex: 1, paddingHorizontal: space.xl, justifyContent: 'flex-end', paddingBottom: space.l }}
-                importantForAccessibility={i === index ? 'auto' : 'no-hide-descendants'}
-                accessibilityElementsHidden={i !== index}>
-                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }} onLayout={(e) => i === 0 && setHeroHeight(e.nativeEvent.layout.height)}>
-                  {heroHeight > 0 ? (
-                    <SafePart name={`intro scene ${i + 1}`}>
-                      <IntroScene slide={i as 0 | 1 | 2} active={i === index} width={width - space.xl * 2} height={Math.min(heroHeight, 320)} />
-                    </SafePart>
-                  ) : null}
-                </View>
-                <T variant="hero" tone="onBrand" accessibilityRole="header">
-                  {s.title}
-                </T>
-                <T variant="body" tone="onBrandSoft" style={{ marginTop: space.m, maxWidth: 340 }}>
-                  {s.text}
-                </T>
-              </View>
-            ))}
-          </ScrollView>
+      <View
+        onLayout={onLayout}
+        accessible={false}
+        aria-hidden
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl }}>
+        {box.w > 0 ? (
+          <SafePart name="welcome film" fallback={null}>
+            <Animated.View key={scene} entering={FadeIn.duration(700)} exiting={FadeOut.duration(500)} style={{ position: 'absolute' }}>
+              <IntroScene slide={scene} active width={box.w - space.xl * 2} height={Math.min(box.h, 340)} />
+            </Animated.View>
+          </SafePart>
         ) : null}
       </View>
 
-      <View style={{ paddingHorizontal: space.xl, gap: space.s }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-          {SLIDES.map((s, i) => (
-            <Pressable
-              key={s.title}
-              onPress={() => goTo(i)}
-              accessibilityRole="button"
-              accessibilityLabel={`Slide ${i + 1} of ${SLIDES.length}`}
-              accessibilityState={{ selected: i === index }}
-              style={{ minHeight: TARGET, justifyContent: 'center', paddingHorizontal: 2 }}>
-              <View
-                style={{
-                  width: i === index ? 28 : 10,
-                  height: 6,
-                  borderRadius: radius.pill,
-                  backgroundColor: i === index ? c.pop : c.onBrandSoft,
-                }}
-              />
-            </Pressable>
-          ))}
-        </View>
+      <View style={{ paddingHorizontal: space.xl, gap: space.l }}>
+        <T variant="hero" tone="onBrand" accessibilityRole="header">
+          Know where every naira goes.
+        </T>
         <Pressable
-          onPress={() => (last ? router.push('/sign-up') : goTo(index + 1))}
+          onPress={() => {
+            reset();
+            router.push('/quiz');
+          }}
           accessibilityRole="button"
-          accessibilityLabel={last ? 'Create an account' : 'Next slide'}
+          accessibilityLabel="Get started"
           style={({ pressed }) => ({
             minHeight: 56,
             borderRadius: radius.pill,
@@ -179,13 +98,13 @@ function WelcomeSlides() {
             justifyContent: 'center',
           })}>
           <T variant="button" style={{ color: c.onWelcomeButton }}>
-            {last ? 'Create an account' : 'Next'}
+            Get started
           </T>
         </Pressable>
         <Pressable
           onPress={() => router.push('/sign-in')}
           accessibilityRole="button"
-          style={{ minHeight: TARGET, alignItems: 'center', justifyContent: 'center' }}>
+          style={{ minHeight: TARGET, alignItems: 'center', justifyContent: 'center', marginTop: -space.s }}>
           <T variant="button" tone="onBrand">
             I already have an account
           </T>
