@@ -37,6 +37,7 @@ Source of truth for scope: `proposals/tito-expense-app/PLAN.md` in the Koret Tec
 - [ ] A confirmation or reset link tapped on a computer, or a phone without TET, can't open the app: say so in the email text ("Open this email on the phone where TET is installed") in Supabase > Authentication > Emails > Templates
 - [ ] Own email sender in Supabase (Authentication > Emails > SMTP Settings: e.g. Resend, Postmark, Brevo or the Tito Finance provider), so emails arrive in seconds from our address with no hourly cap
 - [x] Nothing points at the old web app: Supabase Site URL is the app (titoexpenses://auth-callback), so any fallback opens TET
+- [ ] Before the store release: an EAS test build (TestFlight / Play internal testing) on a real phone, and run sign-up → email confirmation → password reset → delete account once with the titoexpenses:// links (Expo Go can't open them)
 - Note: testing the email link in Expo Go needs `npx expo start --tunnel` (Supabase refuses links to raw IP addresses); the store app's titoexpenses:// link already passes
 
 ## Check on real devices (no simulator on this Mac)
