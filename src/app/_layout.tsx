@@ -140,6 +140,7 @@ function Routes({ screenOptions, sheet }: { screenOptions: object; sheet: object
     <Stack screenOptions={screenOptions}>
       {/* Opened by the link in a confirmation email, signed in or not. */}
       <Stack.Screen name="auth-callback" options={{ headerShown: false, title: 'Confirming your account' }} />
+      <Stack.Screen name="new-password" options={{ title: 'Set a new password', ...quiet }} />
       <Stack.Protected guard={signedIn} redirectTo="/welcome">
         {/* A new account that closed the app mid-setup comes back to setup, not Home. */}
         <Stack.Protected guard={setupStep === null} redirectTo="/setup">

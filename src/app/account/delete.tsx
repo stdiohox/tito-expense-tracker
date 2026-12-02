@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,6 +9,7 @@ import { useFocusBorder } from '@/components/use-focus-border';
 import { T } from '@/components/text';
 import { useToast } from '@/components/toast';
 import { useExpenseCount } from '@/data/expenses';
+import { deleteAccountOnServer, signOut as endSession } from '@/data/auth';
 import { useActions } from '@/data/store';
 import { fonts, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
@@ -20,10 +21,6 @@ export default function DeleteAccount() {
   const count = useExpenseCount();
   const { deleteAccount } = useActions();
   const toast = useToast();
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const ok = typed.trim().toUpperCase() === 'DELETE';
@@ -77,16 +74,23 @@ export default function DeleteAccount() {
           onPress={() => {
             if (busy) return;
             setBusy(true);
-            // Phase 2: call the delete-account Edge Function; on failure reset busy and say why.
-            timer.current = setTimeout(() => {
-              // Clears every expense, category and setting on this phone, then signs out.
-              deleteAccount()
-                .then(() => router.replace('/welcome'))
-                .catch(() => {
+            // The account and its data go from the server first; only then is the phone wiped and
+            // signed out. If the server says no (offline, say), nothing is wiped and we say why.
+            deleteAccountOnServer()
+              .then(async (r) => {
+                if (!r.ok) {
                   setBusy(false);
-                  toast({ message: 'Your account couldn’t be deleted. Try again.' });
-                });
-            }, 600);
+                  toast({ message: r.message });
+                  return;
+                }
+                await deleteAccount();
+                await endSession();
+                router.replace('/welcome');
+              })
+              .catch(() => {
+                setBusy(false);
+                toast({ message: 'Your account couldn’t be deleted. Try again.' });
+              });
           }}
         />
         <Button label="Keep my account" variant="plain" disabled={busy} onPress={safeBack} />

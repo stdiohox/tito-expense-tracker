@@ -27,10 +27,11 @@ Source of truth for scope: `proposals/tito-expense-app/PLAN.md` in the Koret Tec
 - [ ] Soft deletes with tombstones; Undo restores with a newer `updatedAt` so sync can't revert it
 - [ ] Aggregates (month totals, by category, by day) in SQL with an index on `day`, not in JS over all rows
 - [ ] Parse DB/CSV rows through validating `toDayKey`/`toMonthKey` constructors (branded types)
-- [ ] Delete account calls the Edge Function, with an error path; sign-in/up get real error states
+- [x] Delete account deletes on the server first (delete_my_account, supabase/migrations/0003), wipes the phone only after a yes, says why on failure; sign-in/up have real error states
 - [x] Supabase schema + RLS, push/pull functions (supabase/migrations/0001), real sign-up/sign-in/reset/sign-out
 - [x] Confirmation email link opens the app (titoexpenses://auth-callback), not the website
-- [ ] Password reset link opens the app, with a "set a new password" screen
+- [x] Sync: outbox push, pull by revision, conflicts, account switching (data/sync.ts); rows linked to profiles, readable dashboard views (migration 0002)
+- [x] Password reset link opens the app, with a "Set a new password" screen
 
 ## Before launch (accounts and email)
 - [ ] Fallback web page for a confirmation link tapped on a computer or a phone without TET ("Your account is confirmed: open TET on your phone to sign in"); add its https address to Supabase Redirect URLs

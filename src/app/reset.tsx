@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { announceError } from '@/components/announce';
 import { Button } from '@/components/button';
 import { Field } from '@/components/field';
+import * as Linking from 'expo-linking';
 import { sendPasswordReset } from '@/data/auth';
 import { backOr } from '@/components/nav';
 import { T } from '@/components/text';
@@ -85,7 +86,8 @@ function ResetScreen() {
             if (!EMAIL.test(email.trim())) return announceError('Enter a valid email', emailRef);
             setBusy(true);
             setFormError(null);
-            sendPasswordReset(email).then((r) => {
+            // The email's link opens the app (auth-callback → Set a new password), not the website.
+            sendPasswordReset(email, undefined, Linking.createURL('auth-callback')).then((r) => {
               setBusy(false);
               if (r.ok) setSent(true);
               else setFormError(r.message);

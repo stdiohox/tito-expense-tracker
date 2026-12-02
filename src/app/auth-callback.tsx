@@ -13,7 +13,7 @@ import { light, space } from '@/theme/tokens';
 import { AppearanceProvider } from '@/theme/use-theme';
 
 /**
- * Where the link in a confirmation email lands (titoexpenses://auth-callback, or exp://…/--/auth-callback
+ * Where the link in a confirmation or password-reset email lands (titoexpenses://auth-callback, or exp://…/--/auth-callback
  * in Expo Go). It starts the session with the link's tokens, fills in the name and email, and goes on
  * to setup for a new account, or Home. The link never opens the website.
  */
@@ -43,6 +43,11 @@ function Confirming() {
       if (!alive) return;
       if (!r.ok) {
         setError(r.message);
+        return;
+      }
+      if (r.recovery) {
+        // A password-reset link: the session is open; the new password comes next.
+        router.replace('/new-password');
         return;
       }
       if (r.profile) await updateSettings({ firstName: r.profile.firstName, lastName: r.profile.lastName, email: r.profile.email });

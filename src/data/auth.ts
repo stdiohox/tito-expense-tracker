@@ -134,7 +134,7 @@ export function parseAuthLink(url: string): { accessToken: string; refreshToken:
  * tokens and returns the account's name and email. `firstSignIn` is true for a sign-up
  * confirmation, so the app can run setup.
  */
-export async function completeFromLink(url: string, client: Client = supabase): Promise<AuthResult<{ profile: Profile; firstSignIn: boolean }>> {
+export async function completeFromLink(url: string, client: Client = supabase): Promise<AuthResult<{ profile: Profile; firstSignIn: boolean; recovery: boolean }>> {
   if (!client) return { ok: false, message: 'Accounts aren’t set up in this build.' };
   const link = parseAuthLink(url);
   if (!link) return { ok: false, message: 'This link isn’t complete. Open the newest email from us and tap the link again, or sign in.' };
@@ -150,19 +150,66 @@ export async function completeFromLink(url: string, client: Client = supabase): 
   try {
     const { data, error } = await client.auth.setSession({ access_token: link.accessToken, refresh_token: link.refreshToken });
     if (error || !data.user) return { ok: false, message: authMessage(error) };
-    return { ok: true, profile: await loadProfile(client, data.user), firstSignIn: link.type === 'signup' };
+    return { ok: true, profile: await loadProfile(client, data.user), firstSignIn: link.type === 'signup', recovery: link.type === 'recovery' };
   } catch {
     return { ok: false, message: OFFLINE };
   }
 }
 
 /** Sends the reset email. Says yes whether or not the email has an account (no account probing). */
-export async function sendPasswordReset(email: string, client: Client = supabase): Promise<AuthResult> {
+export async function sendPasswordReset(email: string, client: Client = supabase, redirectTo?: string): Promise<AuthResult> {
   if (!client) return { ok: true, local: true };
   try {
-    const { error } = await client.auth.resetPasswordForEmail(email.trim());
+    const { error } = await client.auth.resetPasswordForEmail(email.trim(), redirectTo ? { redirectTo } : undefined);
     if (error && (error.status === 429 || (error as { code?: string }).code?.startsWith('over_'))) return { ok: false, message: authMessage(error) };
     if (error && authMessage(error) === OFFLINE) return { ok: false, message: OFFLINE };
+    return { ok: true };
+  } catch {
+    return { ok: false, message: OFFLINE };
+  }
+}
+
+/** The signed-in account's name and email (after a link opened the session). */
+export async function currentProfile(client: Client = supabase): Promise<Profile | null> {
+  if (!client) return null;
+  try {
+    const { data } = await client.auth.getUser();
+    return data.user ? await loadProfile(client, data.user) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** After a password-reset link: sets the new password for the signed-in session. */
+export async function setNewPassword(password: string, client: Client = supabase): Promise<AuthResult> {
+  if (!client) return { ok: false, message: 'Accounts aren’t set up in this build.' };
+  try {
+    const { error } = await client.auth.updateUser({ password });
+    if (error) {
+      const code = (error as { code?: string }).code;
+      if (code === 'same_password') return { ok: false, message: 'Choose a password you haven’t used for this account.' };
+      return { ok: false, message: authMessage(error) };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, message: OFFLINE };
+  }
+}
+
+/**
+ * Deletes the signed-in account on the server (delete_my_account: the account and, with it, every
+ * row it owns). The app wipes the phone only after this says yes.
+ */
+export async function deleteAccountOnServer(client: Pick<SupabaseClient, 'rpc'> | null = supabase): Promise<AuthResult> {
+  if (!client) return { ok: true, local: true };
+  try {
+    const { error } = await client.rpc('delete_my_account');
+    if (error) {
+      const text = (error.message ?? '').toLowerCase();
+      if (text.includes('not signed in') || text.includes('jwt')) return { ok: false, message: 'Sign in again, then delete your account.' };
+      if (text.includes('fetch') || text.includes('network')) return { ok: false, message: OFFLINE };
+      return { ok: false, message: 'Your account couldn’t be deleted. Try again in a moment.' };
+    }
     return { ok: true };
   } catch {
     return { ok: false, message: OFFLINE };

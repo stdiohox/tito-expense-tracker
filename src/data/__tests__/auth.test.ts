@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { authMessage, completeFromLink, parseAuthLink, sendPasswordReset, signIn, signOut, signUp } from '../auth';
+import { authMessage, completeFromLink, deleteAccountOnServer, parseAuthLink, sendPasswordReset, setNewPassword, signIn, signOut, signUp } from '../auth';
 
 /** A loosely typed mock: these fakes answer with plain objects shaped like Supabase's replies. */
 const mock = () => jest.fn<(...args: unknown[]) => Promise<unknown>>();
@@ -81,7 +81,7 @@ describe('password reset', () => {
   it('says yes whether or not the email has an account', async () => {
     const reset = mock().mockResolvedValue({ error: { message: 'User not found', status: 400 } });
     expect(await sendPasswordReset(' a@x.co ', fakeClient({ resetPasswordForEmail: reset }))).toEqual({ ok: true });
-    expect(reset).toHaveBeenCalledWith('a@x.co');
+    expect(reset).toHaveBeenCalledWith('a@x.co', undefined);
   });
 
   it('reports a rate limit', async () => {
@@ -122,7 +122,7 @@ describe('the confirmation link', () => {
     (client as unknown as { auth: Record<string, unknown> }).auth.setSession = setSession;
     const r = await completeFromLink('titoexpenses://auth-callback#access_token=a&refresh_token=r&type=signup', client);
     expect(setSession).toHaveBeenCalledWith({ access_token: 'a', refresh_token: 'r' });
-    expect(r).toEqual({ ok: true, firstSignIn: true, profile: { firstName: 'Ada', lastName: 'Obi', email: 'ada@x.co' } });
+    expect(r).toEqual({ ok: true, firstSignIn: true, recovery: false, profile: { firstName: 'Ada', lastName: 'Obi', email: 'ada@x.co' } });
   });
 
   it('explains an expired link without calling the server', async () => {
@@ -132,5 +132,52 @@ describe('the confirmation link', () => {
     const r = await completeFromLink('titoexpenses://auth-callback#error=access_denied&error_code=otp_expired', client);
     expect(r).toEqual({ ok: false, message: expect.stringContaining('expired') });
     expect(setSession).not.toHaveBeenCalled();
+  });
+});
+
+describe('deleting the account on the server', () => {
+  it('calls delete_my_account and says yes', async () => {
+    const rpc = mock().mockResolvedValue({ data: null, error: null });
+    expect(await deleteAccountOnServer({ rpc } as unknown as Parameters<typeof deleteAccountOnServer>[0])).toEqual({ ok: true });
+    expect(rpc).toHaveBeenCalledWith('delete_my_account');
+  });
+
+  it('says why when it fails, so the phone is not wiped', async () => {
+    const signedOut = mock().mockResolvedValue({ data: null, error: { message: 'not signed in' } });
+    expect(await deleteAccountOnServer({ rpc: signedOut } as unknown as Parameters<typeof deleteAccountOnServer>[0])).toEqual({ ok: false, message: expect.stringContaining('Sign in again') });
+    const offline = mock().mockRejectedValue(new TypeError('Network request failed'));
+    expect(await deleteAccountOnServer({ rpc: offline } as unknown as Parameters<typeof deleteAccountOnServer>[0])).toEqual({ ok: false, message: expect.stringContaining('couldn’t reach') });
+  });
+
+  it('works on the device alone without Supabase', async () => {
+    expect(await deleteAccountOnServer(null)).toEqual({ ok: true, local: true });
+  });
+});
+
+describe('password reset in the app', () => {
+  it('asks for the reset link to open the app', async () => {
+    const reset = mock().mockResolvedValue({ error: null });
+    await sendPasswordReset('a@x.co', fakeClient({ resetPasswordForEmail: reset }), 'titoexpenses://auth-callback');
+    expect(reset).toHaveBeenCalledWith('a@x.co', { redirectTo: 'titoexpenses://auth-callback' });
+  });
+
+  it('marks a reset link as a recovery', async () => {
+    const setSession = mock().mockResolvedValue({ data: { user: { id: 'u1', email: 'ada@x.co', user_metadata: {} } }, error: null });
+    const client = fakeClient();
+    (client as unknown as { auth: Record<string, unknown> }).auth.setSession = setSession;
+    const r = await completeFromLink('titoexpenses://auth-callback#access_token=a&refresh_token=r&type=recovery', client);
+    expect(r).toEqual(expect.objectContaining({ ok: true, recovery: true, firstSignIn: false }));
+  });
+
+  it('saves the new password, and refuses the same one', async () => {
+    const ok = mock().mockResolvedValue({ data: {}, error: null });
+    const c1 = fakeClient();
+    (c1 as unknown as { auth: Record<string, unknown> }).auth.updateUser = ok;
+    expect(await setNewPassword('newpass123', c1)).toEqual({ ok: true });
+    expect(ok).toHaveBeenCalledWith({ password: 'newpass123' });
+    const same = mock().mockResolvedValue({ data: {}, error: { code: 'same_password', message: 'New password should be different' } });
+    const c2 = fakeClient();
+    (c2 as unknown as { auth: Record<string, unknown> }).auth.updateUser = same;
+    expect(await setNewPassword('oldpass123', c2)).toEqual({ ok: false, message: expect.stringContaining('haven’t used') });
   });
 });
