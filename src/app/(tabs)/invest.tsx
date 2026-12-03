@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
+import { CoachButton } from '@/components/coach-button';
 import { LinkButton } from '@/components/link-button';
 import { Panel } from '@/components/panel';
 import { Reveal } from '@/components/reveal';
@@ -109,6 +110,8 @@ export default function Invest() {
                 </View>
               </Panel>
             </Reveal>
+
+            <CoachButton />
 
             {m.all.length === 0 ? (
               <Panel>

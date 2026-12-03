@@ -1,17 +1,15 @@
-import { IconCalendarEvent } from '@tabler/icons-react-native';
-import * as Linking from 'expo-linking';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, TextInput, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { Button } from '@/components/button';
-import { STROKE } from '@/components/icons';
+import { CoachButton } from '@/components/coach-button';
 import { Panel } from '@/components/panel';
 import { Segmented } from '@/components/segmented';
 import { T } from '@/components/text';
 import { useToast } from '@/components/toast';
-import { BOOKING_URL, changeText, COACH, COACH_TITLE, price, removeWatch, saveWatch, ticker, useHistory, useMarket } from '@/data/market';
+import { changeText, COACH, COACH_TITLE, price, removeWatch, saveWatch, ticker, useHistory, useMarket } from '@/data/market';
 import { fonts, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
@@ -58,11 +56,6 @@ export default function StockScreen() {
       </View>
     );
   }
-
-  const book = async () => {
-    if (!BOOKING_URL) return toast({ message: `Booking with ${COACH} is coming soon.` });
-    await Linking.openURL(BOOKING_URL).catch(() => toast({ message: 'The booking page couldn’t open.' }));
-  };
 
   return (
     <ScrollView style={{ backgroundColor: c.ground }} contentContainerStyle={{ padding: space.l, gap: space.m, paddingBottom: space.huge }}>
@@ -116,7 +109,7 @@ export default function StockScreen() {
         </Panel>
       ) : null}
 
-      <Button label={`Before you buy, talk to ${COACH}`} icon={<IconCalendarEvent size={20} color={c.onButton} strokeWidth={STROKE} />} onPress={book} />
+      <CoachButton />
 
       {market.data?.isAdmin ? (
         <Panel title="Your watchlist (only you see this)">
