@@ -34,7 +34,7 @@ Source of truth for scope: `proposals/tito-expense-app/PLAN.md` in the Koret Tec
 - [x] Password reset link opens the app, with a "Set a new password" screen
 
 ## Before launch (accounts and email)
-- [ ] Privacy Policy and Terms (src/domain/legal.ts, docs/legal/*.md): fill in the bracketed blanks (company legal name and address, contact email, governing law), have them reviewed, and host the privacy policy at a public URL for the App Store and Play listings
+- [ ] Privacy Policy and Terms (src/domain/legal.ts, docs/legal/*.md, updated for Invest on 3 Dec): send docs/legal/ to the reviewer (README.md lists the blanks and the questions: age, SEC/investment wording, the coach, EODHD licence, NDPC duties), put their final text in the app, and host the privacy policy at a public URL for the store listings
 - [ ] Run supabase/migrations/0005_remove_insights.sql once in Supabase (AI insights were dropped)
 - [ ] A confirmation or reset link tapped on a computer, or a phone without TET, can't open the app: say so in the email text ("Open this email on the phone where TET is installed") in Supabase > Authentication > Emails > Templates
 - [ ] Own email sender in Supabase (Authentication > Emails > SMTP Settings: e.g. Resend, Postmark, Brevo or the Tito Finance provider), so emails arrive in seconds from our address with no hourly cap
