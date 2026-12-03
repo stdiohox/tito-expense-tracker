@@ -26,8 +26,8 @@ export type Stock = {
 
 export type WatchItem = { id: string; symbol: string; note: string; position: number; updatedAt: string };
 
-/** Oreolorun's booking link. PLACEHOLDER until the real one is supplied (tasks/todo.md). */
-export const BOOKING_URL: string | null = null;
+/** Oreolorun's Finance Coach website (people book with him there). PLACEHOLDER until supplied (tasks/todo.md). */
+export const COACH_WEBSITE: string | null = null;
 export const COACH = 'Oreolorun Titobi';
 export const COACH_TITLE = 'Finance Coach';
 

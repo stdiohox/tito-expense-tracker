@@ -189,7 +189,7 @@ Everything after commit `3529e3d` (README and architecture docs).
 **Invest** (branch `feature/nike-invest`)
 - An Invest tab in the dock (now Home, Expenses, Budgets, +, Invest, Reports, Settings: three each side of a smaller +): 14 stocks, 7 on the Nigerian Exchange and 7 US, with end-of-day prices from EODHD (free plan: 20 requests a day, so about 15 stocks). The Supabase Edge Function `market-refresh` runs once a day (Supabase Cron), stores a year of closes and works out the change, volume and 52-week range; the app only reads (online only, not stored on the phone).
 - Market today is worked out from the followed stocks; nothing is picked automatically under Oreolorun's name. His watchlist is his own: accounts listed in `app_admins` see an editor on each stock page (note up to 280 characters, add, update, remove); the database enforces it.
-- The booking button is a placeholder ("coming soon") until `BOOKING_URL` in src/data/market.ts is set.
+- "Talk to Oreolorun Titobi before you buy" is a card linking to his Finance Coach website, where people book; it says "coming soon" until `COACH_WEBSITE` in src/data/market.ts is set.
 - Migration 0006_invest.sql; key and cron set-up in tasks/todo.md.
 
 ## 4. What works fully vs. what is a placeholder

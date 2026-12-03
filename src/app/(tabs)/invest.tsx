@@ -16,7 +16,7 @@ import { useTheme } from '@/theme/use-theme';
 
 /**
  * Invest: Oreolorun's watchlist, then the market today (gainers, losers, most traded) and every
- * followed stock, for Nigeria or the US. Market data, not advice; each stock leads to booking a
+ * followed stock, for Nigeria or the US. Market data, not advice; each stock links to his website to book a
  * conversation with Oreolorun before buying.
  */
 export default function Invest() {
