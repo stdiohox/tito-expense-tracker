@@ -1,4 +1,4 @@
-import { IconChartPie, IconHome, IconPlus, IconReceipt, IconSettings } from '@tabler/icons-react-native';
+import { IconChartPie, IconHome, IconPlus, IconReceipt, IconSettings, IconChartLine } from '@tabler/icons-react-native';
 import { router } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
 import { forwardRef, type ComponentRef } from 'react';
@@ -64,6 +64,9 @@ export default function TabsLayout() {
           <TabButton icon={IconReceipt} label="Expenses" />
         </TabTrigger>
         <AddDockButton />
+        <TabTrigger name="invest" href="/invest" asChild>
+          <TabButton icon={IconChartLine} label="Invest" />
+        </TabTrigger>
         <TabTrigger name="reports" href="/reports" asChild>
           <TabButton icon={IconChartPie} label="Reports" />
         </TabTrigger>

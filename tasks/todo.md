@@ -41,6 +41,10 @@ Source of truth for scope: `proposals/tito-expense-app/PLAN.md` in the Koret Tec
 - [x] Nothing points at the old web app: Supabase Site URL is the app (titoexpenses://auth-callback), so any fallback opens TET
 - [ ] In the EAS test build, check the app lock with real Face ID (Expo Go on iPhone can only use the passcode)
 - [ ] Before the store release: an EAS test build (TestFlight / Play internal testing) on a real phone, and run sign-up → email confirmation → password reset → delete account once with the titoexpenses:// links (Expo Go can't open them)
+- [ ] Invest: run supabase/migrations/0006_invest.sql; deploy the `market-refresh` Edge Function with secrets EODHD_API_KEY and CRON_SECRET; schedule it daily (Supabase Integrations > Cron, ~22:30 UTC, header x-cron-secret) and run it once by hand
+- [ ] Invest: after Oreolorun signs up, add him to app_admins (the insert is at the end of 0006_invest.sql)
+- [ ] Invest: replace the booking placeholder (BOOKING_URL in src/data/market.ts) with his real booking link
+- [ ] Invest: confirm with EODHD that showing its prices in a public app is allowed on our plan (the free plan is for personal use); upgrade or switch provider before launch if not
 - Note: testing the email link in Expo Go needs `npx expo start --tunnel` (Supabase refuses links to raw IP addresses); the store app's titoexpenses:// link already passes
 
 ## Check on real devices (no simulator on this Mac)
