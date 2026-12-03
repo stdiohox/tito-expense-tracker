@@ -29,7 +29,7 @@ export default function SignUp() {
 
 function SignUpScreen() {
   const insets = useSafeAreaInsets();
-  const { signIn, updateSettings, setSetupStep } = useActions();
+  const { signIn, updateSettings, setSetupStep, setRemember } = useActions();
   const alive = useRef(true);
   useEffect(() => () => {
     alive.current = false;
@@ -75,6 +75,7 @@ function SignUpScreen() {
           return;
         }
         await updateSettings({ firstName: first.trim(), lastName: last.trim(), email: email.trim() });
+        await setRemember(true, email);
         if (r.needsConfirmation) {
           // The account exists but isn't confirmed yet: setup runs after the first sign-in.
           await setSetupStep(0);
@@ -132,7 +133,15 @@ function SignUpScreen() {
           </T>
         ) : null}
         <T variant="sub" tone="inkMute">
-          By creating an account you agree to the Terms and Privacy Policy.
+          By creating an account you agree to the{' '}
+          <T variant="sub" tone="accent" accessibilityRole="link" onPress={() => router.push({ pathname: '/legal', params: { doc: 'terms' } })}>
+            Terms of Use
+          </T>{' '}
+          and the{' '}
+          <T variant="sub" tone="accent" accessibilityRole="link" onPress={() => router.push({ pathname: '/legal', params: { doc: 'privacy' } })}>
+            Privacy Policy
+          </T>
+          .
         </T>
       </ScrollView>
       <View style={{ paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.l }}>

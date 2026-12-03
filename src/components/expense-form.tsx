@@ -4,9 +4,11 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { useToday } from '@/data/month';
-import { chosenCurrencies, useActions, useStore } from '@/data/store';
+import { describeRule, ruleFrom } from '@/domain/recurring';
+import { Segmented } from './segmented';
+import { chosenCurrencies, useActions, useStore, newId } from '@/data/store';
 import { shortLabel } from '@/domain/categories';
-import { addDays, dayLabel } from '@/domain/dates';
+import { addDays, dayLabel, parseDay } from '@/domain/dates';
 import { currencyInfo, amountToInput, formatMoney, parseAmount } from '@/domain/money';
 import type { CurrencyCode, DayKey, Expense } from '@/domain/types';
 import { TARGET, fonts, radius, space, type } from '@/theme/tokens';
@@ -29,7 +31,7 @@ export function ExpenseForm({ existing, presetCategory }: { existing?: Expense; 
   const { categories, settings } = useStore();
   // The sheet fills this with its animated close; until then, plain back.
   const close = useRef<() => void>(safeBack);
-  const { addExpense, updateExpense, deleteExpense, restoreExpense } = useActions();
+  const { addExpense, updateExpense, deleteExpense, restoreExpense, addRecurring } = useActions();
   const toast = useToast();
   const today = useToday();
 
@@ -43,6 +45,7 @@ export function ExpenseForm({ existing, presetCategory }: { existing?: Expense; 
   const [categoryId, setCategoryId] = useState<string | undefined>(existing?.categoryId ?? validPreset);
   const [day, setDay] = useState<DayKey>(existing?.day ?? today);
   const [note, setNote] = useState(existing?.note ?? '');
+  const [repeat, setRepeat] = useState<'never' | 'month' | 'week'>('never');
   const [tried, setTried] = useState(false);
   const busy = useRef(false);
   const amountRef = useRef<InputRef>(null);
@@ -90,7 +93,11 @@ export function ExpenseForm({ existing, presetCategory }: { existing?: Expense; 
         Haptics.notificationAsync(feedback).catch(() => {});
       } else {
         await addExpense({ amount, currency, categoryId, day, note: note.trim() });
-        toast({ message: `Saved ${formatMoney(amount, currency)} to ${cat?.name ?? 'your expenses'}`, success: true });
+        if (repeat !== 'never') await addRecurring(ruleFrom({ amount, currency, categoryId, note: note.trim(), day }, repeat, newId()));
+        toast({
+          message: `Saved ${formatMoney(amount, currency)} to ${cat?.name ?? 'your expenses'}${repeat === 'month' ? ', every month' : repeat === 'week' ? ', every week' : ''}`,
+          success: true,
+        });
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       }
       close.current();
@@ -313,6 +320,31 @@ export function ExpenseForm({ existing, presetCategory }: { existing?: Expense; 
             color: c.ink,
           }}
         />
+
+        {existing ? null : (
+          <>
+            <T variant="headline" style={{ marginTop: space.xxl }} importantForAccessibility="no">
+              Repeat
+            </T>
+            <View style={{ marginTop: space.s }}>
+              <Segmented<'never' | 'month' | 'week'>
+                label="Repeat"
+                value={repeat}
+                onChange={setRepeat}
+                options={[
+                  { key: 'never', label: 'Never' },
+                  { key: 'month', label: 'Every month', a11yLabel: 'Repeat every month' },
+                  { key: 'week', label: 'Every week', a11yLabel: 'Repeat every week' },
+                ]}
+              />
+            </View>
+            {repeat !== 'never' ? (
+              <T variant="sub" tone="inkMute" style={{ marginTop: space.s }}>
+                {describeRule({ every: repeat, day: repeat === 'week' ? parseDay(day).getDay() : parseDay(day).getDate() })}, starting with this one. Stop it any time in Settings.
+              </T>
+            ) : null}
+          </>
+        )}
 
         {existing ? (
           <View style={{ marginTop: space.xxxl }}>

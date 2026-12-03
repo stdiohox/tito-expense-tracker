@@ -1,7 +1,7 @@
 import { IconChevronRight } from '@tabler/icons-react-native';
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
-import { Pressable, ScrollView, Switch, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Platform, Pressable, ScrollView, Switch, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
 import { CurrencyPicker } from '@/components/currency-picker';
@@ -15,7 +15,12 @@ import { T } from '@/components/text';
 import { Wordmark } from '@/components/wordmark';
 import { useToast } from '@/components/toast';
 import { signOut as endSession } from '@/data/auth';
+import { useAllExpensesReader } from '@/data/expenses';
 import { fullName, useActions, useStore } from '@/data/store';
+import { todayKey } from '@/domain/dates';
+import { expensesToCsv, shareCsv } from '@/lib/export';
+import { authenticate, biometricInfo } from '@/lib/biometrics';
+import { askPermission } from '@/lib/reminders';
 import type { AppearanceMode } from '@/domain/types';
 import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
@@ -23,8 +28,13 @@ import { useTheme } from '@/theme/use-theme';
 export default function Settings() {
   const { c } = useTheme();
   const clearance = useTabBarClearance();
-  const { settings } = useStore();
-  const { updateSettings, signOut, loadStressData, syncNow } = useActions();
+  const { settings, categories, lock } = useStore();
+  const [lockLabel, setLockLabel] = useState('Face ID or fingerprint');
+  useEffect(() => {
+    void biometricInfo().then((i) => setLockLabel(i.label));
+  }, []);
+  const readAllExpenses = useAllExpensesReader();
+  const { updateSettings, signOut, loadStressData, syncNow, setLock } = useActions();
   const toast = useToast();
   const set = (patch: Parameters<typeof updateSettings>[0]) =>
     updateSettings(patch).catch(() => toast({ message: 'That setting couldn’t be saved. Try again.' }));
@@ -73,7 +83,8 @@ export default function Settings() {
             Each currency is tracked on its own and never converted. Saved expenses keep the currency you entered them in, and budgets keep the currency you set them in.
           </T>
         </View>
-        <Item label="Categories and budgets" onPress={() => router.push('/categories')} last />
+        <Item label="Categories and budgets" onPress={() => router.push('/categories')} />
+        <Item label="Recurring expenses" onPress={() => router.push('/recurring')} last />
       </Group>
 
       <Group title="Appearance">
@@ -105,7 +116,13 @@ export default function Settings() {
           </View>
           <Switch
             value={settings.reminderOn}
-            onValueChange={(v) => set({ reminderOn: v })}
+            onValueChange={async (v) => {
+              if (!v) return void set({ reminderOn: false });
+              if (Platform.OS === 'web') return toast({ message: 'Reminders work in the app on your phone.' });
+              // Ask the phone first; without permission the switch stays off and says how to allow it.
+              if (await askPermission()) set({ reminderOn: true });
+              else toast({ message: 'Allow notifications for TET in your phone’s Settings to get the reminder.' });
+            }}
             accessibilityLabel="Daily reminder"
             accessibilityHint={`A nudge at ${settings.reminderTime} if you haven’t logged anything that day`}
             {...switchColors(c)}
@@ -113,9 +130,72 @@ export default function Settings() {
         </View>
       </Group>
 
+      <Group title="Budget alerts">
+        <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56, gap: space.m, paddingVertical: space.m }}>
+          <View style={{ flex: 1 }}>
+            <T variant="bodyStrong" importantForAccessibility="no">
+              Budget alerts
+            </T>
+            <T variant="sub" tone="inkMute">
+              A heads-up when a budget reaches 80%, and when it’s used up
+            </T>
+          </View>
+          <Switch
+            value={settings.budgetAlerts}
+            onValueChange={async (v) => {
+              if (!v) return void set({ budgetAlerts: false });
+              if (Platform.OS === 'web') return toast({ message: 'Alerts work in the app on your phone.' });
+              if (await askPermission()) set({ budgetAlerts: true });
+              else toast({ message: 'Allow notifications for TET in your phone’s Settings to get budget alerts.' });
+            }}
+            accessibilityLabel="Budget alerts"
+            accessibilityHint="A heads-up when a budget reaches 80%, and when it’s used up"
+            {...switchColors(c)}
+          />
+        </View>
+      </Group>
+
+      {Platform.OS === 'web' ? null : (
+        <Group title="Security">
+          <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56, gap: space.m, paddingVertical: space.m }}>
+            <View style={{ flex: 1 }}>
+              <T variant="bodyStrong" importantForAccessibility="no">
+                Unlock with {lockLabel}
+              </T>
+              <T variant="sub" tone="inkMute">
+                Ask for {lockLabel} when TET opens, and after a minute away. Your phone’s passcode works too.
+              </T>
+            </View>
+            <Switch
+              value={lock}
+              onValueChange={async (v) => {
+                if (!v) return void setLock(false).catch(() => {});
+                const info = await biometricInfo();
+                if (!info.available) return toast({ message: 'This phone can’t unlock apps with Face ID or a fingerprint.' });
+                // Confirm once, so nobody turns it on with a face or finger that isn't theirs.
+                const r = await authenticate(`Turn on unlocking with ${info.label}`);
+                if (r.ok) setLock(true).catch(() => toast({ message: 'That setting couldn’t be saved. Try again.' }));
+                else if (!r.cancelled) toast({ message: r.message });
+              }}
+              accessibilityLabel={`Unlock with ${lockLabel}`}
+              {...switchColors(c)}
+            />
+          </View>
+        </Group>
+      )}
+
       <Group title="Your data">
-        <Item label="Export as spreadsheet (CSV)" onPress={() => toast({ message: 'Export arrives in the next build' })} />
-        <Item label="Privacy policy" onPress={() => toast({ message: 'Opens the privacy policy once it is published' })} last />
+        <Item
+          label="Export as spreadsheet (CSV)"
+          onPress={async () => {
+            const expenses = readAllExpenses();
+            if (!expenses.length) return toast({ message: 'Nothing to export yet. Add an expense first.' });
+            const r = await shareCsv(expensesToCsv(expenses, categories), `TET expenses ${todayKey()}.csv`);
+            if (!r.ok) toast({ message: r.message });
+          }}
+        />
+        <Item label="Privacy policy" onPress={() => router.push({ pathname: '/legal', params: { doc: 'privacy' } })} />
+        <Item label="Terms of use" onPress={() => router.push({ pathname: '/legal', params: { doc: 'terms' } })} last />
       </Group>
 
       {/* Development builds only: production builds remove this block (__DEV__ is false there). */}

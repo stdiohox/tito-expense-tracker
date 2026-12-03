@@ -177,6 +177,13 @@ Everything after commit `3529e3d` (README and architecture docs).
 **Back to blue** (branch `feature/nike-blue`)
 - The whole app is back on the blue palette (royal #2631AD buttons, electric #2F5BE7 links and progress, icy and blue-mist tints, mint on dark surfaces, the blue category colours), keeping light by default, the depth (glass, soft shadows, gradient bars) and budgets any time. The gradient is lighter: in light mode the hero card, onboarding, sign-in and setup sit on blue mist → icy → sky blue with navy text; dark mode keeps navy → royal → electric. 194 contrast checks pass.
 
+**Export, reminder, icon, budgets, legal, recurring** (branch `feature/nike-legal-recurring`)
+- CSV export (Settings), PDF month report (Reports), the daily reminder (only on days with nothing logged), the app icon (pace line) and splash.
+- Budget pace ("On track", "Ahead of pace", a marker on the bar) and budget alerts at 80% and 100% (once each a month, switch in Settings).
+- Privacy Policy and Terms of Use in the app (Settings, Create account) and in docs/legal (draft: blanks to fill and a review before launch).
+- Recurring expenses: Repeat every month or every week when adding an expense; due ones are added on launch and return to the app, catching up at most 12; each has a fixed id so two phones never add it twice, and a deleted one never comes back; Settings → Recurring expenses lists them with the next date and Stop repeating.
+- AI insights were built and then dropped (the app is free and won't pay for an AI service now); migration 0005 removes their table.
+
 ## 4. What works fully vs. what is a placeholder
 
 "Works" means it works on the device. Data is saved on the device and survives restarts; nothing is sent online yet.
@@ -203,11 +210,11 @@ Everything after commit `3529e3d` (README and architecture docs).
 | Real accounts (sign up, sign in) | Placeholder: no server yet |
 | Reset password | Placeholder: no email is sent |
 | Delete account | Placeholder: wipes this device only (no server yet) |
-| Share report as PDF | Placeholder: shows "arrives in the next build" |
-| Export as CSV | Placeholder: shows "arrives in the next build" |
-| Daily reminder | Placeholder: the switch saves, but no notification is sent |
-| Privacy policy | Placeholder: not published yet |
-| App icon | Placeholder |
+| Share report as PDF | Works: Reports → Share as PDF makes a one-page month report (total, comparison, categories, budgets) and opens the share sheet; on the web, the print dialog |
+| Export as CSV | Works: Settings → Export makes a spreadsheet of every expense (date, category, amount, currency, note) and opens the share sheet; on the web, a download |
+| Daily reminder | Works: a local notification at the chosen time on days with nothing logged (the next 14 evenings are scheduled, skipping logged days); asks permission when switched on. Not on the web |
+| Privacy policy | Works in the app (draft text: blanks to fill and a review before launch); still needs a public URL for the store listings |
+| App icon | Works: pace-line icon, Android adaptive layers, splash (shows in a real build) |
 
 ## 5. What's left to build
 

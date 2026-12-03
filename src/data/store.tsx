@@ -6,7 +6,8 @@ import { openDatabase } from '@/db/open';
 import * as profile from '@/db/profile';
 import type { SqlDb } from '@/db/sql';
 import { STARTER_CATEGORIES } from '@/domain/categories';
-import { monthKey } from '@/domain/dates';
+import { monthKey, todayKey } from '@/domain/dates';
+import { cleanRules, dueDates, recurringExpenseId, type RecurringRule } from '@/domain/recurring';
 import type { AppearanceMode, Category, CurrencyCode, Expense, SetupMode } from '@/domain/types';
 import { reportError } from '@/lib/report';
 import { supabase } from '@/lib/supabase';
@@ -48,6 +49,10 @@ export type Settings = {
   mode: SetupMode;
   reminderOn: boolean;
   reminderTime: string;
+  /** A notification when a budget reaches 80% and 100% (once each a month). */
+  budgetAlerts: boolean;
+  /** Recurring expenses (domain/recurring.ts); synced, so every phone has them. */
+  recurring: RecurringRule[];
   firstName: string;
   lastName: string;
   email: string;
@@ -61,6 +66,8 @@ export const DEFAULT_SETTINGS: Settings = {
   mode: 'track',
   reminderOn: true,
   reminderTime: '20:00',
+  budgetAlerts: true,
+  recurring: [],
   firstName: '',
   lastName: '',
   email: '',
@@ -75,6 +82,10 @@ type State = {
    * closing the app mid-setup comes back to the same step. Redo setup from Settings doesn't use it.
    */
   setupStep: number | null;
+  /** Remember me (device only): stay signed in after closing the app, and fill in this email next time. */
+  remember: { on: boolean; email: string };
+  /** App lock (device only): ask for Face ID / fingerprint when TET opens. */
+  lock: boolean;
 };
 
 export type Actions = {
@@ -94,6 +105,10 @@ export type Actions = {
   updateSettings: (patch: Partial<Settings>) => Promise<void>;
   /** `newAccount` starts setup at step 0 (it resumes there after a restart). */
   signIn: (options?: { newAccount?: boolean }) => Promise<void>;
+  /** Remember me on this phone: whether to stay signed in after closing the app, and the email to fill in. */
+  setRemember: (on: boolean, email: string) => Promise<void>;
+  /** Turns the app lock on or off on this phone. */
+  setLock: (on: boolean) => Promise<void>;
   /** Signs out. Everything stays on the phone; signing in again shows it. */
   signOut: () => Promise<void>;
   /** Saves how far a new account has got through setup; null when it's finished. */
@@ -107,6 +122,12 @@ export type Actions = {
    * came down. Throws on a network or server error, for SyncRunner to retry.
    */
   syncNow: () => Promise<void>;
+  /** Starts repeating an expense (its first occurrence is saved separately, as usual). */
+  addRecurring: (rule: RecurringRule) => Promise<void>;
+  /** Stops a recurring expense; the expenses it already added stay. */
+  stopRecurring: (id: string) => Promise<void>;
+  /** Adds every recurring expense that has fallen due. Resolves to how many were added. */
+  runRecurring: () => Promise<number>;
 };
 
 type Status = { ready: boolean; error: Error | null; retry: () => void };
@@ -124,6 +145,8 @@ const freshState = (): State => ({
   settings: { ...DEFAULT_SETTINGS },
   signedIn: false,
   setupStep: null,
+  remember: { on: true, email: '' },
+  lock: false,
 });
 
 /** Settings as saved, over the defaults. A missing or wrongly typed value keeps its default. */
@@ -134,6 +157,7 @@ function savedSettings(saved: Record<string, unknown>): Settings {
     const ok = key === 'secondCurrency' ? value === null || typeof value === 'string' : typeof value === typeof fallback;
     if (ok) settings[key] = value;
   }
+  settings.recurring = cleanRules(saved.recurring);
   return applySettings(settings as Settings, {});
 }
 
@@ -141,11 +165,20 @@ function savedSettings(saved: Record<string, unknown>): Settings {
 async function readState(db: SqlDb): Promise<State> {
   await profile.seedCategories(db, STARTER_CATEGORIES, Date.now());
   const saved = profile.loadSettings(db);
+  const remember = { on: saved.rememberMe !== false, email: typeof saved.rememberedEmail === 'string' ? saved.rememberedEmail : '' };
+  // "Remember me" was off: closing the app signed you out (the data stays on the phone).
+  const forgetSession = saved.signedIn === true && !remember.on;
+  if (forgetSession) {
+    await profile.saveSettings(db, { signedIn: false }, Date.now(), false);
+    void supabase?.auth.signOut({ scope: 'local' }).catch(() => {});
+  }
   return {
     categories: profile.loadCategories(db),
     settings: savedSettings(saved),
-    signedIn: saved.signedIn === true,
+    signedIn: saved.signedIn === true && !forgetSession,
     setupStep: typeof saved.setupStep === 'number' ? saved.setupStep : null,
+    remember,
+    lock: saved.lockOn === true,
   };
 }
 
@@ -198,6 +231,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setError(null);
     setAttempt((n) => n + 1);
   }, []);
+
+  const updateSettingsRef = useRef<(patch: Partial<Settings>) => Promise<void>>(() => Promise.resolve());
 
   // Actions are built once: their identities never change, so components that only write never
   // re-render when the data changes.
@@ -269,6 +304,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           await profile.saveSettings(d, { signedIn: true, setupStep }, Date.now(), false);
           setLocal({ signedIn: true, setupStep });
         }),
+      setRemember: (on, email) =>
+        write(async (d) => {
+          const remember = { on, email: on ? email.trim() : '' };
+          await profile.saveSettings(d, { rememberMe: remember.on, rememberedEmail: remember.email }, Date.now(), false);
+          setLocal({ remember });
+        }),
+      setLock: (on) =>
+        write(async (d) => {
+          await profile.saveSettings(d, { lockOn: on }, Date.now(), false);
+          setLocal({ lock: on });
+        }),
       signOut: () =>
         write(async (d) => {
           await profile.saveSettings(d, { signedIn: false }, Date.now(), false);
@@ -318,9 +364,45 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           changed();
         }
       },
+      addRecurring: (rule) => updateSettingsRef.current({ recurring: [...stateRef.current.settings.recurring, rule] }),
+      stopRecurring: (id) => updateSettingsRef.current({ recurring: stateRef.current.settings.recurring.filter((r) => r.id !== id) }),
+      runRecurring: () =>
+        write(async (d) => {
+          const rules = savedSettings(profile.loadSettings(d)).recurring;
+          if (!rules.length) return 0;
+          const today = todayKey();
+          const now = Date.now();
+          let added = 0;
+          let moved = false;
+          const updated: RecurringRule[] = [];
+          for (const r of rules) {
+            const { dates, next } = dueDates(r, today);
+            for (const day of dates) {
+              const id = recurringExpenseId(r.id, day);
+              if (repo.expenseExists(d, id)) continue; // already added here, by another phone, or deleted on purpose
+              try {
+                await repo.insertExpense(d, { id, amount: r.amount, currency: r.currency, categoryId: r.categoryId, day, note: r.note, createdAt: now, updatedAt: now });
+                added += 1;
+              } catch {
+                // An occurrence this build can't store (an unknown currency, say) is skipped.
+              }
+            }
+            if (next !== r.next) moved = true;
+            updated.push({ ...r, next });
+          }
+          if (moved) {
+            await profile.saveSettings(d, { recurring: updated }, now, true);
+            setState((st) => ({ ...st, settings: { ...st.settings, recurring: updated } }));
+          }
+          if (added) changed();
+          return added;
+        }),
     };
   }, []);
 
+  useEffect(() => {
+    updateSettingsRef.current = actions.updateSettings;
+  }, [actions]);
   const status = useMemo<Status>(() => ({ ready: db !== null, error, retry }), [db, error, retry]);
   const dbValue = useMemo(() => (db ? { db, version } : null), [db, version]);
 

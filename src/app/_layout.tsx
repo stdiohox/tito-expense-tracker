@@ -7,10 +7,14 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { StartupError, StartupLoading } from '@/components/startup';
+import { AppLock } from '@/components/app-lock';
 import { ToastProvider } from '@/components/toast';
 import { CurrencyViewProvider } from '@/data/currency-view';
 import { MonthProvider } from '@/data/month';
 import { StoreProvider, useStore, useStoreStatus } from '@/data/store';
+import { BudgetAlertRunner } from '@/data/budget-alert-runner';
+import { RecurringRunner } from '@/data/recurring-runner';
+import { ReminderRunner } from '@/data/reminder-runner';
 import { SyncRunner } from '@/data/sync-runner';
 import { startCrashReporting } from '@/lib/crash-reporting';
 import { installGlobalErrorHandlers } from '@/lib/report';
@@ -72,7 +76,12 @@ function ThemedApp() {
   return (
     <AppearanceProvider mode={appearance}>
       <SyncRunner />
-      <Navigation />
+      <ReminderRunner />
+      <BudgetAlertRunner />
+      <RecurringRunner />
+      <AppLock>
+        <Navigation />
+      </AppLock>
     </AppearanceProvider>
   );
 }
@@ -139,6 +148,8 @@ function Routes({ screenOptions, sheet }: { screenOptions: object; sheet: object
   return (
     <Stack screenOptions={screenOptions}>
       {/* Opened by the link in a confirmation email, signed in or not. */}
+      {/* The Privacy Policy and Terms, signed in or out. */}
+      <Stack.Screen name="legal" options={{ title: 'Privacy Policy', headerTitle: '', headerBackButtonDisplayMode: 'minimal' }} />
       <Stack.Screen name="auth-callback" options={{ headerShown: false, title: 'Confirming your account' }} />
       <Stack.Screen name="new-password" options={{ title: 'Set a new password', ...quiet }} />
       <Stack.Protected guard={signedIn} redirectTo="/welcome">
@@ -150,6 +161,7 @@ function Routes({ screenOptions, sheet }: { screenOptions: object; sheet: object
           <Stack.Screen name="category/[id]" options={{ title: 'Category' }} />
           <Stack.Screen name="category/edit" options={{ ...sheet, title: 'Category' }} />
           <Stack.Screen name="categories" options={{ title: 'Categories and budgets' }} />
+          <Stack.Screen name="recurring" options={{ title: 'Recurring expenses' }} />
           <Stack.Screen name="account/delete" options={{ title: 'Delete account', ...quiet }} />
         </Stack.Protected>
         <Stack.Screen name="setup" options={{ title: 'Set up', headerShown: false }} />
