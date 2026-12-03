@@ -17,7 +17,7 @@ export function Button({
 }: {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'danger' | 'plain';
+  variant?: 'primary' | 'secondary' | 'danger' | 'plain' | 'outline';
   disabled?: boolean;
   loading?: boolean;
   icon?: ReactNode;
@@ -29,6 +29,7 @@ export function Button({
     secondary: { bg: c.accentTint, pressed: c.line, fg: 'accent' as const },
     danger: { bg: c.dangerTint, pressed: c.line, fg: 'danger' as const },
     plain: { bg: 'transparent', pressed: c.accentTint, fg: 'accent' as const },
+    outline: { bg: c.surface, pressed: c.accentTint, fg: 'accent' as const },
   }[variant];
   const inactive = disabled || loading;
   return (
@@ -47,6 +48,7 @@ export function Button({
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: space.xl,
+        ...(variant === 'outline' ? { borderWidth: 1.5, borderColor: c.accent, boxShadow: c.cardShadow } : null),
       })}>
       {loading ? (
         <ActivityIndicator color={c[look.fg]} />

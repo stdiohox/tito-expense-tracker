@@ -15,5 +15,6 @@ export function CoachButton() {
     if (!BOOKING_URL) return toast({ message: `Booking with ${COACH} is coming soon.` });
     await Linking.openURL(BOOKING_URL).catch(() => toast({ message: 'The booking page couldn’t open.' }));
   };
-  return <Button label={`Before you buy, talk to ${COACH}`} icon={<IconCalendarEvent size={20} color={c.onButton} strokeWidth={STROKE} />} onPress={book} />;
+  // Outlined: clearly a button, without a heavy solid block over the market data.
+  return <Button variant="outline" label={`Before you buy, talk to ${COACH}`} icon={<IconCalendarEvent size={20} color={c.accent} strokeWidth={STROKE} />} onPress={book} />;
 }
