@@ -1,4 +1,5 @@
 /* eslint-disable */
+// @ts-nocheck: Deno code; the editor checks it as app code and reports Deno and npm: imports as errors.
 // Runs on Supabase (Deno), not in the app: the app's typecheck and lint skip this folder.
 //
 // TET: refreshes the Invest tab's prices from EODHD, once a day (Supabase Cron).
