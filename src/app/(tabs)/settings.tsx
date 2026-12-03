@@ -1,4 +1,6 @@
 import { IconChevronRight } from '@tabler/icons-react-native';
+import Constants from 'expo-constants';
+import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, Switch, View } from 'react-native';
@@ -13,17 +15,21 @@ import { switchColors } from '@/components/switch-colors';
 import { useTabBarClearance } from '@/components/tab-bar';
 import { T } from '@/components/text';
 import { Wordmark } from '@/components/wordmark';
+import { LinkButton } from '@/components/link-button';
 import { useToast } from '@/components/toast';
 import { signOut as endSession } from '@/data/auth';
 import { useAllExpensesReader } from '@/data/expenses';
 import { fullName, useActions, useStore } from '@/data/store';
 import { todayKey } from '@/domain/dates';
+import { COMPANY } from '@/domain/legal';
 import { expensesToCsv, shareCsv } from '@/lib/export';
 import { authenticate, biometricInfo } from '@/lib/biometrics';
 import { askPermission } from '@/lib/reminders';
 import type { AppearanceMode } from '@/domain/types';
 import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
+
+const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
 
 export default function Settings() {
   const { c } = useTheme();
@@ -233,8 +239,15 @@ export default function Settings() {
       <View style={{ marginTop: space.xxl, alignItems: 'center', gap: space.s }}>
         <Wordmark align="center" />
         <T variant="caption" tone="inkMute" style={{ textAlign: 'center' }}>
-          Preview build · your data is saved on this device
+          Version {APP_VERSION} · your data is saved on this phone and in your account
         </T>
+        <T variant="caption" tone="inkMute" style={{ textAlign: 'center' }}>
+          Made by Tito Finance · {COMPANY.name} (RC {COMPANY.registration})
+        </T>
+        <T variant="caption" tone="inkMute" style={{ textAlign: 'center' }}>
+          {COMPANY.address}
+        </T>
+        <LinkButton label={COMPANY.email} align="center" accessibilityHint="Writes an email to TET's makers" onPress={() => Linking.openURL(`mailto:${COMPANY.email}`).catch(() => {})} />
       </View>
       </Reveal>
     </ScrollView>

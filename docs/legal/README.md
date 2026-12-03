@@ -37,23 +37,22 @@ any changes you make into the app (`src/domain/legal.ts`).
 
 ## Blanks to fill in
 
-| Where | Blank |
+Filled in (3 December 2026): company (Koret Consult, registration no. 8417121, 20A Oremeji Street,
+Ikeja, Lagos State), contact email (Koret@koretconsult.com) and minimum age (18).
+
+| Where | Blank still open |
 |---|---|
-| Both | Company legal name, registration (RC) number and address |
-| Privacy Policy | Privacy contact email |
 | Privacy Policy | Supabase region (developers can confirm: Supabase dashboard, Project Settings) |
 | Privacy Policy | How long backups are kept after deletion |
 | Privacy Policy | Time to reply to data requests (30 days suggested) |
-| Both | Minimum age (drafted as 18) |
 | Terms | Relationship between Tito Finance and the finance coach |
 | Terms | Limitation of liability wording |
-| Terms | Governing law, courts (state) and contact email |
+| Terms | Governing law and courts (Nigeria, Lagos State suggested) |
 
 ## Questions we need answered
 
-1. **Minimum age.** The Nigeria Data Protection Act 2023 treats under-18s as children, and the app
-   shows stock market content. We drafted 18+. Should it be 18, and does the app need an age check
-   at sign-up?
+1. **Minimum age.** Set at 18. Does the app need an age check at sign-up, or is the statement in the
+   terms enough?
 2. **Investment content.** Does showing a finance coach's watchlist with notes, and linking to their
    paid sessions, need any registration or wording under Nigeria's Investments and Securities Act 2025
    or SEC Nigeria rules (for example as investment advice)? Is our "education only, not advice"

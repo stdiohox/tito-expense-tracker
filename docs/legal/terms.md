@@ -6,13 +6,13 @@ Last updated: 3 December 2026
 
 ## Who we are
 
-TET (Tito Finance Expense Tracker) is a free app made by Tito Finance. [Company legal name, registration number and address to be added before launch.] By creating an account you agree to these terms and to the Privacy Policy.
+TET (Tito Finance Expense Tracker) is a free app made by Tito Finance, run by Koret Consult (registration no. 8417121), 20A Oremeji Street, Ikeja, Lagos State, Nigeria. By creating an account you agree to these terms and to the Privacy Policy.
 
 ## Using TET
 
 TET is a free tool for recording and understanding your own spending and budgets, and for learning about the stock market. Use it for your own records, give true details when you sign up, and keep your password to yourself. You are responsible for what happens under your account.
 
-You must be 18 or over to use TET. [Minimum age to be confirmed by the reviewer.]
+You must be 18 or over to use TET.
 
 ## Not financial advice
 
@@ -60,4 +60,4 @@ If we change these terms, we will update the date at the top and, for important 
 
 These terms are governed by the laws of [the Federal Republic of Nigeria, to be confirmed], and the courts of [state, to be confirmed] can hear any dispute.
 
-Questions about these terms: [contact email to be added before launch].
+Questions about these terms: Koret@koretconsult.com.

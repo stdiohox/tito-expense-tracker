@@ -1,11 +1,14 @@
 /*
  * TET's Privacy Policy and Terms, shown in the app (src/app/legal.tsx). docs/legal/*.md holds the
- * same text; change both together. DRAFT: the bracketed blanks (company details, contact email,
- * governing law, Supabase region, minimum age and others) must be filled in, and a lawyer or Tito
- * Finance must review both before launch (docs/legal/README.md, tasks/todo.md).
+ * same text; change both together. DRAFT: the bracketed blanks left (Supabase region, backup period,
+ * reply time, the coach, liability wording, governing law) must be filled in, and both reviewed
+ * before launch (docs/legal/README.md, tasks/todo.md).
  */
 
 export type LegalSection = { title: string; body: string[] };
+
+/** The company behind TET (shown in Settings and in both documents). */
+export const COMPANY = { name: 'Koret Consult', registration: '8417121', address: '20A Oremeji Street, Ikeja, Lagos State, Nigeria', email: 'Koret@koretconsult.com' } as const;
 
 export const LEGAL_UPDATED = '3 December 2026';
 
@@ -13,8 +16,8 @@ export const PRIVACY_POLICY: LegalSection[] = [
   {
     "title": "Who we are",
     "body": [
-      "TET (Tito Finance Expense Tracker) is a free app made by Tito Finance. \"We\" and \"us\" mean Tito Finance, which decides how your data is used (the data controller). [Company legal name, registration number and address to be added before launch.]",
-      "Questions about your data, or to use any of your rights below: [privacy contact email to be added before launch]."
+      "TET (Tito Finance Expense Tracker) is a free app made by Tito Finance. \"We\" and \"us\" mean Tito Finance, run by Koret Consult (registration no. 8417121), 20A Oremeji Street, Ikeja, Lagos State, Nigeria, which decides how your data is used (the data controller).",
+      "Questions about your data, or to use any of your rights below: Koret@koretconsult.com."
     ]
   },
   {
@@ -108,7 +111,7 @@ export const PRIVACY_POLICY: LegalSection[] = [
   {
     "title": "Age",
     "body": [
-      "TET is for people aged 18 and over. We do not knowingly collect data from anyone younger. [Minimum age to be confirmed by the reviewer.]"
+      "TET is for people aged 18 and over. We do not knowingly collect data from anyone younger."
     ]
   },
   {
@@ -123,14 +126,14 @@ export const TERMS: LegalSection[] = [
   {
     "title": "Who we are",
     "body": [
-      "TET (Tito Finance Expense Tracker) is a free app made by Tito Finance. [Company legal name, registration number and address to be added before launch.] By creating an account you agree to these terms and to the Privacy Policy."
+      "TET (Tito Finance Expense Tracker) is a free app made by Tito Finance, run by Koret Consult (registration no. 8417121), 20A Oremeji Street, Ikeja, Lagos State, Nigeria. By creating an account you agree to these terms and to the Privacy Policy."
     ]
   },
   {
     "title": "Using TET",
     "body": [
       "TET is a free tool for recording and understanding your own spending and budgets, and for learning about the stock market. Use it for your own records, give true details when you sign up, and keep your password to yourself. You are responsible for what happens under your account.",
-      "You must be 18 or over to use TET. [Minimum age to be confirmed by the reviewer.]"
+      "You must be 18 or over to use TET."
     ]
   },
   {
@@ -194,7 +197,7 @@ export const TERMS: LegalSection[] = [
     "title": "Law and contact",
     "body": [
       "These terms are governed by the laws of [the Federal Republic of Nigeria, to be confirmed], and the courts of [state, to be confirmed] can hear any dispute.",
-      "Questions about these terms: [contact email to be added before launch]."
+      "Questions about these terms: Koret@koretconsult.com."
     ]
   }
 ];
