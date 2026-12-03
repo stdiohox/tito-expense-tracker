@@ -56,6 +56,50 @@ async function signUp({ second, budgets = 0 }: { second?: string; budgets?: numb
   await screen.findByText('Hello, Ada');
 }
 
+describe('remember me', () => {
+  it('fills in the email next time and stays signed in after closing the app', async () => {
+    await signUp();
+    await press('Settings');
+    await pressText('Sign out');
+    await screen.findByLabelText('Skip to the last slide');
+    await pressText('I already have an account');
+    await screen.findByLabelText('Email');
+    expect(screen.getAllByDisplayValue('ada@example.test').length).toBeGreaterThan(0);
+    expect(screen.getByLabelText('Remember me').props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
+    await type('Password', 'testpass123');
+    await press('Sign in');
+    await screen.findByText('Hello, Ada');
+    await restart();
+    await screen.findByText('Hello, Ada');
+  });
+
+  it('without it, closing the app signs you out and keeps the data', async () => {
+    await signUp();
+    await addExpense('2500', 'Food & Groceries');
+    await press('Settings');
+    await pressText('Sign out');
+    await screen.findByLabelText('Skip to the last slide');
+    await pressText('I already have an account');
+    await screen.findByLabelText('Email');
+    await press('Remember me');
+    await type('Email', 'ada@example.test');
+    await type('Password', 'testpass123');
+    await press('Sign in');
+    await screen.findByText('Hello, Ada');
+    await restart();
+    await screen.findByLabelText('Skip to the last slide');
+    await pressText('I already have an account');
+    await screen.findByLabelText('Email');
+    // Not remembered: the email isn't filled in.
+    expect(screen.queryAllByDisplayValue('ada@example.test')).toHaveLength(0);
+    await type('Email', 'ada@example.test');
+    await type('Password', 'testpass123');
+    await press('Sign in');
+    await screen.findByText('Hello, Ada');
+    expect(screen.getAllByText('₦2,500').length).toBeGreaterThan(0);
+  });
+});
+
 describe('recurring expenses', () => {
   it('repeats an expense every month and lists it in Settings, where it can be stopped', async () => {
     await signUp();

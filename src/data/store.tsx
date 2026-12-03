@@ -82,6 +82,8 @@ type State = {
    * closing the app mid-setup comes back to the same step. Redo setup from Settings doesn't use it.
    */
   setupStep: number | null;
+  /** Remember me (device only): stay signed in after closing the app, and fill in this email next time. */
+  remember: { on: boolean; email: string };
 };
 
 export type Actions = {
@@ -101,6 +103,8 @@ export type Actions = {
   updateSettings: (patch: Partial<Settings>) => Promise<void>;
   /** `newAccount` starts setup at step 0 (it resumes there after a restart). */
   signIn: (options?: { newAccount?: boolean }) => Promise<void>;
+  /** Remember me on this phone: whether to stay signed in after closing the app, and the email to fill in. */
+  setRemember: (on: boolean, email: string) => Promise<void>;
   /** Signs out. Everything stays on the phone; signing in again shows it. */
   signOut: () => Promise<void>;
   /** Saves how far a new account has got through setup; null when it's finished. */
@@ -137,6 +141,7 @@ const freshState = (): State => ({
   settings: { ...DEFAULT_SETTINGS },
   signedIn: false,
   setupStep: null,
+  remember: { on: true, email: '' },
 });
 
 /** Settings as saved, over the defaults. A missing or wrongly typed value keeps its default. */
@@ -155,11 +160,19 @@ function savedSettings(saved: Record<string, unknown>): Settings {
 async function readState(db: SqlDb): Promise<State> {
   await profile.seedCategories(db, STARTER_CATEGORIES, Date.now());
   const saved = profile.loadSettings(db);
+  const remember = { on: saved.rememberMe !== false, email: typeof saved.rememberedEmail === 'string' ? saved.rememberedEmail : '' };
+  // "Remember me" was off: closing the app signed you out (the data stays on the phone).
+  const forgetSession = saved.signedIn === true && !remember.on;
+  if (forgetSession) {
+    await profile.saveSettings(db, { signedIn: false }, Date.now(), false);
+    void supabase?.auth.signOut({ scope: 'local' }).catch(() => {});
+  }
   return {
     categories: profile.loadCategories(db),
     settings: savedSettings(saved),
-    signedIn: saved.signedIn === true,
+    signedIn: saved.signedIn === true && !forgetSession,
     setupStep: typeof saved.setupStep === 'number' ? saved.setupStep : null,
+    remember,
   };
 }
 
@@ -284,6 +297,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const setupStep = options?.newAccount ? 0 : null;
           await profile.saveSettings(d, { signedIn: true, setupStep }, Date.now(), false);
           setLocal({ signedIn: true, setupStep });
+        }),
+      setRemember: (on, email) =>
+        write(async (d) => {
+          const remember = { on, email: on ? email.trim() : '' };
+          await profile.saveSettings(d, { rememberMe: remember.on, rememberedEmail: remember.email }, Date.now(), false);
+          setLocal({ remember });
         }),
       signOut: () =>
         write(async (d) => {

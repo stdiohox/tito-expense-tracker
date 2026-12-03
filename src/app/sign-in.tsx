@@ -1,6 +1,7 @@
+import { IconCheck } from '@tabler/icons-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, ScrollView, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
@@ -10,9 +11,9 @@ import { LinkButton } from '@/components/link-button';
 import { T } from '@/components/text';
 import * as auth from '@/data/auth';
 import { useActions, useStore } from '@/data/store';
-import { space } from '@/theme/tokens';
+import { TARGET, space } from '@/theme/tokens';
 import { BrandGradient } from '@/components/brand-gradient';
-import { AppearanceProvider } from '@/theme/use-theme';
+import { AppearanceProvider, useTheme } from '@/theme/use-theme';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -28,16 +29,18 @@ export default function SignIn() {
 }
 
 function SignInScreen() {
+  const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { signIn, updateSettings } = useActions();
-  const { settings, setupStep } = useStore();
+  const { signIn, updateSettings, setRemember } = useActions();
+  const { settings, setupStep, remember } = useStore();
+  const [rememberOn, setRememberOn] = useState(remember.on);
   const params = useLocalSearchParams<{ email?: string }>();
   const alive = useRef(true);
   useEffect(() => () => {
     alive.current = false;
   }, []);
   const [formError, setFormError] = useState<string | null>(null);
-  const [email, setEmail] = useState(typeof params.email === 'string' ? params.email : '');
+  const [email, setEmail] = useState(typeof params.email === 'string' ? params.email : remember.email);
   const [password, setPassword] = useState('');
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -70,6 +73,7 @@ function SignInScreen() {
         await updateSettings(
           r.profile ? { firstName: r.profile.firstName, lastName: r.profile.lastName, email: r.profile.email } : { email: email.trim() },
         );
+        await setRemember(rememberOn, email);
         await signIn(firstSignIn ? { newAccount: true } : undefined);
         router.replace(firstSignIn ? '/setup' : '/');
       })
@@ -89,6 +93,33 @@ function SignInScreen() {
         </T>
         <Field ref={emailRef} label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" error={emailErr} />
         <Field ref={passwordRef} label="Password" value={password} onChangeText={setPassword} secure autoComplete="current-password" textContentType="password" error={pwErr} onSubmitEditing={submit} />
+        <Pressable
+          onPress={() => setRememberOn((v) => !v)}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: rememberOn }}
+          accessibilityLabel="Remember me"
+          accessibilityHint="Stay signed in on this phone and fill in your email next time"
+          style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: TARGET, marginTop: -space.s }}>
+          <View
+            style={{
+              width: 24,
+              height: 24,
+              borderRadius: 7,
+              borderWidth: rememberOn ? 0 : 1.5,
+              borderColor: c.fieldBorder,
+              backgroundColor: rememberOn ? c.button : 'transparent',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            {rememberOn ? <IconCheck size={16} color={c.onButton} strokeWidth={2.5} /> : null}
+          </View>
+          <View style={{ flex: 1 }}>
+            <T variant="bodyStrong">Remember me</T>
+            <T variant="sub" tone="inkMute">
+              Stay signed in on this phone. Untick on a shared phone.
+            </T>
+          </View>
+        </Pressable>
         {formError ? (
           <T variant="sub" tone="danger" accessibilityLiveRegion="polite" accessibilityRole="alert">
             {formError}
