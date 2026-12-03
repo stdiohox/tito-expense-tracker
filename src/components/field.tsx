@@ -12,7 +12,7 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, Props>(function 
   { label, error, hint, secure, ...input },
   ref,
 ) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const [focused, setFocused] = useState(false);
   const [shown, setShown] = useState(false);
   const id = useId();
@@ -43,6 +43,7 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, Props>(function 
           aria-describedby={error ? errId : undefined}
           maxFontSizeMultiplier={2}
           placeholderTextColor={c.inkMute}
+          key={`ph-${scheme}`}
           onFocus={(e) => {
             setFocused(true);
             input.onFocus?.(e);

@@ -31,7 +31,7 @@ export default function EditCategory() {
   const existing = useCategory(id);
   const { settings } = useStore();
   const { saveCategory } = useActions();
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   // The sheet fills this with its animated close; until then, plain back.
   const close = useRef<() => void>(safeBack);
   const toast = useToast();
@@ -105,6 +105,7 @@ export default function EditCategory() {
           editable={!existing?.builtIn}
           placeholder="For example, Savings"
           placeholderTextColor={c.inkMute}
+          key={`ph-${scheme}`}
           accessibilityLabelledBy="nameLabel"
           accessibilityLabel="Category name"
           maxLength={40}
@@ -186,6 +187,7 @@ export default function EditCategory() {
               inputMode="decimal"
               placeholder="50,000"
               placeholderTextColor={c.inkMute}
+              key={`ph-${scheme}`}
               accessibilityLabel={`Monthly budget in ${currencyInfo(cur).name}`}
               maxFontSizeMultiplier={2}
               {...budgetFocus.focusProps}

@@ -37,7 +37,7 @@ export function CurrencyPicker({
   allowNone?: boolean;
   hint?: string;
 }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const focus = useFocusBorder();
@@ -116,6 +116,7 @@ export function CurrencyPicker({
               onChangeText={setQuery}
               placeholder="Search: naira, GBP, Senegal…"
               placeholderTextColor={c.inkMute}
+              key={`ph-${scheme}`}
               accessibilityLabel={`Search currencies for ${label.toLowerCase()}`}
               autoCorrect={false}
               autoCapitalize="none"

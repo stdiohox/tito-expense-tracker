@@ -20,7 +20,7 @@ const H = 140;
 
 /** One stock: price, change, a chart, the 52-week range, and "talk to Oreolorun before you buy". */
 export default function StockScreen() {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const toast = useToast();
   const { symbol = '' } = useLocalSearchParams<{ symbol: string }>();
   const market = useMarket();
@@ -119,6 +119,7 @@ export default function StockScreen() {
               onChangeText={setNote}
               placeholder="Why you're watching it (shown to everyone)"
               placeholderTextColor={c.inkMute}
+              key={`ph-${scheme}`}
               maxLength={280}
               multiline
               accessibilityLabel="Watchlist note"
