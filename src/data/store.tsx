@@ -84,6 +84,8 @@ type State = {
   setupStep: number | null;
   /** Remember me (device only): stay signed in after closing the app, and fill in this email next time. */
   remember: { on: boolean; email: string };
+  /** App lock (device only): ask for Face ID / fingerprint when TET opens. */
+  lock: boolean;
 };
 
 export type Actions = {
@@ -105,6 +107,8 @@ export type Actions = {
   signIn: (options?: { newAccount?: boolean }) => Promise<void>;
   /** Remember me on this phone: whether to stay signed in after closing the app, and the email to fill in. */
   setRemember: (on: boolean, email: string) => Promise<void>;
+  /** Turns the app lock on or off on this phone. */
+  setLock: (on: boolean) => Promise<void>;
   /** Signs out. Everything stays on the phone; signing in again shows it. */
   signOut: () => Promise<void>;
   /** Saves how far a new account has got through setup; null when it's finished. */
@@ -142,6 +146,7 @@ const freshState = (): State => ({
   signedIn: false,
   setupStep: null,
   remember: { on: true, email: '' },
+  lock: false,
 });
 
 /** Settings as saved, over the defaults. A missing or wrongly typed value keeps its default. */
@@ -173,6 +178,7 @@ async function readState(db: SqlDb): Promise<State> {
     signedIn: saved.signedIn === true && !forgetSession,
     setupStep: typeof saved.setupStep === 'number' ? saved.setupStep : null,
     remember,
+    lock: saved.lockOn === true,
   };
 }
 
@@ -303,6 +309,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const remember = { on, email: on ? email.trim() : '' };
           await profile.saveSettings(d, { rememberMe: remember.on, rememberedEmail: remember.email }, Date.now(), false);
           setLocal({ remember });
+        }),
+      setLock: (on) =>
+        write(async (d) => {
+          await profile.saveSettings(d, { lockOn: on }, Date.now(), false);
+          setLocal({ lock: on });
         }),
       signOut: () =>
         write(async (d) => {

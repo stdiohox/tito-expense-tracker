@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { StartupError, StartupLoading } from '@/components/startup';
+import { AppLock } from '@/components/app-lock';
 import { ToastProvider } from '@/components/toast';
 import { CurrencyViewProvider } from '@/data/currency-view';
 import { MonthProvider } from '@/data/month';
@@ -78,7 +79,9 @@ function ThemedApp() {
       <ReminderRunner />
       <BudgetAlertRunner />
       <RecurringRunner />
-      <Navigation />
+      <AppLock>
+        <Navigation />
+      </AppLock>
     </AppearanceProvider>
   );
 }

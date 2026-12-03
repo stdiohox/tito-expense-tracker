@@ -1,6 +1,6 @@
 import { IconChevronRight } from '@tabler/icons-react-native';
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, Switch, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
@@ -19,6 +19,7 @@ import { useAllExpensesReader } from '@/data/expenses';
 import { fullName, useActions, useStore } from '@/data/store';
 import { todayKey } from '@/domain/dates';
 import { expensesToCsv, shareCsv } from '@/lib/export';
+import { authenticate, biometricInfo } from '@/lib/biometrics';
 import { askPermission } from '@/lib/reminders';
 import type { AppearanceMode } from '@/domain/types';
 import { radius, space } from '@/theme/tokens';
@@ -27,9 +28,13 @@ import { useTheme } from '@/theme/use-theme';
 export default function Settings() {
   const { c } = useTheme();
   const clearance = useTabBarClearance();
-  const { settings, categories } = useStore();
+  const { settings, categories, lock } = useStore();
+  const [lockLabel, setLockLabel] = useState('Face ID or fingerprint');
+  useEffect(() => {
+    void biometricInfo().then((i) => setLockLabel(i.label));
+  }, []);
   const readAllExpenses = useAllExpensesReader();
-  const { updateSettings, signOut, loadStressData, syncNow } = useActions();
+  const { updateSettings, signOut, loadStressData, syncNow, setLock } = useActions();
   const toast = useToast();
   const set = (patch: Parameters<typeof updateSettings>[0]) =>
     updateSettings(patch).catch(() => toast({ message: 'That setting couldn’t be saved. Try again.' }));
@@ -149,6 +154,35 @@ export default function Settings() {
           />
         </View>
       </Group>
+
+      {Platform.OS === 'web' ? null : (
+        <Group title="Security">
+          <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56, gap: space.m, paddingVertical: space.m }}>
+            <View style={{ flex: 1 }}>
+              <T variant="bodyStrong" importantForAccessibility="no">
+                Unlock with {lockLabel}
+              </T>
+              <T variant="sub" tone="inkMute">
+                Ask for {lockLabel} when TET opens, and after a minute away. Your phone’s passcode works too.
+              </T>
+            </View>
+            <Switch
+              value={lock}
+              onValueChange={async (v) => {
+                if (!v) return void setLock(false).catch(() => {});
+                const info = await biometricInfo();
+                if (!info.available) return toast({ message: 'This phone can’t unlock apps with Face ID or a fingerprint.' });
+                // Confirm once, so nobody turns it on with a face or finger that isn't theirs.
+                const r = await authenticate(`Turn on unlocking with ${info.label}`);
+                if (r.ok) setLock(true).catch(() => toast({ message: 'That setting couldn’t be saved. Try again.' }));
+                else if (!r.cancelled) toast({ message: r.message });
+              }}
+              accessibilityLabel={`Unlock with ${lockLabel}`}
+              {...switchColors(c)}
+            />
+          </View>
+        </Group>
+      )}
 
       <Group title="Your data">
         <Item
