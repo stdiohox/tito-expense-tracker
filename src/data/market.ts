@@ -26,10 +26,8 @@ export type Stock = {
 
 export type WatchItem = { id: string; symbol: string; note: string; position: number; updatedAt: string };
 
-/** Oreolorun's Finance Coach website (people book with him there). PLACEHOLDER until supplied (tasks/todo.md). */
+/** The Finance Coach website (people book a session there). PLACEHOLDER until supplied (tasks/todo.md). */
 export const COACH_WEBSITE: string | null = null;
-export const COACH = 'Oreolorun Titobi';
-export const COACH_TITLE = 'Finance Coach';
 
 type StockRow = {
   symbol: string; market: Market; name: string; currency: string; close: number | string | null; change_pct: number | string | null;

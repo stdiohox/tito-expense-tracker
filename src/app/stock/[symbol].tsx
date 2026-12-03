@@ -9,7 +9,7 @@ import { Panel } from '@/components/panel';
 import { Segmented } from '@/components/segmented';
 import { T } from '@/components/text';
 import { useToast } from '@/components/toast';
-import { changeText, COACH, COACH_TITLE, price, removeWatch, saveWatch, ticker, useHistory, useMarket } from '@/data/market';
+import { changeText, price, removeWatch, saveWatch, ticker, useHistory, useMarket } from '@/data/market';
 import { fonts, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
@@ -101,10 +101,10 @@ export default function StockScreen() {
       </Panel>
 
       {watch?.note ? (
-        <Panel title={`${COACH}’s note`}>
+        <Panel title="Finance coach’s note">
           <View style={{ paddingVertical: space.m, gap: space.xs }}>
             <T variant="body">“{watch.note}”</T>
-            <T variant="caption" tone="inkMute">Analysis by {COACH}, {COACH_TITLE}</T>
+            <T variant="caption" tone="inkMute">Analysis by a Finance Coach</T>
           </View>
         </Panel>
       ) : null}

@@ -10,14 +10,14 @@ import { ScreenHero } from '@/components/screen-hero';
 import { Segmented } from '@/components/segmented';
 import { useTabBarClearance } from '@/components/tab-bar';
 import { T } from '@/components/text';
-import { changeText, COACH, COACH_TITLE, movers, price, ticker, useMarket, type Market, type Stock } from '@/data/market';
+import { changeText, movers, price, ticker, useMarket, type Market, type Stock } from '@/data/market';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 /**
- * Invest: Oreolorun's watchlist, then the market today (gainers, losers, most traded) and every
+ * Invest: a finance coach's watchlist, then the market today (gainers, losers, most traded) and every
  * followed stock, for Nigeria or the US. Market data, not advice; each stock links to his website to book a
- * conversation with Oreolorun before buying.
+ * conversation with a finance coach before buying.
  */
 export default function Invest() {
   const { c } = useTheme();
@@ -59,7 +59,7 @@ export default function Invest() {
     <ScrollView style={{ backgroundColor: c.ground }} contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingBottom: clearance + space.xxl }}>
       <ScreenHero title="Invest">
         <T variant="sub" tone="onBrandSoft">
-          Stocks to learn about, and {COACH}’s picks.
+          Stocks to learn about, and a finance coach’s picks.
         </T>
         <View style={{ marginTop: space.s }}>
           <Segmented<Market> label="Market" value={market} onChange={setMarket} options={[{ key: 'NG', label: '🇳🇬 Nigeria' }, { key: 'US', label: '🇺🇸 US' }]} />
@@ -83,10 +83,10 @@ export default function Invest() {
         ) : m ? (
           <>
             <Reveal order={1}>
-              <Panel title={`${COACH}’s watchlist`}>
+              <Panel title="Finance coach’s watchlist">
                 <View style={{ paddingVertical: space.s, gap: space.m }}>
                   <T variant="caption" tone="inkMute">
-                    Analysis by {COACH}, {COACH_TITLE}
+                    Analysis by a Finance Coach
                   </T>
                   {watch.length ? (
                     watch.map((w) => {

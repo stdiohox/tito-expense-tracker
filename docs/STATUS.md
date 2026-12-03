@@ -27,7 +27,7 @@ Branch `feature/nike-brand-colours` (from `main`, with main's on-device storage 
 - **Category detail:** the total for one category, its budget and its expenses.
 - **Categories and budgets / Edit category:** add, show, hide and rename categories, pick their icons, and set monthly budgets. Edit category opens in the same bottom sheet.
 - **Budgets (tab):** month switcher; what's left to spend this month; the overall budgeted, spent and left for each currency (never converted) with a pace marker; then every budget as a card (tap for the category). "Add or change" opens Categories and budgets.
-- **Invest (tab):** Nigeria / US switch; Oreolorun Titobi's watchlist with his notes ("Analysis by Oreolorun Titobi, Finance Coach"), Market today (biggest gainers, fallers, most traded) and all followed stocks. Tap a stock for its price, a 1 week / 1 month / 1 year chart, the 52-week range and "Speak to a finance coach before you buy". Market data only, never advice.
+- **Invest (tab):** Nigeria / US switch; a finance coach's watchlist with notes ("Analysis by a Finance Coach"; Oreolorun Titobi edits it, but his name isn't shown), Market today (biggest gainers, fallers, most traded) and all followed stocks. Tap a stock for its price, a 1 week / 1 month / 1 year chart, the 52-week range and "Speak to a finance coach before you buy". Market data only, never advice.
 - **Settings:** your avatar, full name and email at the top, then account, main and second currency, categories, Appearance (System, Light or Dark), daily reminder, export, privacy policy, sign out and delete account.
 - **Delete account:** you type DELETE to confirm. "Keep my account" goes back.
 
