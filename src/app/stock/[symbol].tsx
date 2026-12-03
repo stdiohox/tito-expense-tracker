@@ -18,7 +18,7 @@ const DAYS: Record<Range, number> = { '1W': 7, '1M': 31, '1Y': 366 };
 const W = 320;
 const H = 140;
 
-/** One stock: price, change, a chart, the 52-week range, and "talk to Oreolorun before you buy". */
+/** One stock: price, change, a chart, the 52-week range, and "speak to a finance coach before you buy". */
 export default function StockScreen() {
   const { c, scheme } = useTheme();
   const toast = useToast();

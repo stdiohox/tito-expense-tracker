@@ -143,7 +143,7 @@ export default function Invest() {
               </>
             )}
             <T variant="caption" tone="inkMute" style={{ paddingHorizontal: space.xs }}>
-              Market data, not financial advice. Prices from EODHD, end of day{asOf ? ` (${asOf})` : ''}. Talk to {COACH} before you buy.
+              Market data, not financial advice. Prices from EODHD, end of day{asOf ? ` (${asOf})` : ''}. Speak to a finance coach before you buy.
             </T>
           </>
         ) : null}

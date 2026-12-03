@@ -27,7 +27,7 @@ Branch `feature/nike-brand-colours` (from `main`, with main's on-device storage 
 - **Category detail:** the total for one category, its budget and its expenses.
 - **Categories and budgets / Edit category:** add, show, hide and rename categories, pick their icons, and set monthly budgets. Edit category opens in the same bottom sheet.
 - **Budgets (tab):** month switcher; what's left to spend this month; the overall budgeted, spent and left for each currency (never converted) with a pace marker; then every budget as a card (tap for the category). "Add or change" opens Categories and budgets.
-- **Invest (tab):** Nigeria / US switch; Oreolorun Titobi's watchlist with his notes ("Analysis by Oreolorun Titobi, Finance Coach"), Market today (biggest gainers, fallers, most traded) and all followed stocks. Tap a stock for its price, a 1 week / 1 month / 1 year chart, the 52-week range and "Before you buy, talk to Oreolorun Titobi". Market data only, never advice.
+- **Invest (tab):** Nigeria / US switch; Oreolorun Titobi's watchlist with his notes ("Analysis by Oreolorun Titobi, Finance Coach"), Market today (biggest gainers, fallers, most traded) and all followed stocks. Tap a stock for its price, a 1 week / 1 month / 1 year chart, the 52-week range and "Speak to a finance coach before you buy". Market data only, never advice.
 - **Settings:** your avatar, full name and email at the top, then account, main and second currency, categories, Appearance (System, Light or Dark), daily reminder, export, privacy policy, sign out and delete account.
 - **Delete account:** you type DELETE to confirm. "Keep my account" goes back.
 
@@ -189,7 +189,7 @@ Everything after commit `3529e3d` (README and architecture docs).
 **Invest** (branch `feature/nike-invest`)
 - An Invest tab in the dock (now Home, Expenses, Budgets, +, Invest, Reports, Settings: three each side of a smaller +): 14 stocks, 7 on the Nigerian Exchange and 7 US, with end-of-day prices from EODHD (free plan: 20 requests a day, so about 15 stocks). The Supabase Edge Function `market-refresh` runs once a day (Supabase Cron), stores a year of closes and works out the change, volume and 52-week range; the app only reads (online only, not stored on the phone).
 - Market today is worked out from the followed stocks; nothing is picked automatically under Oreolorun's name. His watchlist is his own: accounts listed in `app_admins` see an editor on each stock page (note up to 280 characters, add, update, remove); the database enforces it.
-- "Talk to Oreolorun Titobi before you buy" is a card linking to his Finance Coach website, where people book; it says "coming soon" until `COACH_WEBSITE` in src/data/market.ts is set.
+- "Speak to a finance coach before you buy" is a card linking to the Finance Coach website, where people book; it says "coming soon" until `COACH_WEBSITE` in src/data/market.ts is set.
 - Migration 0006_invest.sql; key and cron set-up in tasks/todo.md.
 
 ## 4. What works fully vs. what is a placeholder
