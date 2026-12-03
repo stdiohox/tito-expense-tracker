@@ -163,6 +163,7 @@ function Routes({ screenOptions, sheet }: { screenOptions: object; sheet: object
           <Stack.Screen name="categories" options={{ title: 'Categories and budgets' }} />
           <Stack.Screen name="recurring" options={{ title: 'Recurring expenses' }} />
           <Stack.Screen name="stock/[symbol]" options={{ title: 'Stock' }} />
+          <Stack.Screen name="wrap" options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade', title: 'Your year, wrapped' }} />
           <Stack.Screen name="account/delete" options={{ title: 'Delete account', ...quiet }} />
         </Stack.Protected>
         <Stack.Screen name="setup" options={{ title: 'Set up', headerShown: false }} />

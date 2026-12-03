@@ -16,6 +16,7 @@ import { Panel } from '@/components/panel';
 import { Row } from '@/components/row';
 import { PartUnavailable, SafePart } from '@/components/route-error';
 import { ScreenHero } from '@/components/screen-hero';
+import { WrapCard } from '@/components/wrap-card';
 import { useTabBarClearance } from '@/components/tab-bar';
 import { Reveal } from '@/components/reveal';
 import { T } from '@/components/text';
@@ -190,6 +191,8 @@ export default function Home() {
         </ScreenHero>
 
         <View style={{ paddingHorizontal: space.l, gap: space.l, marginTop: space.l }}>
+          {/* December and January only: the year's Wrapped story. */}
+          <WrapCard seasonal />
           <Reveal order={1}>
           <Panel dark title="Quick add">
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -space.xs, marginTop: space.s, marginBottom: space.s }}>

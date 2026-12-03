@@ -16,6 +16,7 @@ import { Row } from '@/components/row';
 import { Reveal } from '@/components/reveal';
 import { PartUnavailable, SafePart } from '@/components/route-error';
 import { ScreenHero } from '@/components/screen-hero';
+import { WrapCard } from '@/components/wrap-card';
 import { StatCard, StatRow } from '@/components/stat-card';
 import { useTabBarClearance } from '@/components/tab-bar';
 import { T } from '@/components/text';
@@ -104,6 +105,7 @@ export default function Reports() {
         <View style={{ paddingHorizontal: space.l, gap: space.m, marginTop: space.m }}>
 
         <Reveal order={1} style={{ gap: space.m }}>
+        <WrapCard />
         <CurrencyToggle />
         <StatRow>
           <StatCard
