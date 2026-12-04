@@ -27,7 +27,7 @@ installGlobalErrorHandlers();
 void startCrashReporting();
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-// A cold deep link to a sheet (titoexpenses://expense/new) still gets the tabs underneath.
+// A cold deep link to a sheet (pockitly://expense/new) still gets the tabs underneath.
 export const unstable_settings = { anchor: '(tabs)' };
 
 export default function RootLayout() {
@@ -173,6 +173,7 @@ function Routes({ screenOptions, sheet }: { screenOptions: object; sheet: object
         <Stack.Screen name="sign-in" options={{ title: 'Sign in', ...quiet }} />
         <Stack.Screen name="sign-up" options={{ title: 'Create account', ...quiet }} />
         <Stack.Screen name="reset" options={{ title: 'Reset password', ...quiet }} />
+        <Stack.Screen name="verify" options={{ title: 'Enter the code', ...quiet }} />
       </Stack.Protected>
     </Stack>
   );

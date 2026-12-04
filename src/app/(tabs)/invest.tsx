@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
 import { CoachButton } from '@/components/coach-button';
+import { Field } from '@/components/field';
 import { LinkButton } from '@/components/link-button';
 import { Panel } from '@/components/panel';
 import { Reveal } from '@/components/reveal';
@@ -10,24 +11,37 @@ import { ScreenHero } from '@/components/screen-hero';
 import { Segmented } from '@/components/segmented';
 import { useTabBarClearance } from '@/components/tab-bar';
 import { T } from '@/components/text';
-import { changeText, movers, price, ticker, useMarket, type Market, type Stock } from '@/data/market';
+import { changeText, freshness, movers, price, searchStocks, ticker, useMarket, type Market, type Stock } from '@/data/market';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
+/** How many stocks "All stocks" lists before "Show all". */
+const FIRST = 20;
+
 /**
  * Invest: a finance coach's watchlist, then the market today (gainers, losers, most traded) and every
- * followed stock, for Nigeria or the US. Market data, not advice; each stock links to his website to book a
+ * followed stock (searchable), for Nigeria or the US. Market data, not advice; each stock links to his website to book a
  * conversation with a finance coach before buying.
  */
 export default function Invest() {
   const { c } = useTheme();
   const clearance = useTabBarClearance();
   const [market, setMarket] = useState<Market>('NG');
+  const [query, setQuery] = useState('');
+  const [showAll, setShowAll] = useState(false);
   const { data, error, loading, reload } = useMarket();
   const m = data ? movers(data.stocks, market) : null;
   const bySymbol = new Map((data?.stocks ?? []).map((s) => [s.symbol, s]));
   const watch = (data?.watchlist ?? []).filter((w) => bySymbol.get(w.symbol)?.market === market);
-  const asOf = m?.all.find((s) => s.asOf)?.asOf;
+  const fresh = data ? freshness(data.stocks, market) : null;
+  const found = data ? searchStocks(data.stocks, market, query) : [];
+  const searching = query.trim().length > 0;
+  const shown = searching || showAll ? found : found.slice(0, FIRST);
+  const changeMarket = (next: Market) => {
+    setMarket(next);
+    setQuery('');
+    setShowAll(false);
+  };
 
   const row = (s: Stock, key: string) => (
     <Pressable
@@ -62,7 +76,7 @@ export default function Invest() {
           Stocks to learn about, and a finance coach’s picks.
         </T>
         <View style={{ marginTop: space.s }}>
-          <Segmented<Market> label="Market" value={market} onChange={setMarket} options={[{ key: 'NG', label: '🇳🇬 Nigeria' }, { key: 'US', label: '🇺🇸 US' }]} />
+          <Segmented<Market> label="Market" value={market} onChange={changeMarket} options={[{ key: 'NG', label: '🇳🇬 Nigeria' }, { key: 'US', label: '🇺🇸 US' }]} />
         </View>
       </ScreenHero>
 
@@ -117,7 +131,7 @@ export default function Invest() {
               <Panel>
                 <View style={{ paddingVertical: space.l }}>
                   <T variant="body" tone="inkSoft">
-                    Prices for this market haven’t loaded yet. They update once a day.
+                    Prices for this market haven’t loaded yet. Check back soon.
                   </T>
                 </View>
               </Panel>
@@ -136,14 +150,34 @@ export default function Invest() {
                   </Panel>
                 </Reveal>
                 <Reveal order={3}>
-                  <Panel title="All stocks">
-                    <View style={{ paddingBottom: space.s }}>{m.all.map((s) => row(s, s.symbol))}</View>
+                  <Panel title={`All stocks (${m.all.length})`}>
+                    <View style={{ paddingTop: space.s, paddingBottom: space.s }}>
+                      <Field
+                        label="Search by name or ticker"
+                        value={query}
+                        onChangeText={setQuery}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        returnKeyType="search"
+                        clearButtonMode="while-editing"
+                        placeholder={market === 'NG' ? 'For example Dangote or MTNN' : 'For example Apple or NVDA'}
+                      />
+                      {searching && !found.length ? (
+                        <T variant="sub" tone="inkSoft" style={{ marginTop: space.m }} accessibilityLiveRegion="polite">
+                          No stock matches “{query.trim()}”.
+                        </T>
+                      ) : null}
+                      {shown.map((s) => row(s, s.symbol))}
+                      {!searching && !showAll && found.length > FIRST ? (
+                        <LinkButton label={`Show all ${found.length} stocks`} onPress={() => setShowAll(true)} />
+                      ) : null}
+                    </View>
                   </Panel>
                 </Reveal>
               </>
             )}
             <T variant="caption" tone="inkMute" style={{ paddingHorizontal: space.xs }}>
-              Market data, not financial advice. Prices from EODHD, end of day{asOf ? ` (${asOf})` : ''}. Speak to a finance coach before you buy.
+              Market data, not financial advice. Prices from EODHD{fresh ? `. ${fresh}` : ''}. Speak to a finance coach before you buy.
             </T>
           </>
         ) : null}

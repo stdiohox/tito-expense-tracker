@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, TextInput, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, TextInput, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { Button } from '@/components/button';
@@ -9,7 +9,7 @@ import { Panel } from '@/components/panel';
 import { Segmented } from '@/components/segmented';
 import { T } from '@/components/text';
 import { useToast } from '@/components/toast';
-import { changeText, price, removeWatch, saveWatch, ticker, useHistory, useMarket } from '@/data/market';
+import { changeText, price, priceTime, removeWatch, saveWatch, ticker, useHistory, useMarket, useNews, type NewsItem } from '@/data/market';
 import { fonts, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
@@ -25,6 +25,7 @@ export default function StockScreen() {
   const { symbol = '' } = useLocalSearchParams<{ symbol: string }>();
   const market = useMarket();
   const history = useHistory(symbol);
+  const news = useNews(symbol);
   const [range, setRange] = useState<Range>('1M');
   const stock = market.data?.stocks.find((s) => s.symbol === symbol);
   const watch = market.data?.watchlist.find((w) => w.symbol === symbol);
@@ -72,8 +73,13 @@ export default function StockScreen() {
             {price(stock.close, stock.currency)}
           </T>
           <T variant="bodyStrong" tone={stock.changePct !== null && stock.changePct < 0 ? 'burgundy' : 'positive'} numeric>
-            {changeText(stock.changePct)} on the last trading day
+            {changeText(stock.changePct)} {stock.quoteAt ? 'today' : 'on the last trading day'}
           </T>
+          {priceTime(stock) ? (
+            <T variant="caption" tone="inkMute">
+              {priceTime(stock)}
+            </T>
+          ) : null}
         </View>
       </Panel>
 
@@ -108,6 +114,24 @@ export default function StockScreen() {
           </View>
         </Panel>
       ) : null}
+
+      <Panel title="Latest news">
+        <View style={{ paddingVertical: space.s }}>
+          {news.loading && !news.data ? (
+            <ActivityIndicator color={c.accent} style={{ marginVertical: space.m }} />
+          ) : news.error && !news.data ? (
+            <T variant="sub" tone="inkSoft" style={{ marginVertical: space.m }}>
+              The news couldn’t load. Check your connection and try again later.
+            </T>
+          ) : news.data?.length ? (
+            news.data.map((item) => <NewsRow key={item.link} item={item} />)
+          ) : (
+            <T variant="sub" tone="inkSoft" style={{ marginVertical: space.m }}>
+              No recent news for {stock.name}.
+            </T>
+          )}
+        </View>
+      </Panel>
 
       <CoachButton />
 
@@ -149,9 +173,37 @@ export default function StockScreen() {
       ) : null}
 
       <T variant="caption" tone="inkMute">
-        Market data, not financial advice. End-of-day prices from EODHD{stock.asOf ? ` (${stock.asOf})` : ''}.
+        Market data, not financial advice. Prices and news from EODHD; news is written by the publishers named.
       </T>
     </ScrollView>
+  );
+}
+
+/** "3 Dec" from a news date ("2026-12-03T14:38:00+00:00"). */
+function newsDay(date: string): string {
+  const d = new Date(date);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}
+
+/** One headline: opens the article in the browser. */
+function NewsRow({ item }: { item: NewsItem }) {
+  const meta = [item.source, newsDay(item.date)].filter(Boolean).join(' · ');
+  return (
+    <Pressable
+      onPress={() => Linking.openURL(item.link).catch(() => {})}
+      accessibilityRole="link"
+      accessibilityLabel={`${item.title}. ${meta}`}
+      accessibilityHint="Opens the article in your browser"
+      style={({ pressed }) => ({ paddingVertical: space.s, minHeight: 48, gap: 2, opacity: pressed ? 0.7 : 1 })}>
+      <T variant="bodyStrong" numberOfLines={3}>
+        {item.title}
+      </T>
+      {meta ? (
+        <T variant="caption" tone="inkMute">
+          {meta}
+        </T>
+      ) : null}
+    </Pressable>
   );
 }
 

@@ -1,16 +1,18 @@
 {
   "expo": {
     "name": "Pockitly",
-    "slug": "tito-expense-tracker",
+    "slug": "pockitly",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "titoexpenses",
+    "scheme": "pockitly",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.koretconsult.pockitly",
       "icon": "./assets/images/icon.png"
     },
     "android": {
+      "package": "com.koretconsult.pockitly",
       "adaptiveIcon": {
         "backgroundColor": "#2631AD",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -49,11 +51,27 @@
           "faceIDPermission": "Allow $(PRODUCT_NAME) to use Face ID to unlock your expenses."
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-icon-monochrome.png",
+          "color": "#2631AD"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "owner": "koret-consult",
+    "extra": {
+      "eas": {
+        "projectId": "ea3d5772-1147-434c-ba0a-77c7f9fc5f47"
+      }
     }
   }
 }

@@ -18,12 +18,15 @@ type Client = Pick<SupabaseClient, 'auth' | 'from'> | null;
 
 const OFFLINE = 'We couldn’t reach the server. Check your connection and try again.';
 
+/** Sign-in with an account whose email isn't confirmed yet (the sign-in screen offers the code). */
+export const NOT_CONFIRMED = 'Confirm your email first: enter the code we emailed you.';
+
 /** Turns a Supabase Auth error into a sentence for the screen. */
 export function authMessage(error: { message?: string; code?: string; status?: number } | null | undefined): string {
   const code = error?.code ?? '';
   const text = (error?.message ?? '').toLowerCase();
   if (code === 'invalid_credentials' || text.includes('invalid login credentials')) return 'That email and password don’t match. Check them and try again.';
-  if (code === 'email_not_confirmed' || text.includes('email not confirmed')) return 'Confirm your email first: open the link we sent you, then sign in.';
+  if (code === 'email_not_confirmed' || text.includes('email not confirmed')) return NOT_CONFIRMED;
   if (code === 'user_already_exists' || text.includes('already registered')) return 'There’s already an account with this email. Sign in instead.';
   if (code === 'weak_password' || text.includes('password should')) return 'Choose a stronger password: at least 8 characters.';
   if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit' || error?.status === 429) return 'Too many tries. Wait a few minutes and try again.';
@@ -163,6 +166,52 @@ export async function sendPasswordReset(email: string, client: Client = supabase
     const { error } = await client.auth.resetPasswordForEmail(email.trim(), redirectTo ? { redirectTo } : undefined);
     if (error && (error.status === 429 || (error as { code?: string }).code?.startsWith('over_'))) return { ok: false, message: authMessage(error) };
     if (error && authMessage(error) === OFFLINE) return { ok: false, message: OFFLINE };
+    return { ok: true };
+  } catch {
+    return { ok: false, message: OFFLINE };
+  }
+}
+
+/** What a code from an email is for: confirming a new account, or resetting a password. */
+export type CodeKind = 'signup' | 'recovery';
+
+/** The digits of a code as typed or pasted ("482 913", "482-913"); Supabase codes are 6 to 10 digits. */
+export function cleanCode(input: string): string {
+  return input.replace(/\D/g, '').slice(0, 10);
+}
+
+/**
+ * Checks the code from a confirmation or password-reset email (shown as {{ .Token }} in the
+ * templates), so the email can be read anywhere: a laptop, another phone. A right code opens the
+ * session on this phone: for a sign-up, with the account's name and email; for a reset, the new
+ * password comes next.
+ */
+export async function verifyEmailCode(email: string, code: string, kind: CodeKind, client: Client = supabase): Promise<AuthResult<{ profile: Profile }>> {
+  if (!client) return { ok: false, message: 'Accounts aren’t set up in this build.' };
+  const token = cleanCode(code);
+  if (token.length < 6) return { ok: false, message: 'Enter the whole code from the email.' };
+  try {
+    const { data, error } = await client.auth.verifyOtp({ email: email.trim(), token, type: kind === 'signup' ? 'email' : 'recovery' });
+    if (error || !data.user) {
+      const c = (error as { code?: string } | null)?.code ?? '';
+      if (c === 'otp_expired' || c === 'otp_invalid' || error?.status === 403) {
+        return { ok: false, message: 'That code is wrong or has expired. Check the newest email from us, or send a new code.' };
+      }
+      return { ok: false, message: authMessage(error) };
+    }
+    return { ok: true, profile: await loadProfile(client, data.user, email.trim()) };
+  } catch {
+    return { ok: false, message: OFFLINE };
+  }
+}
+
+/** Sends a new code: the confirmation email again for a sign-up, the reset email again for a reset. */
+export async function resendEmailCode(email: string, kind: CodeKind, client: Client = supabase): Promise<AuthResult> {
+  if (kind === 'recovery') return sendPasswordReset(email, client);
+  if (!client) return { ok: true, local: true };
+  try {
+    const { error } = await client.auth.resend({ type: 'signup', email: email.trim() });
+    if (error) return { ok: false, message: authMessage(error) };
     return { ok: true };
   } catch {
     return { ok: false, message: OFFLINE };

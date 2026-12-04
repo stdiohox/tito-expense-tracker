@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { wrapYear } from '@/components/wrap-card';
+import { canOpenWrap, wrapAccess } from '@/components/wrap-card';
 
 import type { SpendGroup } from '../summary';
 import type { Category, CurrencyCode, DayKey, MonthKey } from '../types';
@@ -82,11 +82,19 @@ describe('year wrap', () => {
   });
 });
 
-describe('which year Wrapped opens on', () => {
-  it('shows last year through January, then this year', () => {
-    expect(wrapYear(new Date(2027, 0, 15), [2027, 2026])).toBe(2026);
-    expect(wrapYear(new Date(2026, 11, 3), [2026, 2025])).toBe(2026);
-    expect(wrapYear(new Date(2027, 1, 1), [2026])).toBe(2026);
-    expect(wrapYear(new Date(2027, 1, 1), [])).toBeNull();
+describe('when Wrapped opens', () => {
+  it("shows this year's story only in December", () => {
+    expect(wrapAccess(new Date(2026, 11, 3), [2026, 2025])).toEqual({ current: 2026, past: [2025] });
+    expect(wrapAccess(new Date(2026, 10, 30), [2026, 2025])).toEqual({ current: null, past: [2025] });
+    expect(wrapAccess(new Date(2027, 0, 15), [2027, 2026])).toEqual({ current: null, past: [2026] });
+    expect(wrapAccess(new Date(2026, 11, 3), [2025])).toEqual({ current: null, past: [2025] });
+    expect(wrapAccess(new Date(2026, 11, 3), [])).toEqual({ current: null, past: [] });
+  });
+
+  it('opens past years any time, this year only in December, never a future year', () => {
+    expect(canOpenWrap(2025, new Date(2026, 5, 1))).toBe(true);
+    expect(canOpenWrap(2026, new Date(2026, 5, 1))).toBe(false);
+    expect(canOpenWrap(2026, new Date(2026, 11, 1))).toBe(true);
+    expect(canOpenWrap(2027, new Date(2026, 11, 1))).toBe(false);
   });
 });

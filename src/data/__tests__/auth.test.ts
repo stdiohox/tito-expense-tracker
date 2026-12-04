@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { authMessage, completeFromLink, deleteAccountOnServer, parseAuthLink, sendPasswordReset, setNewPassword, signIn, signOut, signUp } from '../auth';
+import { authMessage, cleanCode, completeFromLink, deleteAccountOnServer, parseAuthLink, resendEmailCode, sendPasswordReset, setNewPassword, signIn, signOut, signUp, verifyEmailCode } from '../auth';
 
 /** A loosely typed mock: these fakes answer with plain objects shaped like Supabase's replies. */
 const mock = () => jest.fn<(...args: unknown[]) => Promise<unknown>>();
@@ -14,6 +14,8 @@ function fakeClient(over: Partial<Record<string, ReturnType<typeof mock>>> = {})
       signInWithPassword: over.signInWithPassword ?? mock(),
       resetPasswordForEmail: over.resetPasswordForEmail ?? mock().mockResolvedValue({ error: null }),
       signOut: over.signOut ?? mock().mockResolvedValue({ error: null }),
+      verifyOtp: over.verifyOtp ?? mock(),
+      resend: over.resend ?? mock().mockResolvedValue({ error: null }),
     },
     from: jest.fn(() => ({ select: () => ({ eq: () => ({ maybeSingle }) }) })),
   };
@@ -107,20 +109,20 @@ describe('error messages', () => {
 
 describe('the confirmation link', () => {
   it('reads tokens from the fragment or the query string', () => {
-    expect(parseAuthLink('titoexpenses://auth-callback#access_token=a.b&refresh_token=r1&type=signup&expires_in=3600')).toEqual({ accessToken: 'a.b', refreshToken: 'r1', type: 'signup' });
+    expect(parseAuthLink('pockitly://auth-callback#access_token=a.b&refresh_token=r1&type=signup&expires_in=3600')).toEqual({ accessToken: 'a.b', refreshToken: 'r1', type: 'signup' });
     expect(parseAuthLink('exp://192.168.0.2:8081/--/auth-callback?access_token=x&refresh_token=y')).toEqual({ accessToken: 'x', refreshToken: 'y', type: '' });
   });
 
   it('reads an error, and ignores a link with nothing in it', () => {
-    expect(parseAuthLink('titoexpenses://auth-callback#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid')).toEqual({ error: 'otp_expired' });
-    expect(parseAuthLink('titoexpenses://auth-callback')).toBeNull();
+    expect(parseAuthLink('pockitly://auth-callback#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid')).toEqual({ error: 'otp_expired' });
+    expect(parseAuthLink('pockitly://auth-callback')).toBeNull();
   });
 
   it('starts the session and says a sign-up is a first sign-in', async () => {
     const setSession = mock().mockResolvedValue({ data: { user: { id: 'u1', email: 'ada@x.co', user_metadata: {} } }, error: null });
     const client = fakeClient();
     (client as unknown as { auth: Record<string, unknown> }).auth.setSession = setSession;
-    const r = await completeFromLink('titoexpenses://auth-callback#access_token=a&refresh_token=r&type=signup', client);
+    const r = await completeFromLink('pockitly://auth-callback#access_token=a&refresh_token=r&type=signup', client);
     expect(setSession).toHaveBeenCalledWith({ access_token: 'a', refresh_token: 'r' });
     expect(r).toEqual({ ok: true, firstSignIn: true, recovery: false, profile: { firstName: 'Ada', lastName: 'Obi', email: 'ada@x.co' } });
   });
@@ -129,7 +131,7 @@ describe('the confirmation link', () => {
     const setSession = mock();
     const client = fakeClient();
     (client as unknown as { auth: Record<string, unknown> }).auth.setSession = setSession;
-    const r = await completeFromLink('titoexpenses://auth-callback#error=access_denied&error_code=otp_expired', client);
+    const r = await completeFromLink('pockitly://auth-callback#error=access_denied&error_code=otp_expired', client);
     expect(r).toEqual({ ok: false, message: expect.stringContaining('expired') });
     expect(setSession).not.toHaveBeenCalled();
   });
@@ -157,15 +159,15 @@ describe('deleting the account on the server', () => {
 describe('password reset in the app', () => {
   it('asks for the reset link to open the app', async () => {
     const reset = mock().mockResolvedValue({ error: null });
-    await sendPasswordReset('a@x.co', fakeClient({ resetPasswordForEmail: reset }), 'titoexpenses://auth-callback');
-    expect(reset).toHaveBeenCalledWith('a@x.co', { redirectTo: 'titoexpenses://auth-callback' });
+    await sendPasswordReset('a@x.co', fakeClient({ resetPasswordForEmail: reset }), 'pockitly://auth-callback');
+    expect(reset).toHaveBeenCalledWith('a@x.co', { redirectTo: 'pockitly://auth-callback' });
   });
 
   it('marks a reset link as a recovery', async () => {
     const setSession = mock().mockResolvedValue({ data: { user: { id: 'u1', email: 'ada@x.co', user_metadata: {} } }, error: null });
     const client = fakeClient();
     (client as unknown as { auth: Record<string, unknown> }).auth.setSession = setSession;
-    const r = await completeFromLink('titoexpenses://auth-callback#access_token=a&refresh_token=r&type=recovery', client);
+    const r = await completeFromLink('pockitly://auth-callback#access_token=a&refresh_token=r&type=recovery', client);
     expect(r).toEqual(expect.objectContaining({ ok: true, recovery: true, firstSignIn: false }));
   });
 
@@ -179,5 +181,50 @@ describe('password reset in the app', () => {
     const c2 = fakeClient();
     (c2 as unknown as { auth: Record<string, unknown> }).auth.updateUser = same;
     expect(await setNewPassword('oldpass123', c2)).toEqual({ ok: false, message: expect.stringContaining('haven’t used') });
+  });
+});
+
+describe('codes from emails', () => {
+  it('keeps only the digits of a typed or pasted code', () => {
+    expect(cleanCode(' 482 913 ')).toBe('482913');
+    expect(cleanCode('482-913')).toBe('482913');
+    expect(cleanCode('12345678901234')).toBe('1234567890');
+  });
+
+  it('confirms a sign-up with the code and returns the profile', async () => {
+    const v = mock().mockResolvedValue({ data: { user: { id: 'u1', email: 'ada@x.co' } }, error: null });
+    const r = await verifyEmailCode(' ada@x.co ', '482 913', 'signup', fakeClient({ verifyOtp: v }));
+    expect(v).toHaveBeenCalledWith({ email: 'ada@x.co', token: '482913', type: 'email' });
+    expect(r).toEqual({ ok: true, profile: { firstName: 'Ada', lastName: 'Obi', email: 'ada@x.co' } });
+  });
+
+  it('checks a reset code as a recovery', async () => {
+    const v = mock().mockResolvedValue({ data: { user: { id: 'u1', email: 'ada@x.co' } }, error: null });
+    await verifyEmailCode('ada@x.co', '12345678', 'recovery', fakeClient({ verifyOtp: v }));
+    expect(v).toHaveBeenCalledWith({ email: 'ada@x.co', token: '12345678', type: 'recovery' });
+  });
+
+  it('says plainly when the code is short, wrong or expired', async () => {
+    const v = mock();
+    expect(await verifyEmailCode('a@x.co', '123', 'signup', fakeClient({ verifyOtp: v }))).toEqual({ ok: false, message: 'Enter the whole code from the email.' });
+    expect(v).not.toHaveBeenCalled();
+    v.mockResolvedValue({ data: { user: null }, error: { code: 'otp_expired', status: 403, message: 'Token has expired or is invalid' } });
+    const r = await verifyEmailCode('a@x.co', '123456', 'signup', fakeClient({ verifyOtp: v }));
+    expect(r).toEqual({ ok: false, message: expect.stringContaining('wrong or has expired') });
+  });
+
+  it('is offline-safe when the request throws', async () => {
+    const v = mock().mockRejectedValue(new Error('Network request failed'));
+    expect(await verifyEmailCode('a@x.co', '123456', 'signup', fakeClient({ verifyOtp: v }))).toEqual({ ok: false, message: expect.stringContaining('couldn’t reach') });
+  });
+
+  it('resends the confirmation for a sign-up and the reset email for a reset', async () => {
+    const resend = mock().mockResolvedValue({ error: null });
+    const reset = mock().mockResolvedValue({ error: null });
+    const client = fakeClient({ resend, resetPasswordForEmail: reset });
+    expect(await resendEmailCode(' a@x.co ', 'signup', client)).toEqual({ ok: true });
+    expect(resend).toHaveBeenCalledWith({ type: 'signup', email: 'a@x.co' });
+    expect(await resendEmailCode('a@x.co', 'recovery', client)).toEqual({ ok: true });
+    expect(reset).toHaveBeenCalled();
   });
 });

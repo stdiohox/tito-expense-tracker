@@ -164,7 +164,7 @@ The order matters:
 - The toast renders as a sibling after the navigator, so it floats over every screen, including sheets.
 
 `unstable_settings = { anchor: '(tabs)' }` means a cold deep link straight to a sheet (for example
-`titoexpenses://expense/new`) still mounts the tabs underneath it. Closing the sheet then lands
+`pockitly://expense/new`) still mounts the tabs underneath it. Closing the sheet then lands
 somewhere sensible.
 
 ---

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { changeText, movers, price, ticker, type Stock } from '../market';
+import { changeText, freshness, movers, price, priceTime, searchStocks, ticker, type Stock } from '../market';
 
 const s = (symbol: string, market: 'NG' | 'US', changePct: number | null, volume: number | null, close: number | null = 100): Stock => ({
   symbol,
@@ -13,6 +13,7 @@ const s = (symbol: string, market: 'NG' | 'US', changePct: number | null, volume
   high52w: null,
   low52w: null,
   asOf: '2026-12-02',
+  quoteAt: null,
 });
 
 describe('market helpers', () => {
@@ -63,5 +64,30 @@ describe('movers', () => {
   it('is empty before the first refresh', () => {
     const m = movers([], 'NG');
     expect([m.gainers, m.losers, m.active, m.all]).toEqual([[], [], [], []]);
+  });
+});
+
+describe('search and freshness', () => {
+  const named = (symbol: string, name: string, market: 'NG' | 'US' = 'NG'): Stock => ({ ...s(symbol, market, 1, 1), name });
+  const list = [named('MTNN.XNSA', 'MTN Nigeria'), named('DANGCEM.XNSA', 'Dangote Cement'), named('DANGSUGAR.XNSA', 'Dangote Sugar'), named('NESTLE.XNSA', 'Nestle Nigeria'), named('AAPL.US', 'Apple', 'US')];
+
+  it('finds by ticker or any word of the name, ticker matches first, one market only', () => {
+    expect(searchStocks(list, 'NG', 'mtn').map((x) => x.symbol)).toEqual(['MTNN.XNSA']);
+    expect(searchStocks(list, 'NG', 'dangote').map((x) => x.symbol)).toEqual(['DANGCEM.XNSA', 'DANGSUGAR.XNSA']);
+    expect(searchStocks(list, 'NG', 'nigeria').map((x) => x.symbol)).toEqual(['MTNN.XNSA', 'NESTLE.XNSA']);
+    expect(searchStocks(list, 'NG', 'apple')).toEqual([]);
+    expect(searchStocks(list, 'NG', '  ')).toHaveLength(4);
+  });
+
+  it('hides stocks without a price', () => {
+    expect(searchStocks([...list, { ...named('NEW.XNSA', 'New Co'), close: null }], 'NG', 'new')).toEqual([]);
+  });
+
+  it('says how fresh the prices are', () => {
+    expect(freshness(list, 'NG')).toBe('End-of-day prices · 2 Dec');
+    const live = [{ ...named('AAPL.US', 'Apple', 'US'), quoteAt: '2026-12-04T19:45:00Z' }];
+    expect(freshness(live, 'US')).toMatch(/^Delayed about 15 minutes · updated \d{1,2}:45 (am|pm)$/);
+    expect(freshness([], 'US')).toBeNull();
+    expect(priceTime(list[0])).toBe('Close on 2 Dec');
   });
 });

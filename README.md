@@ -156,7 +156,7 @@ in plain Node; add domain cases there or in `src/domain/__tests__/`.
 
 ```
 .
-├── app.json                 Expo config: name, scheme "titoexpenses", icons, splash, typed routes, React Compiler
+├── app.json                 Expo config: name, scheme "pockitly", icons, splash, typed routes, React Compiler
 ├── package.json             Scripts and dependencies (npm)
 ├── tsconfig.json            Strict TS; "@/…" → src/…
 ├── eslint.config.js         Expo flat config
@@ -215,8 +215,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 **Sheet** means a native form sheet on iOS and Android, and a full-screen card on the web.
 Signed-in and signed-out screens sit in separate `Stack.Protected` groups, so after sign-out, Back
-can never return to the old data. The deep-link scheme is `titoexpenses://` (for example
-`titoexpenses://expense/new`).
+can never return to the old data. The deep-link scheme is `pockitly://` (for example
+`pockitly://expense/new`).
 
 ---
 
