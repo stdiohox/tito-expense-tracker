@@ -16,7 +16,7 @@ export const PRIVACY_POLICY: LegalSection[] = [
   {
     "title": "Who we are",
     "body": [
-      "Pockitly is a free app made by Tito Finance. \"We\" and \"us\" mean Tito Finance, run by Koret Consult (registration no. 8417121), 20A Oremeji Street, Ikeja, Lagos State, Nigeria, which decides how your data is used (the data controller).",
+      "Pockitly is a free app made by Koret Consult. \"We\" and \"us\" mean Koret Consult (registration no. 8417121), 20A Oremeji Street, Ikeja, Lagos State, Nigeria, which decides how your data is used (the data controller).",
       "Questions about your data, or to use any of your rights below: Koret@koretconsult.com."
     ]
   },
@@ -126,7 +126,7 @@ export const TERMS: LegalSection[] = [
   {
     "title": "Who we are",
     "body": [
-      "Pockitly is a free app made by Tito Finance, run by Koret Consult (registration no. 8417121), 20A Oremeji Street, Ikeja, Lagos State, Nigeria. By creating an account you agree to these terms and to the Privacy Policy."
+      "Pockitly is a free app made by Koret Consult (registration no. 8417121), 20A Oremeji Street, Ikeja, Lagos State, Nigeria. By creating an account you agree to these terms and to the Privacy Policy."
     ]
   },
   {
@@ -154,7 +154,7 @@ export const TERMS: LegalSection[] = [
   {
     "title": "Finance coach sessions",
     "body": [
-      "The \"Speak to a finance coach\" link opens a separate website where you can book a session. Sessions, and any fees for them, are arranged between you and the coach on the coach's own terms. [Relationship between Tito Finance and the coach to be confirmed by the reviewer.]"
+      "The \"Speak to a finance coach\" link opens a separate website where you can book a session. Sessions, and any fees for them, are arranged between you and the coach on the coach's own terms. [Relationship between Koret Consult and the coach to be confirmed by the reviewer.]"
     ]
   },
   {

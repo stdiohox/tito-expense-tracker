@@ -14,7 +14,7 @@ any changes you make into the app (`src/domain/legal.ts`).
 ## How the app works (facts for the review)
 
 - **Account:** first name, last name, email and password. Sign-in is provided by Supabase; passwords
-  are stored hashed and never seen by Tito Finance.
+  are stored hashed and never seen by us.
 - **Data the user logs:** expenses (amount, currency, category, date, optional note), recurring
   expenses, categories, budgets and settings. Stored on the phone and in a Supabase database so it
   syncs between the user's phones. Each account can read only its own rows.
@@ -45,7 +45,7 @@ Ikeja, Lagos State), contact email (Koret@koretconsult.com) and minimum age (18)
 | Privacy Policy | Supabase region (developers can confirm: Supabase dashboard, Project Settings) |
 | Privacy Policy | How long backups are kept after deletion |
 | Privacy Policy | Time to reply to data requests (30 days suggested) |
-| Terms | Relationship between Tito Finance and the finance coach |
+| Terms | Relationship between Koret Consult and the finance coach |
 | Terms | Limitation of liability wording |
 | Terms | Governing law and courts (Nigeria, Lagos State suggested) |
 
@@ -62,7 +62,7 @@ Ikeja, Lagos State), contact email (Koret@koretconsult.com) and minimum age (18)
 4. **Market data licence.** We use EODHD's free plan, which is licensed for personal use. Can its
    prices be shown in a public app, or do we need a commercial licence (or another provider)?
 5. **Data protection duties.**
-   - Does Tito Finance need to register with the Nigeria Data Protection Commission or appoint a Data
+   - Does Koret Consult need to register with the Nigeria Data Protection Commission or appoint a Data
      Protection Officer?
    - Data is held by providers outside Nigeria (Supabase, Resend, Sentry). What do we need for those
      transfers (contracts, wording)?
@@ -73,4 +73,4 @@ Ikeja, Lagos State), contact email (Koret@koretconsult.com) and minimum age (18)
 ## When it's done
 
 - Send the final text back to the developers to put in the app, with the date it takes effect.
-- Publish the Privacy Policy at a public URL (for example on titofinance.com) for the store listings.
+- Publish the Privacy Policy at a public URL for the store listings.

@@ -6,7 +6,7 @@ Last updated: 3 December 2026
 
 ## Who we are
 
-Pockitly is a free app made by Tito Finance, run by Koret Consult (registration no. 8417121), 20A Oremeji Street, Ikeja, Lagos State, Nigeria. By creating an account you agree to these terms and to the Privacy Policy.
+Pockitly is a free app made by Koret Consult (registration no. 8417121), 20A Oremeji Street, Ikeja, Lagos State, Nigeria. By creating an account you agree to these terms and to the Privacy Policy.
 
 ## Using Pockitly
 
@@ -30,7 +30,7 @@ Investing carries risk. Prices go down as well as up, past performance is no gui
 
 ## Finance coach sessions
 
-The "Speak to a finance coach" link opens a separate website where you can book a session. Sessions, and any fees for them, are arranged between you and the coach on the coach's own terms. [Relationship between Tito Finance and the coach to be confirmed by the reviewer.]
+The "Speak to a finance coach" link opens a separate website where you can book a session. Sessions, and any fees for them, are arranged between you and the coach on the coach's own terms. [Relationship between Koret Consult and the coach to be confirmed by the reviewer.]
 
 ## Fair use
 

@@ -242,7 +242,7 @@ export default function Settings() {
           Version {APP_VERSION} · your data is saved on this phone and in your account
         </T>
         <T variant="caption" tone="inkMute" style={{ textAlign: 'center' }}>
-          Made by Tito Finance · {COMPANY.name} (RC {COMPANY.registration})
+          Made by {COMPANY.name} (RC {COMPANY.registration})
         </T>
         <T variant="caption" tone="inkMute" style={{ textAlign: 'center' }}>
           {COMPANY.address}

@@ -6,7 +6,7 @@ Last updated: 3 December 2026
 
 ## Who we are
 
-Pockitly is a free app made by Tito Finance. "We" and "us" mean Tito Finance, run by Koret Consult (registration no. 8417121), 20A Oremeji Street, Ikeja, Lagos State, Nigeria, which decides how your data is used (the data controller).
+Pockitly is a free app made by Koret Consult. "We" and "us" mean Koret Consult (registration no. 8417121), 20A Oremeji Street, Ikeja, Lagos State, Nigeria, which decides how your data is used (the data controller).
 
 Questions about your data, or to use any of your rights below: Koret@koretconsult.com.
 

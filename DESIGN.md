@@ -322,7 +322,7 @@ Initials (first + last name) on an icy disc (#CBE9FD) in navy, with a white 2px 
 On the gradient: this month as a 2.5px icy-blue line with a soft fill, last month dashed in white at 40–45%, and the mint today dot.
 
 ### Name and wordmark
-The app is **Pockitly**, made by Tito Finance. Pockitly is the name under the app icon. In the app, the wordmark shows "Pockitly" in SemiBold with a small mint dot (teal on light grounds) and "by Tito Finance" beneath it in Caption: at the top of the onboarding slides and in the Settings footer. Screen readers hear "Pockitly, by Tito Finance".
+The app is **Pockitly**. Pockitly is the name under the app icon. In the app, the wordmark shows "Pockitly" in SemiBold with a small mint dot (teal on light grounds), at the top of the onboarding slides and in the Settings footer. Screen readers hear "Pockitly".
 
 ### Onboarding
 Three full-bleed gradient slides, each with a live illustration built from the app's own components with fixed sample numbers, never the user's data (hidden from screen readers): 1) an expense card slides in, its icon pops and the amount counts up, then a "Saved" toast; 2) a glass card whose pace line draws itself as the total counts up, with a mint % chip; 3) three budget rows whose bars grow, with % badges, and a glass donut of spending by category in brand colours (icy, white, mint; never category colours). A hero headline bottom-left and supporting text. "01 / 03" and Skip at the top; a pill indicator whose active segment is mint and wider; one white pill. The setup after sign-up (currency, how hands-on, categories and up to four budgets) uses the light panels, a 3-segment electric progress bar, Skip on every step and one primary button.
