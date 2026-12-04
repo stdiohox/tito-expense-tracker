@@ -2,7 +2,9 @@
 /*
  * Moves the Tito Expense Tracker web app's users and expenses into Pockitly's Supabase.
  *
- *   node scripts/import-web-users.mjs --users <users.csv> --expenses <expenses.csv> [--apply]
+ *   node scripts/import-web-users.mjs [--apply] [--users <users.csv>] [--expenses <expenses.csv>]
+ *
+ * The files default to users.csv and expenses.csv in your Downloads folder.
  *
  * Without --apply it is a dry run: it reads both files, checks every row and reports what it would
  * do, writing nothing. With --apply it:
@@ -23,6 +25,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 const args = process.argv.slice(2);
@@ -31,12 +34,8 @@ const arg = (name) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const APPLY = args.includes('--apply');
-const usersPath = arg('--users');
-const expensesPath = arg('--expenses');
-if (!usersPath || !expensesPath) {
-  console.error('Usage: node scripts/import-web-users.mjs --users <users.csv> --expenses <expenses.csv> [--apply]');
-  process.exit(1);
-}
+const usersPath = arg('--users') ?? join(homedir(), 'Downloads', 'users.csv');
+const expensesPath = arg('--expenses') ?? join(homedir(), 'Downloads', 'expenses.csv');
 
 const MAX_AMOUNT = 10_000_000; // naira
 const MIN_DAY = '2000-01-01';
