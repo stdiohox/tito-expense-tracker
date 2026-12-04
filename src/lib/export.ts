@@ -86,7 +86,7 @@ export function monthReportHtml({ month, summary, lastMonthTotal, budgets, name 
     })
     .join('');
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TET · ${esc(title)}</title>
+<title>Pockitly · ${esc(title)}</title>
 <style>
   @page { size: A4; margin: 18mm 16mm; }
   body { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #141033; margin: 0; }
@@ -108,7 +108,7 @@ export function monthReportHtml({ month, summary, lastMonthTotal, budgets, name 
   .foot { margin-top: 28px; color: #69698B; font-size: 11px; }
 </style></head><body>
   <div class="hero">
-    <div class="brand">TET</div>
+    <div class="brand">Pockitly</div>
     <h1>${esc(title)}</h1>
     ${name ? `<div class="muted">${esc(name)}</div>` : ''}
     <div class="total">${money(summary.total)}</div>
@@ -118,7 +118,7 @@ export function monthReportHtml({ month, summary, lastMonthTotal, budgets, name 
   ${cats ? `<table><tr><th>Category</th><th class="n">Payments</th><th class="n">Spent</th><th class="n">Share</th></tr>${cats}</table>` : '<p class="muted">Nothing logged this month.</p>'}
   ${buds ? `<h2>Budgets</h2><table><tr><th>Category</th><th class="n">Spent</th><th></th><th class="n"></th></tr>${buds}</table>` : ''}
   ${summary.otherCurrencies.length ? `<p class="muted">Also this month, never converted: ${summary.otherCurrencies.map((o) => esc(formatMoney(o.total, o.currency))).join(', ')}.</p>` : ''}
-  <div class="foot">Made with TET, Tito Finance Expense Tracker.</div>
+  <div class="foot">Made with Pockitly.</div>
 </body></html>`;
 }
 

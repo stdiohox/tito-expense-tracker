@@ -1,10 +1,10 @@
-# TET: project status
+# Pockitly: project status
 
 Branch `feature/nike-brand-colours` (from `main`, with main's on-device storage work from `feature/nike-storage` merged in), 30 November 2026.
 
 ## 1. What the app is
 
-- TET (Tito Finance Expense Tracker) is a phone app for logging what you spend and seeing your month at a glance.
+- Pockitly is a phone app for logging what you spend and seeing your month at a glance.
 - It shows your month as a pace: how much you have spent so far compared with last month, where it went, and how your budgets are doing.
 - It runs on iOS, Android and the web. It is built with Expo, so it can be tested in the Expo Go app without a full build.
 
@@ -116,8 +116,8 @@ Everything after commit `3529e3d` (README and architecture docs).
 - `0eb1650` White frosted-glass dock at 88% width.
 - `9823613` Docs for the glass dock.
 
-**TET name**
-- `4f55a60` App named TET, Tito Finance Expense Tracker.
+**Pockitly name**
+- `4f55a60` App named Pockitly.
 
 **Hero card**
 - `37082d5` The hero is a rounded card, not a full-width band.
@@ -236,7 +236,7 @@ Everything after commit `3529e3d` (README and architecture docs).
 - **Daily reminder notifications:** a local notification at the chosen time if nothing was logged that day.
 
 **Also**
-- **App icon:** final TET icon and splash screen.
+- **App icon:** final Pockitly icon and splash screen.
 - **Real-phone testing:** work through the checklist in `tasks/todo.md` on iOS and Android: header and dock placement, the keyboard, VoiceOver and TalkBack, 200% text, and glass cards.
 - **PRODUCT.md:** the app now uses the web app's palette, which matches the brief's colours again; the fonts still differ (Outfit in the app), so confirm with the client before changing the brief further.
 

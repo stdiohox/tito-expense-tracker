@@ -14,8 +14,8 @@ export function setReporter(next: Reporter | null) {
 
 export function reportError(error: unknown, context: Record<string, string> = {}) {
   try {
-    if (__DEV__) console.warn(`[TET] ${context.where ?? 'error'}:`, error);
-    else console.error(`[TET] ${context.where ?? 'error'}:`, error instanceof Error ? error.message : String(error));
+    if (__DEV__) console.warn(`[Pockitly] ${context.where ?? 'error'}:`, error);
+    else console.error(`[Pockitly] ${context.where ?? 'error'}:`, error instanceof Error ? error.message : String(error));
     reporter?.(error, context);
   } catch {
     // Reporting is best effort.

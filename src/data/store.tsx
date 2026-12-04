@@ -84,7 +84,7 @@ type State = {
   setupStep: number | null;
   /** Remember me (device only): stay signed in after closing the app, and fill in this email next time. */
   remember: { on: boolean; email: string };
-  /** App lock (device only): ask for Face ID / fingerprint when TET opens. */
+  /** App lock (device only): ask for Face ID / fingerprint when Pockitly opens. */
   lock: boolean;
 };
 

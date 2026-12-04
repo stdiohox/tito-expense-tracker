@@ -33,7 +33,7 @@ export default function Recurring() {
             <IconRepeat size={28} color={c.accent} strokeWidth={STROKE} />
             <T variant="title">No recurring expenses</T>
             <T variant="body" tone="inkSoft">
-              For rent, subscriptions or a data plan: when you add the expense, choose Repeat every month or every week. TET then adds it for you on that day.
+              For rent, subscriptions or a data plan: when you add the expense, choose Repeat every month or every week. Pockitly then adds it for you on that day.
             </T>
           </View>
         </Panel>

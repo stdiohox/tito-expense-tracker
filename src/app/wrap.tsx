@@ -47,7 +47,7 @@ export default function WrapScreen() {
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.s }}>
             <T variant="caption" tone="onBrandSoft">
-              TET Wrapped · {year}
+              Pockitly Wrapped · {year}
             </T>
             <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Close Wrapped" hitSlop={8} style={{ width: TARGET, height: TARGET, alignItems: 'flex-end', justifyContent: 'center' }}>
               <IconX size={24} color={dark.onBrand} strokeWidth={STROKE} />

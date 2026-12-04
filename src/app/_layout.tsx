@@ -155,7 +155,7 @@ function Routes({ screenOptions, sheet }: { screenOptions: object; sheet: object
       <Stack.Protected guard={signedIn} redirectTo="/welcome">
         {/* A new account that closed the app mid-setup comes back to setup, not Home. */}
         <Stack.Protected guard={setupStep === null} redirectTo="/setup">
-          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'TET · Tito Finance Expense Tracker' }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Pockitly' }} />
           <Stack.Screen name="expense/new" options={{ ...sheet, title: 'Add expense' }} />
           <Stack.Screen name="expense/[id]" options={{ ...sheet, title: 'Edit expense' }} />
           <Stack.Screen name="category/[id]" options={{ title: 'Category' }} />

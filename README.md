@@ -1,7 +1,7 @@
-# TET · Tito Finance Expense Tracker
+# Pockitly
 
 A phone app (iOS and Android) for logging what you spend in seconds and seeing your month at a glance.
-Built by Koret for **Tito Finance**. It replaces the web tracker at `expenses.titofinance.com`.
+Built by Koret Consult.
 
 > **Status: phase 2 part A, saved on the device.** Every screen works and there is no demo data:
 > the app starts empty and everything in it is what you enter. Expenses, categories, budgets and
@@ -390,4 +390,4 @@ Scope is owned by `proposals/tito-expense-app/PLAN.md` in the Koret Tech repo.
 
 ---
 
-Built by Koret Tech for Tito Finance. Private repository.
+Built by Koret Consult. Private repository.

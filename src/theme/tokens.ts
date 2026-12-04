@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import type { CategoryIcon } from '@/domain/types';
 
 /*
- * Tito Finance palette (blue): deep navy #141033 (ink, toast), royal blue #2631AD (brand, primary
+ * Pockitly palette (blue): deep navy #141033 (ink, toast), royal blue #2631AD (brand, primary
  * buttons), electric blue #2F5BE7 (links, active tab, progress), icy blue #CBE9FD and blue mist
  * #E2EEFD (tints), aqua mint #2AFFCC (the ONE pop, only on dark surfaces; teal #0D7B62 on light
  * ones), white, and burgundy/rose for over budget and errors (always with words).
