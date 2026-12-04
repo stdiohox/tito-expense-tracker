@@ -1,70 +1,185 @@
-/* eslint-disable */
-// @ts-nocheck: Deno code; the editor checks it as app code and reports Deno and npm: imports as errors.
-// Runs on Supabase (Deno), not in the app: the app's typecheck and lint skip this folder.
+// Pockitly: fills the Invest tab from EODHD (paid plan). Called by Supabase Cron:
 //
-// TET: refreshes the Invest tab's prices from EODHD, once a day (Supabase Cron).
-// For each stock in market_stocks: fetch its daily closes (a year the first time, then only new
-// days), store them in market_history, and update the latest price, the change, volume and the
-// 52-week range. One request per stock: the free plan's 20 a day covers the ~15 followed.
+//   ?mode=daily  once a day after the US close (about 22:30 UTC). Adds any new Nigerian Exchange
+//                stock, hides ones that stopped trading, stores the day's closes for every stock
+//                (two bulk requests), then works out each stock's close, change and 52-week range.
+//   ?mode=live   every 15 minutes. While the US market is open, updates US prices with EODHD's
+//                delayed quotes (about 15 minutes behind). Nigerian prices are end of day only:
+//                EODHD has no intraday data for the Nigerian Exchange.
 //
-// Secrets: EODHD_API_KEY (EODHD), CRON_SECRET (any long random string; the cron job sends it).
-// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
+// Every run also fills the price history of up to BACKFILL stocks that have none yet, so a new
+// stock gets its chart within an hour or two.
+//
+// Secrets: EODHD_API_KEY (EODHD), CRON_SECRET (any long random string; the cron jobs send it in the
+// x-cron-secret header). SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
+// Deploy with "Verify JWT" off: the cron secret is the check.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-type Row = { date: string; close: number; volume: number };
+type Bar = { date: string; close: number; volume?: number };
+type Bulk = { code: string; date: string; close: number; volume: number };
+type Quote = { code: string; timestamp: number | string; close: number | string; previousClose: number | string; change_p: number | string; volume: number | string };
+
+const API = "https://eodhd.com/api";
+const BACKFILL = 40;
+const PARALLEL = 6;
+/** A Nigerian stock with no trade in this many days is treated as no longer trading. */
+const STALE_DAYS = 30;
+
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const day = (offsetDays = 0) => new Date(Date.now() + offsetDays * 86_400_000).toISOString().slice(0, 10);
+
+/** "ABC TRANSPORT PLC" → "ABC Transport". Short all-caps words (MTN, UBA, BUA) stay capitals. */
+export function niceName(raw: string): string {
+  const small = new Set(["of", "and", "the", "for", "in"]);
+  const words = raw.replace(/\s+PLC\.?$/i, "").replace(/\s+/g, " ").trim().split(" ");
+  return words
+    .map((w, i) => {
+      const lower = w.toLowerCase();
+      if (i > 0 && small.has(lower)) return lower;
+      if (w.length <= 3 && /^[A-Z&]+$/.test(w)) return w;
+      return lower.replace(/(^|[-/(])([a-z])/g, (_m, p, c) => p + c.toUpperCase());
+    })
+    .join(" ")
+    .slice(0, 80);
+}
+
+/** Is the US market open now (Monday to Friday, 9:30 to 16:00 New York time, with a little margin)? */
+function usOpen(now = new Date()): boolean {
+  const ny = new Date(now.toLocaleString("en-US", { timeZone: "America/New_York" }));
+  const d = ny.getDay();
+  const mins = ny.getHours() * 60 + ny.getMinutes();
+  return d >= 1 && d <= 5 && mins >= 9 * 60 + 25 && mins <= 16 * 60 + 20;
+}
+
+async function getJson<T>(url: string): Promise<T | null> {
+  const res = await fetch(url);
+  if (!res.ok) return null;
+  try {
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+/** Runs `work` over `items`, a few at a time. */
+async function pool<T>(items: T[], size: number, work: (item: T) => Promise<void>) {
+  for (let i = 0; i < items.length; i += size) await Promise.all(items.slice(i, i + size).map(work));
+}
 
 Deno.serve(async (req) => {
-  // Only the scheduled job (which knows CRON_SECRET) may spend the daily allowance.
+  // Only the scheduled jobs (which know CRON_SECRET) may spend the plan's allowance.
   const secret = Deno.env.get("CRON_SECRET");
   if (!secret || req.headers.get("x-cron-secret") !== secret) return new Response("forbidden", { status: 403 });
   const token = Deno.env.get("EODHD_API_KEY");
   if (!token) return new Response("EODHD_API_KEY is not set", { status: 503 });
+  const key = `api_token=${token}&fmt=json`;
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  const { data: stocks, error } = await db.from("market_stocks").select("symbol").order("symbol");
-  if (error) return new Response(error.message, { status: 500 });
+  const mode = new URL(req.url).searchParams.get("mode") === "live" ? "live" : "daily";
+  const report: Record<string, unknown> = { mode };
 
-  const yearAgo = new Date(Date.now() - 370 * 86_400_000).toISOString().slice(0, 10);
-  const report: Record<string, string> = {};
+  try {
+    const { data: rows, error } = await db.from("market_stocks").select("symbol, market");
+    if (error) throw new Error(error.message);
+    const us = (rows ?? []).filter((r) => r.market === "US").map((r) => r.symbol as string);
 
-  for (const { symbol } of stocks ?? []) {
-    try {
-      const { data: last } = await db.from("market_history").select("day").eq("symbol", symbol).order("day", { ascending: false }).limit(1).maybeSingle();
-      const from = last?.day ?? yearAgo;
-      const url = `https://eodhd.com/api/eod/${encodeURIComponent(symbol)}?api_token=${token}&fmt=json&period=d&order=a&from=${from}`;
-      const res = await fetch(url);
-      if (!res.ok) { report[symbol] = `http ${res.status}`; continue; }
-      const rows = (await res.json()) as Row[];
-      if (!Array.isArray(rows)) { report[symbol] = "no data"; continue; }
-      const clean = rows.filter((r) => r && typeof r.close === "number" && /^\d{4}-\d{2}-\d{2}$/.test(r.date));
-      if (clean.length) {
-        await db.from("market_history").upsert(clean.map((r) => ({ symbol, day: r.date, close: r.close })), { onConflict: "symbol,day" });
+    if (mode === "daily") {
+      // 1. Every Nigerian Exchange stock EODHD lists (new ones are added; names already set stay).
+      const list = await getJson<{ Code: string; Name: string; Currency: string; Type: string }[]>(`${API}/exchange-symbol-list/XNSA?${key}`);
+      const ng = (list ?? []).filter((s) => s.Type === "Common Stock" && /^[A-Z0-9.\-]{1,14}$/.test(s.Code));
+      if (ng.length) {
+        await db.from("market_stocks").upsert(
+          ng.map((s) => ({ symbol: `${s.Code}.XNSA`, market: "NG", name: niceName(s.Name || s.Code), currency: "NGN" })),
+          { onConflict: "symbol", ignoreDuplicates: true },
+        );
       }
-      // Latest figures from the stored year.
-      const { data: hist } = await db.from("market_history").select("day, close").eq("symbol", symbol).gte("day", yearAgo).order("day", { ascending: true });
-      const h = hist ?? [];
-      if (!h.length) { report[symbol] = "empty"; continue; }
-      const latest = h[h.length - 1];
-      const prev = h.length > 1 ? h[h.length - 2] : null;
-      const closes = h.map((x) => Number(x.close));
-      const lastRow = clean.length ? clean[clean.length - 1] : null;
-      await db.from("market_stocks").update({
-        close: latest.close,
-        prev_close: prev?.close ?? null,
-        change_pct: prev && Number(prev.close) > 0 ? ((Number(latest.close) - Number(prev.close)) / Number(prev.close)) * 100 : null,
-        volume: lastRow && lastRow.date === latest.day ? Math.round(lastRow.volume) : undefined,
-        high_52w: Math.max(...closes),
-        low_52w: Math.min(...closes),
-        as_of: latest.day,
-        updated_at: new Date().toISOString(),
-      }).eq("symbol", symbol);
-      // Keep about a year and a bit of history.
-      await db.from("market_history").delete().eq("symbol", symbol).lt("day", yearAgo);
-      report[symbol] = `ok ${clean.length} new`;
-    } catch (e) {
-      report[symbol] = `error ${String(e).slice(0, 80)}`;
+      report.ngListed = ng.length;
+
+      // 2. The last day's closes: one bulk request per exchange.
+      const ngBulk = (await getJson<Bulk[]>(`${API}/eod-bulk-last-day/XNSA?${key}`)) ?? [];
+      const usCodes = us.map((s) => s.replace(/\.US$/, "")).join(",");
+      const usBulk = usCodes ? ((await getJson<Bulk[]>(`${API}/eod-bulk-last-day/US?${key}&symbols=${encodeURIComponent(usCodes)}`)) ?? []) : [];
+      const bars = [
+        ...ngBulk.map((b) => ({ ...b, symbol: `${b.code}.XNSA` })),
+        ...usBulk.map((b) => ({ ...b, symbol: `${b.code}.US` })),
+      ].filter((b) => num(b.close) !== null && /^\d{4}-\d{2}-\d{2}$/.test(b.date));
+      const known = new Set((await db.from("market_stocks").select("symbol")).data?.map((r) => r.symbol as string) ?? []);
+      const fresh = bars.filter((b) => known.has(b.symbol));
+      if (fresh.length) {
+        await db.from("market_history").upsert(fresh.map((b) => ({ symbol: b.symbol, day: b.date, close: b.close })), { onConflict: "symbol,day" });
+        // Volume comes with the day's bar (the history keeps closes only).
+        await pool(fresh, 20, async (b) => {
+          if (num(b.volume) !== null) await db.from("market_stocks").update({ volume: Math.round(b.volume) }).eq("symbol", b.symbol);
+        });
+      }
+      report.closes = fresh.length;
+
+      // 3. Hide Nigerian stocks that haven't traded for weeks (delisted or suspended).
+      if (ngBulk.length) {
+        const since = day(-STALE_DAYS);
+        await db.rpc("market_set_active", { mkt: "NG", trading: ngBulk.filter((b) => b.date >= since).map((b) => `${b.code}.XNSA`) });
+      }
+    } else if (usOpen()) {
+      // Delayed quotes for the US stocks, 20 to a request.
+      const quotes: Record<string, unknown>[] = [];
+      for (let i = 0; i < us.length; i += 20) {
+        const [first, ...rest] = us.slice(i, i + 20);
+        const got = await getJson<Quote | Quote[]>(`${API}/real-time/${encodeURIComponent(first)}?${key}${rest.length ? `&s=${encodeURIComponent(rest.join(","))}` : ""}`);
+        for (const q of Array.isArray(got) ? got : got ? [got] : []) {
+          const close = num(q.close);
+          const ts = num(q.timestamp);
+          if (close === null || ts === null) continue;
+          quotes.push({ symbol: q.code, close, prev_close: num(q.previousClose), change_pct: num(q.change_p), volume: num(q.volume), quote_at: new Date(ts * 1000).toISOString() });
+        }
+      }
+      if (quotes.length) {
+        const { data } = await db.rpc("market_apply_quotes", { quotes });
+        report.quotes = data;
+      }
+    } else {
+      report.quotes = "US market closed";
     }
+
+    // 4. A year of history for stocks that have none yet (new stocks), a batch per run.
+    const { data: missing } = await db.rpc("market_missing_history", { lim: BACKFILL });
+    const from = day(-370);
+    let filled = 0;
+    await pool((missing ?? []) as string[], PARALLEL, async (symbol) => {
+      const got = await getJson<Bar[]>(`${API}/eod/${encodeURIComponent(symbol)}?${key}&period=d&order=a&from=${from}`);
+      const clean = (got ?? []).filter((r) => r && num(r.close) !== null && /^\d{4}-\d{2}-\d{2}$/.test(r.date));
+      if (!clean.length) return;
+      await db.from("market_history").upsert(clean.map((r) => ({ symbol, day: r.date, close: r.close })), { onConflict: "symbol,day" });
+      filled++;
+    });
+    report.backfilled = filled;
+
+    // 5. Closes, changes and 52-week ranges from the history (daily, or when new history arrived).
+    // The live quotes stay until the next daily run replaces them with the day's close.
+    if (mode === "daily" || filled) {
+      if (mode === "daily") {
+        await db.rpc("market_recompute");
+      } else {
+        // Only the newly filled stocks would change; a full recompute would undo live US quotes.
+        // So during the day, new stocks get their figures at the next daily run, except their
+        // price, which comes from their last stored close straight away.
+        for (const symbol of (missing ?? []) as string[]) {
+          const { data: h } = await db.from("market_history").select("day, close").eq("symbol", symbol).order("day", { ascending: false }).limit(2);
+          if (!h?.length) continue;
+          const [a, b] = h;
+          await db.from("market_stocks").update({
+            close: a.close,
+            prev_close: b?.close ?? null,
+            change_pct: b && Number(b.close) > 0 ? ((Number(a.close) - Number(b.close)) / Number(b.close)) * 100 : null,
+            as_of: a.day,
+            updated_at: new Date().toISOString(),
+          }).eq("symbol", symbol).is("quote_at", null);
+        }
+      }
+    }
+  } catch (e) {
+    report.error = String(e).slice(0, 200);
+    return new Response(JSON.stringify(report), { status: 500, headers: { "Content-Type": "application/json" } });
   }
   return new Response(JSON.stringify(report), { headers: { "Content-Type": "application/json" } });
 });
