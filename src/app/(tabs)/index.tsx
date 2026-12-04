@@ -11,10 +11,12 @@ import { LinkButton } from '@/components/link-button';
 import { MonthSwitcher } from '@/components/month-switcher';
 import { PaceChart } from '@/components/pace-chart';
 import { budgetPace } from '@/domain/budget-pace';
+import { budgetLines } from '@/domain/budgets';
 import { Panel } from '@/components/panel';
 import { Row } from '@/components/row';
 import { PartUnavailable, SafePart } from '@/components/route-error';
 import { ScreenHero } from '@/components/screen-hero';
+import { WrapCard } from '@/components/wrap-card';
 import { useTabBarClearance } from '@/components/tab-bar';
 import { Reveal } from '@/components/reveal';
 import { T } from '@/components/text';
@@ -84,15 +86,7 @@ export default function Home() {
   ].map((code) => ({ code, total: summaries.get(code)?.total ?? 0, count: summaries.get(code)?.count ?? 0 }));
 
   // Every budget, in the currency it was set in, from the moment it is set (₦0 spent included).
-  const budgets = categories
-    .filter((k): k is typeof k & { budget: number; budgetCurrency: CurrencyCode } => !k.hidden && k.budget !== null && !!k.budgetCurrency)
-    .map((k) => ({
-      category: k,
-      budget: k.budget,
-      currency: k.budgetCurrency,
-      total: summaries.get(k.budgetCurrency)?.byCategory.find((b) => b.category.id === k.id)?.total ?? 0,
-    }))
-    .sort((a, b) => (a.currency === b.currency ? b.total / b.budget - a.total / a.budget : a.currency === cur ? -1 : b.currency === cur ? 1 : 0));
+  const budgets = budgetLines(categories, (code, id) => summaries.get(code)?.byCategory.find((b) => b.category.id === id)?.total ?? 0, cur);
 
   const recent = useRecentExpenses(month, 4);
 
@@ -197,6 +191,8 @@ export default function Home() {
         </ScreenHero>
 
         <View style={{ paddingHorizontal: space.l, gap: space.l, marginTop: space.l }}>
+          {/* December and January only: the year's Wrapped story. */}
+          <WrapCard seasonal />
           <Reveal order={1}>
           <Panel dark title="Quick add">
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -space.xs, marginTop: space.s, marginBottom: space.s }}>

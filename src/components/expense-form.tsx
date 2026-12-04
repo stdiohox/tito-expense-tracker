@@ -27,7 +27,7 @@ import { useFocusBorder } from './use-focus-border';
 type InputRef = ComponentRef<typeof TextInput>;
 
 export function ExpenseForm({ existing, presetCategory }: { existing?: Expense; presetCategory?: string }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const { categories, settings } = useStore();
   // The sheet fills this with its animated close; until then, plain back.
   const close = useRef<() => void>(safeBack);
@@ -197,6 +197,7 @@ export function ExpenseForm({ existing, presetCategory }: { existing?: Expense; 
               inputMode="decimal"
               placeholder="0"
               placeholderTextColor={c.inkMute}
+              key={`ph-${scheme}`}
               accessibilityLabel={`Amount in ${currencyInfo(currency).name}`}
               accessibilityHint={amountError ?? undefined}
               aria-invalid={!!amountError}
@@ -304,6 +305,7 @@ export function ExpenseForm({ existing, presetCategory }: { existing?: Expense; 
           onChangeText={setNote}
           placeholder="What was it for?"
           placeholderTextColor={c.inkMute}
+          key={`ph-${scheme}`}
           maxLength={120}
           maxFontSizeMultiplier={2}
           accessibilityLabel="Note, optional"

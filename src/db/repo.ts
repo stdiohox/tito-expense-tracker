@@ -140,6 +140,39 @@ export function monthGroups(db: SqlDb, month: MonthKey): SpendGroup[] {
   );
 }
 
+/**
+ * A whole year's spending added up by currency, category and day (the Year Wrapped story): at most
+ * currencies × categories × 366 rows, however many expenses there are.
+ */
+export function yearGroups(db: SqlDb, year: number): SpendGroup[] {
+  return db.getAllSync<SpendGroup>(
+    `SELECT currency, category_id AS categoryId, day, SUM(amount) AS total, COUNT(*) AS count
+       FROM expenses WHERE ${LIVE} AND day BETWEEN ? AND ?
+      GROUP BY currency, category_id, day`,
+    `${year}-00`,
+    `${year}-99`,
+  );
+}
+
+/** The single biggest expense of a year in one currency, or undefined. */
+export function biggestExpense(db: SqlDb, year: number, currency: CurrencyCode): Expense | undefined {
+  const row = db.getFirstSync<ExpenseRow>(
+    `SELECT ${EXPENSE_COLUMNS} FROM expenses WHERE ${LIVE} AND currency = ? AND day BETWEEN ? AND ?
+      ORDER BY amount DESC, day ASC LIMIT 1`,
+    currency,
+    `${year}-00`,
+    `${year}-99`,
+  );
+  return row ? toExpense(row) : undefined;
+}
+
+/** The years that have at least one expense, newest first. */
+export function expenseYears(db: SqlDb): number[] {
+  return db
+    .getAllSync<{ y: string }>(`SELECT DISTINCT substr(day, 1, 4) AS y FROM expenses WHERE ${LIVE} ORDER BY y DESC`)
+    .map((r) => Number(r.y));
+}
+
 /** Each month's total in one currency, for the months given (missing months are 0). */
 export function monthTotals(db: SqlDb, months: readonly MonthKey[], currency: CurrencyCode): { month: MonthKey; total: number }[] {
   if (months.length === 0) return [];

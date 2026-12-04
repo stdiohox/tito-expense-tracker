@@ -26,6 +26,9 @@ Branch `feature/nike-brand-colours` (from `main`, with main's on-device storage 
 - **Reports:** one currency at a time (same toggle): the month total and comparison cards, a Day by day chart (tap a day to see its total against last month), a Budgets chart (spent against each budget, with "left" or "over" in words), the month by category, and a bar chart by month.
 - **Category detail:** the total for one category, its budget and its expenses.
 - **Categories and budgets / Edit category:** add, show, hide and rename categories, pick their icons, and set monthly budgets. Edit category opens in the same bottom sheet.
+- **Budgets (tab):** month switcher; what's left to spend this month; the overall budgeted, spent and left for each currency (never converted) with a pace marker; then every budget as a card (tap for the category). "Add or change" opens Categories and budgets.
+- **Year Wrapped:** a Spotify Wrapped-style story of the year: total spent (vs last year), top categories, biggest and quietest month, biggest single spend, days logged and longest streak, budget-months kept, and a money personality. Opens from Reports (any year with data) and from Home in December and January.
+- **Invest (tab):** Nigeria / US switch; a finance coach's watchlist with notes ("Analysis by a Finance Coach"; Oreolorun Titobi edits it, but his name isn't shown), Market today (biggest gainers, fallers, most traded) and all followed stocks. Tap a stock for its price, a 1 week / 1 month / 1 year chart, the 52-week range and "Speak to a finance coach before you buy". Market data only, never advice.
 - **Settings:** your avatar, full name and email at the top, then account, main and second currency, categories, Appearance (System, Light or Dark), daily reminder, export, privacy policy, sign out and delete account.
 - **Delete account:** you type DELETE to confirm. "Keep my account" goes back.
 
@@ -183,6 +186,12 @@ Everything after commit `3529e3d` (README and architecture docs).
 - Privacy Policy and Terms of Use in the app (Settings, Create account) and in docs/legal (draft: blanks to fill and a review before launch).
 - Recurring expenses: Repeat every month or every week when adding an expense; due ones are added on launch and return to the app, catching up at most 12; each has a fixed id so two phones never add it twice, and a deleted one never comes back; Settings → Recurring expenses lists them with the next date and Stop repeating.
 - AI insights were built and then dropped (the app is free and won't pay for an AI service now); migration 0005 removes their table.
+
+**Invest** (branch `feature/nike-invest`)
+- An Invest tab in the dock (now Home, Expenses, Budgets, +, Invest, Reports, Settings: three each side of a smaller +): 14 stocks, 7 on the Nigerian Exchange and 7 US, with end-of-day prices from EODHD (free plan: 20 requests a day, so about 15 stocks). The Supabase Edge Function `market-refresh` runs once a day (Supabase Cron), stores a year of closes and works out the change, volume and 52-week range; the app only reads (online only, not stored on the phone).
+- Market today is worked out from the followed stocks; nothing is picked automatically under Oreolorun's name. His watchlist is his own: accounts listed in `app_admins` see an editor on each stock page (note up to 280 characters, add, update, remove); the database enforces it.
+- "Speak to a finance coach before you buy" is a card linking to the Finance Coach website, where people book: https://www.titofinance.com/ (`COACH_WEBSITE` in src/data/market.ts).
+- Migration 0006_invest.sql; key and cron set-up in tasks/todo.md.
 
 ## 4. What works fully vs. what is a placeholder
 

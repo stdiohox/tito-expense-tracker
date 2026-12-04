@@ -28,7 +28,7 @@ import { TARGET, fonts, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 export default function Expenses() {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const clearance = useTabBarClearance();
   const { month, isCurrent, today } = useMonth();
   const { categories } = useStore();
@@ -136,6 +136,7 @@ export default function Expenses() {
             onChangeText={setQuery}
             placeholder={`Search ${monthName(month)}`}
             placeholderTextColor={c.inkMute}
+            key={`ph-${scheme}`}
             accessibilityLabel={`Search ${monthName(month)} by note or category`}
             returnKeyType="search"
             {...searchFocus.focusProps}

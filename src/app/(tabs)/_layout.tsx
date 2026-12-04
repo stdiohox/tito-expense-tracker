@@ -1,4 +1,4 @@
-import { IconChartPie, IconHome, IconPlus, IconReceipt, IconSettings } from '@tabler/icons-react-native';
+import { IconChartLine, IconChartPie, IconHome, IconPlus, IconReceipt, IconSettings, IconWallet } from '@tabler/icons-react-native';
 import { router } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
 import { forwardRef, type ComponentRef } from 'react';
@@ -12,12 +12,12 @@ import { T } from '@/components/text';
 import { dockGlass, light, radius } from '@/theme/tokens';
 import { AppearanceProvider, hexAlpha, useTheme } from '@/theme/use-theme';
 
-const ADD_SIZE = 56;
+const ADD_SIZE = 46;
 
 /**
- * The floating finance dock on every platform: a frosted white glass bar, 88% of the screen wide,
- * floating above the page with a soft shadow, holding Home, Expenses, Reports and Settings and a
- * raised round Add expense button in the middle (the app's one primary action, one tap away from
+ * The floating finance dock on every platform: a frosted white glass bar, 94% of the screen wide,
+ * floating above the page with a soft shadow, holding Home, Expenses and Budgets, a raised round
+ * Add expense button in the middle, then Invest, Reports and Settings (the app's one primary action, one tap away from
  * any tab). It looks the same in light and dark mode and its contents use the light palette;
  * check-contrast.mjs checks them over anything that can scroll behind the glass. It steps aside
  * while the keyboard is open. Screens pad their content by useTabBarClearance().
@@ -63,7 +63,13 @@ export default function TabsLayout() {
         <TabTrigger name="expenses" href="/expenses" asChild>
           <TabButton icon={IconReceipt} label="Expenses" />
         </TabTrigger>
+        <TabTrigger name="budgets" href="/budgets" asChild>
+          <TabButton icon={IconWallet} label="Budgets" />
+        </TabTrigger>
         <AddDockButton />
+        <TabTrigger name="invest" href="/invest" asChild>
+          <TabButton icon={IconChartLine} label="Invest" />
+        </TabTrigger>
         <TabTrigger name="reports" href="/reports" asChild>
           <TabButton icon={IconChartPie} label="Reports" />
         </TabTrigger>
@@ -78,15 +84,15 @@ export default function TabsLayout() {
 /** The raised + in the middle of the dock: opens Add expense. A ring in the dock's glass sets it off. */
 function AddDockButton() {
   return (
-    <View style={{ flex: 1, alignItems: 'center', height: TAB_BAR.height }}>
+    <View style={{ width: ADD_SIZE + 6, alignItems: 'center', height: TAB_BAR.height }}>
       <Pressable
         onPress={() => router.push('/expense/new')}
         accessibilityRole="button"
         accessibilityLabel="Add expense"
         style={({ pressed }) => ({
           marginTop: -TAB_BAR.raise,
-          width: ADD_SIZE + 8,
-          height: ADD_SIZE + 8,
+          width: ADD_SIZE + 6,
+          height: ADD_SIZE + 6,
           borderRadius: radius.pill,
           backgroundColor: DOCK_FILL,
           alignItems: 'center',
@@ -106,7 +112,7 @@ function AddDockButton() {
             }}>
             {pressed ? null : <GradientFill from={light.button} to={light.barEnd} diagonal />}
             <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-              <IconPlus size={26} color={light.onButton} strokeWidth={2.25} />
+              <IconPlus size={22} color={light.onButton} strokeWidth={2.25} />
             </View>
           </View>
         )}
@@ -124,7 +130,7 @@ const TabButton = forwardRef<ComponentRef<typeof View>, TabTriggerSlotProps & { 
         accessibilityRole="tab"
         accessibilityLabel={label}
         accessibilityState={{ selected: !!isFocused }}
-        style={{ flex: 1, alignItems: 'center', justifyContent: 'center', height: TAB_BAR.height, gap: 2 }}>
+        style={{ flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', height: TAB_BAR.height, gap: 2 }}>
         <AppearanceProvider mode="light">
           <TabFace icon={icon} label={label} active={!!isFocused} />
         </AppearanceProvider>
@@ -137,8 +143,9 @@ function TabFace({ icon: Icon, label, active }: { icon: typeof IconHome; label: 
   const { c } = useTheme();
   return (
     <>
-      <Icon size={24} color={active ? c.accent : c.inkMute} strokeWidth={STROKE} />
-      <T variant="caption" tone={active ? 'accent' : 'inkMute'}>
+      <Icon size={22} color={active ? c.accent : c.inkMute} strokeWidth={STROKE} />
+      {/* Seven places in the dock: long labels shrink a little on narrow phones rather than wrap. */}
+      <T variant="caption" tone={active ? 'accent' : 'inkMute'} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: 11, letterSpacing: -0.1 }}>
         {label}
       </T>
     </>
