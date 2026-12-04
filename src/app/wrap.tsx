@@ -1,5 +1,5 @@
 import { IconX } from '@tabler/icons-react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GradientFill } from '@/components/gradient-fill';
 import { IconDisc } from '@/components/icon-disc';
 import { STROKE } from '@/components/icons';
+import { canOpenWrap } from '@/components/wrap-card';
 import { Reveal } from '@/components/reveal';
 import { T } from '@/components/text';
 import { useYearWrap } from '@/data/wrap';
@@ -24,6 +25,12 @@ import { AppearanceProvider, hexAlpha } from '@/theme/use-theme';
 export default function WrapScreen() {
   const params = useLocalSearchParams<{ year?: string }>();
   const year = Number(params.year) || new Date().getFullYear();
+  // This year's story opens only in December (also when reached by a link).
+  if (!canOpenWrap(year, new Date())) return <Redirect href="/" />;
+  return <WrapStory year={year} />;
+}
+
+function WrapStory({ year }: { year: number }) {
   const wrap = useYearWrap(year);
   const slides = buildSlides(wrap);
   const [i, setI] = useState(0);

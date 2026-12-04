@@ -191,7 +191,7 @@ export default function Home() {
         </ScreenHero>
 
         <View style={{ paddingHorizontal: space.l, gap: space.l, marginTop: space.l }}>
-          {/* December and January only: the year's Wrapped story. */}
+          {/* December only: this year's Wrapped story. */}
           <WrapCard seasonal />
           <Reveal order={1}>
           <Panel dark title="Quick add">
