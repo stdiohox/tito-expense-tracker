@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Pockitly",
-    "slug": "tito-expense-tracker",
+    "slug": "pockitly",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -49,11 +49,20 @@
           "faceIDPermission": "Allow $(PRODUCT_NAME) to use Face ID to unlock your expenses."
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "owner": "koret-consult",
+    "extra": {
+      "eas": {
+        "projectId": "ea3d5772-1147-434c-ba0a-77c7f9fc5f47"
+      }
     }
   }
 }
