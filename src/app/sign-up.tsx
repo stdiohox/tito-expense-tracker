@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import * as Linking from 'expo-linking';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -35,7 +34,6 @@ function SignUpScreen() {
     alive.current = false;
   }, []);
   const [formError, setFormError] = useState<string | null>(null);
-  const [sentTo, setSentTo] = useState<string | null>(null);
   const [first, setFirst] = useState('');
   const [last, setLast] = useState('');
   const [email, setEmail] = useState('');
@@ -64,8 +62,8 @@ function SignUpScreen() {
     setBusy(true);
     setFormError(null);
     auth
-      // The email's link opens the app (auth-callback), never the website.
-      .signUp({ firstName: first, lastName: last, email, password, redirectTo: Linking.createURL('auth-callback') })
+      // The email carries a code, typed in on the next screen (the email can be read on any device).
+      .signUp({ firstName: first, lastName: last, email, password })
       .then(async (r) => {
         if (!r.ok) {
           if (alive.current) {
@@ -79,10 +77,7 @@ function SignUpScreen() {
         if (r.needsConfirmation) {
           // The account exists but isn't confirmed yet: setup runs after the first sign-in.
           await setSetupStep(0);
-          if (alive.current) {
-            setSentTo(email.trim());
-            setBusy(false);
-          }
+          router.replace({ pathname: '/verify', params: { email: email.trim(), kind: 'signup' } });
           return;
         }
         await signIn({ newAccount: true });
@@ -96,23 +91,6 @@ function SignUpScreen() {
         }
       });
   };
-
-  if (sentTo) {
-    return (
-      <View style={{ flex: 1, paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.l }}>
-        <View style={{ flex: 1, gap: space.l }}>
-          <T variant="largeTitle" accessibilityRole="header">
-            Check your email
-          </T>
-          <T variant="body" tone="inkSoft">
-            We sent a link to {sentTo}. Open it to confirm your account, then come back and sign in. It can take a few
-            minutes; check spam too.
-          </T>
-        </View>
-        <Button label="Go to sign in" onPress={() => router.replace({ pathname: '/sign-in', params: { email: sentTo } })} />
-      </View>
-    );
-  }
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: 'transparent' }} behavior="padding">

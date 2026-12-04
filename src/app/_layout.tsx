@@ -173,6 +173,7 @@ function Routes({ screenOptions, sheet }: { screenOptions: object; sheet: object
         <Stack.Screen name="sign-in" options={{ title: 'Sign in', ...quiet }} />
         <Stack.Screen name="sign-up" options={{ title: 'Create account', ...quiet }} />
         <Stack.Screen name="reset" options={{ title: 'Reset password', ...quiet }} />
+        <Stack.Screen name="verify" options={{ title: 'Enter the code', ...quiet }} />
       </Stack.Protected>
     </Stack>
   );

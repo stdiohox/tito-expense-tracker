@@ -125,6 +125,12 @@ function SignInScreen() {
             {formError}
           </T>
         ) : null}
+        {formError === auth.NOT_CONFIRMED ? (
+          <LinkButton
+            label="Enter the code from your email"
+            onPress={() => router.push({ pathname: '/verify', params: { email: email.trim(), kind: 'signup', fresh: '0' } })}
+          />
+        ) : null}
         <LinkButton label="Forgot your password?" onPress={() => router.push('/reset')} />
       </ScrollView>
       <View style={{ paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.l }}>
