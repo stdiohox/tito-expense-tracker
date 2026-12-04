@@ -10,6 +10,10 @@
 // Every run also fills the price history of up to BACKFILL stocks that have none yet, so a new
 // stock gets its chart within an hour or two.
 //
+// It answers at once ("started") and does the work in the background (EdgeRuntime.waitUntil): the
+// cron's HTTP request gives up after a few seconds, and a run takes longer than that. Each run's
+// result is written to the function's logs (Edge Functions > market-refresh > Logs).
+//
 // Secrets: EODHD_API_KEY (EODHD), CRON_SECRET (any long random string; the cron jobs send it in the
 // x-cron-secret header). SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 // Deploy with "Verify JWT" off: the cron secret is the check.
@@ -67,16 +71,28 @@ async function pool<T>(items: T[], size: number, work: (item: T) => Promise<void
   for (let i = 0; i < items.length; i += size) await Promise.all(items.slice(i, i + size).map(work));
 }
 
-Deno.serve(async (req) => {
+declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void } | undefined;
+
+Deno.serve((req) => {
   // Only the scheduled jobs (which know CRON_SECRET) may spend the plan's allowance.
   const secret = Deno.env.get("CRON_SECRET");
   if (!secret || req.headers.get("x-cron-secret") !== secret) return new Response("forbidden", { status: 403 });
   const token = Deno.env.get("EODHD_API_KEY");
   if (!token) return new Response("EODHD_API_KEY is not set", { status: 503 });
-  const key = `api_token=${token}&fmt=json`;
-
-  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const mode = new URL(req.url).searchParams.get("mode") === "live" ? "live" : "daily";
+
+  const job = refresh(token, mode).then((report) => console.log(JSON.stringify(report)));
+  if (typeof EdgeRuntime !== "undefined") {
+    EdgeRuntime.waitUntil(job);
+    return new Response(JSON.stringify({ started: mode }), { status: 202, headers: { "Content-Type": "application/json" } });
+  }
+  // Without EdgeRuntime (a local run): wait and answer with the report.
+  return job.then(() => new Response(JSON.stringify({ done: mode }), { headers: { "Content-Type": "application/json" } }));
+});
+
+async function refresh(token: string, mode: "daily" | "live"): Promise<Record<string, unknown>> {
+  const key = `api_token=${token}&fmt=json`;
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const report: Record<string, unknown> = { mode };
 
   try {
@@ -179,7 +195,6 @@ Deno.serve(async (req) => {
     }
   } catch (e) {
     report.error = String(e).slice(0, 200);
-    return new Response(JSON.stringify(report), { status: 500, headers: { "Content-Type": "application/json" } });
   }
-  return new Response(JSON.stringify(report), { headers: { "Content-Type": "application/json" } });
-});
+  return report;
+}
