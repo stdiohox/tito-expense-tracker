@@ -107,20 +107,20 @@ describe('error messages', () => {
 
 describe('the confirmation link', () => {
   it('reads tokens from the fragment or the query string', () => {
-    expect(parseAuthLink('titoexpenses://auth-callback#access_token=a.b&refresh_token=r1&type=signup&expires_in=3600')).toEqual({ accessToken: 'a.b', refreshToken: 'r1', type: 'signup' });
+    expect(parseAuthLink('pockitly://auth-callback#access_token=a.b&refresh_token=r1&type=signup&expires_in=3600')).toEqual({ accessToken: 'a.b', refreshToken: 'r1', type: 'signup' });
     expect(parseAuthLink('exp://192.168.0.2:8081/--/auth-callback?access_token=x&refresh_token=y')).toEqual({ accessToken: 'x', refreshToken: 'y', type: '' });
   });
 
   it('reads an error, and ignores a link with nothing in it', () => {
-    expect(parseAuthLink('titoexpenses://auth-callback#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid')).toEqual({ error: 'otp_expired' });
-    expect(parseAuthLink('titoexpenses://auth-callback')).toBeNull();
+    expect(parseAuthLink('pockitly://auth-callback#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid')).toEqual({ error: 'otp_expired' });
+    expect(parseAuthLink('pockitly://auth-callback')).toBeNull();
   });
 
   it('starts the session and says a sign-up is a first sign-in', async () => {
     const setSession = mock().mockResolvedValue({ data: { user: { id: 'u1', email: 'ada@x.co', user_metadata: {} } }, error: null });
     const client = fakeClient();
     (client as unknown as { auth: Record<string, unknown> }).auth.setSession = setSession;
-    const r = await completeFromLink('titoexpenses://auth-callback#access_token=a&refresh_token=r&type=signup', client);
+    const r = await completeFromLink('pockitly://auth-callback#access_token=a&refresh_token=r&type=signup', client);
     expect(setSession).toHaveBeenCalledWith({ access_token: 'a', refresh_token: 'r' });
     expect(r).toEqual({ ok: true, firstSignIn: true, recovery: false, profile: { firstName: 'Ada', lastName: 'Obi', email: 'ada@x.co' } });
   });
@@ -129,7 +129,7 @@ describe('the confirmation link', () => {
     const setSession = mock();
     const client = fakeClient();
     (client as unknown as { auth: Record<string, unknown> }).auth.setSession = setSession;
-    const r = await completeFromLink('titoexpenses://auth-callback#error=access_denied&error_code=otp_expired', client);
+    const r = await completeFromLink('pockitly://auth-callback#error=access_denied&error_code=otp_expired', client);
     expect(r).toEqual({ ok: false, message: expect.stringContaining('expired') });
     expect(setSession).not.toHaveBeenCalled();
   });
@@ -157,15 +157,15 @@ describe('deleting the account on the server', () => {
 describe('password reset in the app', () => {
   it('asks for the reset link to open the app', async () => {
     const reset = mock().mockResolvedValue({ error: null });
-    await sendPasswordReset('a@x.co', fakeClient({ resetPasswordForEmail: reset }), 'titoexpenses://auth-callback');
-    expect(reset).toHaveBeenCalledWith('a@x.co', { redirectTo: 'titoexpenses://auth-callback' });
+    await sendPasswordReset('a@x.co', fakeClient({ resetPasswordForEmail: reset }), 'pockitly://auth-callback');
+    expect(reset).toHaveBeenCalledWith('a@x.co', { redirectTo: 'pockitly://auth-callback' });
   });
 
   it('marks a reset link as a recovery', async () => {
     const setSession = mock().mockResolvedValue({ data: { user: { id: 'u1', email: 'ada@x.co', user_metadata: {} } }, error: null });
     const client = fakeClient();
     (client as unknown as { auth: Record<string, unknown> }).auth.setSession = setSession;
-    const r = await completeFromLink('titoexpenses://auth-callback#access_token=a&refresh_token=r&type=recovery', client);
+    const r = await completeFromLink('pockitly://auth-callback#access_token=a&refresh_token=r&type=recovery', client);
     expect(r).toEqual(expect.objectContaining({ ok: true, recovery: true, firstSignIn: false }));
   });
 

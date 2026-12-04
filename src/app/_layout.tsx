@@ -27,7 +27,7 @@ installGlobalErrorHandlers();
 void startCrashReporting();
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-// A cold deep link to a sheet (titoexpenses://expense/new) still gets the tabs underneath.
+// A cold deep link to a sheet (pockitly://expense/new) still gets the tabs underneath.
 export const unstable_settings = { anchor: '(tabs)' };
 
 export default function RootLayout() {

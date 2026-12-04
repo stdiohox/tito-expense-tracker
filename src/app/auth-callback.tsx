@@ -13,7 +13,7 @@ import { light, space } from '@/theme/tokens';
 import { AppearanceProvider } from '@/theme/use-theme';
 
 /**
- * Where the link in a confirmation or password-reset email lands (titoexpenses://auth-callback, or exp://…/--/auth-callback
+ * Where the link in a confirmation or password-reset email lands (pockitly://auth-callback, or exp://…/--/auth-callback
  * in Expo Go). It starts the session with the link's tokens, fills in the name and email, and goes on
  * to setup for a new account, or Home. The link never opens the website.
  */
