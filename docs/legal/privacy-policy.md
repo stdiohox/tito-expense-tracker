@@ -1,4 +1,4 @@
-# TET Privacy Policy
+# Pockitly Privacy Policy
 
 Last updated: 3 December 2026
 
@@ -6,29 +6,29 @@ Last updated: 3 December 2026
 
 ## Who we are
 
-TET (Tito Finance Expense Tracker) is a free app made by Tito Finance. "We" and "us" mean Tito Finance, run by Koret Consult (registration no. 8417121), 20A Oremeji Street, Ikeja, Lagos State, Nigeria, which decides how your data is used (the data controller).
+Pockitly is a free app made by Tito Finance. "We" and "us" mean Tito Finance, run by Koret Consult (registration no. 8417121), 20A Oremeji Street, Ikeja, Lagos State, Nigeria, which decides how your data is used (the data controller).
 
 Questions about your data, or to use any of your rights below: Koret@koretconsult.com.
 
-## What TET keeps
+## What Pockitly keeps
 
 Your account: your first name, last name, email address and a password. The password is stored only as a secure hash by our login provider; we never see it.
 
 What you log: expenses (amount, currency, category, date and an optional note), recurring expenses, your categories and budgets, and your settings (currencies, appearance, reminder time, alerts).
 
-Invest tab: the stock prices and charts are public market data. TET does not record which stocks you look at, and you cannot buy, sell or hold investments in TET.
+Invest tab: the stock prices and charts are public market data. Pockitly does not record which stocks you look at, and you cannot buy, sell or hold investments in Pockitly.
 
-Nothing else: TET does not read your contacts, location, photos, messages or bank accounts, and it has no ads.
+Nothing else: Pockitly does not read your contacts, location, photos, messages or bank accounts, and it has no ads.
 
 ## Face ID, fingerprint and Remember me
 
-If you turn on the app lock, your phone checks your face or fingerprint itself. TET only learns whether the check passed; your face and fingerprint data never reach TET or us.
+If you turn on the app lock, your phone checks your face or fingerprint itself. Pockitly only learns whether the check passed; your face and fingerprint data never reach Pockitly or us.
 
 Remember me keeps you signed in on that phone. Turn it off, or sign out, to remove the sign-in from the phone.
 
 ## Where it is kept
 
-On your phone, in TET's own storage, so the app works offline.
+On your phone, in Pockitly's own storage, so the app works offline.
 
 In our cloud database, run for us by Supabase, so your data is safe if you change phones and appears on every phone you sign in to. Each account can only ever read its own data. [Supabase region, for example Frankfurt (EU) or London, to be confirmed.]
 
@@ -36,15 +36,15 @@ Because our providers' servers may be outside Nigeria, your data may be stored o
 
 ## What we use it for, and why we may
 
-To run TET for you: to show your spending, budgets and reports, to keep your phones in sync, and to send the account emails you ask for (confirming your email, resetting your password). We do this because you asked us to provide TET (our agreement with you).
+To run Pockitly for you: to show your spending, budgets and reports, to keep your phones in sync, and to send the account emails you ask for (confirming your email, resetting your password). We do this because you asked us to provide Pockitly (our agreement with you).
 
-To keep TET working and safe: crash reports and basic security logs, because we have a legitimate interest in fixing problems and preventing abuse.
+To keep Pockitly working and safe: crash reports and basic security logs, because we have a legitimate interest in fixing problems and preventing abuse.
 
 Reminders and budget alerts only if you turn them on (your consent), and you can turn them off at any time in Settings.
 
 We do not sell your data, share it with advertisers, or use it to profile you.
 
-## Who helps us run TET
+## Who helps us run Pockitly
 
 Supabase: our database, sign-in and server functions. It holds your account and the data you log.
 
@@ -64,7 +64,7 @@ If you turn them on, the daily reminder and budget alerts are created on your ph
 
 ## Crash reports
 
-If crash reporting is switched on in a release, TET sends technical details of crashes to Sentry so we can fix them. These reports have amounts, notes, names and email addresses removed.
+If crash reporting is switched on in a release, Pockitly sends technical details of crashes to Sentry so we can fix them. These reports have amounts, notes, names and email addresses removed.
 
 ## Exports you make
 
@@ -92,7 +92,7 @@ Under Nigeria's Data Protection Act 2023 and similar laws where you live, you ca
 
 ## Age
 
-TET is for people aged 18 and over. We do not knowingly collect data from anyone younger.
+Pockitly is for people aged 18 and over. We do not knowingly collect data from anyone younger.
 
 ## Changes
 

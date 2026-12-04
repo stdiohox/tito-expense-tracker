@@ -82,13 +82,13 @@ describe('the app lock', () => {
     mockAnswer = { success: false, error: 'authentication_failed' };
     await screen.unmount();
     await renderRouter(APP, { initialUrl: '/' });
-    await screen.findByText(/Hello, Ada|TET is locked|Welcome back|went wrong|didn/, {}, { timeout: 15000 }).catch(() => null);
-    await screen.findByText('TET is locked');
+    await screen.findByText(/Hello, Ada|Pockitly is locked|Welcome back|went wrong|didn/, {}, { timeout: 15000 }).catch(() => null);
+    await screen.findByText('Pockitly is locked');
     await screen.findByText('That didn’t work. Try again.');
     mockAnswer = { success: true };
     await press('Unlock with Face ID');
     await screen.findByText('Hello, Ada');
-    expect(screen.queryByText('TET is locked')).toBeNull();
+    expect(screen.queryByText('Pockitly is locked')).toBeNull();
   });
 
   it('offers signing in with the password instead', async () => {
@@ -104,7 +104,7 @@ describe('the app lock', () => {
     mockAnswer = { success: false, error: 'user_cancel' };
     await screen.unmount();
     await renderRouter(APP, { initialUrl: '/' });
-    await screen.findByText('TET is locked');
+    await screen.findByText('Pockitly is locked');
     await pressText('Sign in with password instead');
     await screen.findByText('Welcome back');
   });

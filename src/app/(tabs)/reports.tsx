@@ -263,7 +263,7 @@ export default function Reports() {
                 budgets: budgetLines,
                 name: fullName(settings),
               });
-              const r = await sharePdf(html, `TET ${monthName(month)} ${month.slice(0, 4)}.pdf`);
+              const r = await sharePdf(html, `Pockitly ${monthName(month)} ${month.slice(0, 4)}.pdf`);
               if (!r.ok) toast({ message: r.message });
             }}
           />

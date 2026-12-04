@@ -20,7 +20,7 @@ import { T } from './text';
 const RELOCK_AFTER_MS = 60_000;
 
 /**
- * The app lock: with "Unlock with Face ID" on, opening TET (or coming back after a minute away)
+ * The app lock: with "Unlock with Face ID" on, opening Pockitly (or coming back after a minute away)
  * covers it until Face ID, Touch ID, a fingerprint or the phone passcode says yes. The app stays
  * mounted underneath, so nothing is lost. "Sign in with password instead" signs out to Sign in.
  */
@@ -71,7 +71,7 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
 
   const unlock = useCallback(async () => {
     setMessage(null);
-    const r = await authenticate('Unlock TET');
+    const r = await authenticate('Unlock Pockitly');
     if (r.ok) onUnlock();
     else if (!r.cancelled) setMessage(r.message);
   }, [onUnlock]);
@@ -89,7 +89,7 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.l }}>
         <IconLock size={44} color={c.onBrand} strokeWidth={STROKE} />
         <T variant="largeTitle" accessibilityRole="header" style={{ textAlign: 'center' }}>
-          TET is locked
+          Pockitly is locked
         </T>
         <T variant="body" tone="onBrandSoft" style={{ textAlign: 'center' }}>
           Unlock with {label} to see your expenses.

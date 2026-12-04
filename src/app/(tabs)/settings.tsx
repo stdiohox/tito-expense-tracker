@@ -127,7 +127,7 @@ export default function Settings() {
               if (Platform.OS === 'web') return toast({ message: 'Reminders work in the app on your phone.' });
               // Ask the phone first; without permission the switch stays off and says how to allow it.
               if (await askPermission()) set({ reminderOn: true });
-              else toast({ message: 'Allow notifications for TET in your phone’s Settings to get the reminder.' });
+              else toast({ message: 'Allow notifications for Pockitly in your phone’s Settings to get the reminder.' });
             }}
             accessibilityLabel="Daily reminder"
             accessibilityHint={`A nudge at ${settings.reminderTime} if you haven’t logged anything that day`}
@@ -152,7 +152,7 @@ export default function Settings() {
               if (!v) return void set({ budgetAlerts: false });
               if (Platform.OS === 'web') return toast({ message: 'Alerts work in the app on your phone.' });
               if (await askPermission()) set({ budgetAlerts: true });
-              else toast({ message: 'Allow notifications for TET in your phone’s Settings to get budget alerts.' });
+              else toast({ message: 'Allow notifications for Pockitly in your phone’s Settings to get budget alerts.' });
             }}
             accessibilityLabel="Budget alerts"
             accessibilityHint="A heads-up when a budget reaches 80%, and when it’s used up"
@@ -169,7 +169,7 @@ export default function Settings() {
                 Unlock with {lockLabel}
               </T>
               <T variant="sub" tone="inkMute">
-                Ask for {lockLabel} when TET opens, and after a minute away. Your phone’s passcode works too.
+                Ask for {lockLabel} when Pockitly opens, and after a minute away. Your phone’s passcode works too.
               </T>
             </View>
             <Switch
@@ -196,7 +196,7 @@ export default function Settings() {
           onPress={async () => {
             const expenses = readAllExpenses();
             if (!expenses.length) return toast({ message: 'Nothing to export yet. Add an expense first.' });
-            const r = await shareCsv(expensesToCsv(expenses, categories), `TET expenses ${todayKey()}.csv`);
+            const r = await shareCsv(expensesToCsv(expenses, categories), `Pockitly expenses ${todayKey()}.csv`);
             if (!r.ok) toast({ message: r.message });
           }}
         />
@@ -247,7 +247,7 @@ export default function Settings() {
         <T variant="caption" tone="inkMute" style={{ textAlign: 'center' }}>
           {COMPANY.address}
         </T>
-        <LinkButton label={COMPANY.email} align="center" accessibilityHint="Writes an email to TET's makers" onPress={() => Linking.openURL(`mailto:${COMPANY.email}`).catch(() => {})} />
+        <LinkButton label={COMPANY.email} align="center" accessibilityHint="Writes an email to Pockitly's makers" onPress={() => Linking.openURL(`mailto:${COMPANY.email}`).catch(() => {})} />
       </View>
       </Reveal>
     </ScrollView>

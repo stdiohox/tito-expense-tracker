@@ -1,5 +1,5 @@
 /*
- * TET's Privacy Policy and Terms, shown in the app (src/app/legal.tsx). docs/legal/*.md holds the
+ * Pockitly's Privacy Policy and Terms, shown in the app (src/app/legal.tsx). docs/legal/*.md holds the
  * same text; change both together. DRAFT: the bracketed blanks left (Supabase region, backup period,
  * reply time, the coach, liability wording, governing law) must be filled in, and both reviewed
  * before launch (docs/legal/README.md, tasks/todo.md).
@@ -7,7 +7,7 @@
 
 export type LegalSection = { title: string; body: string[] };
 
-/** The company behind TET (shown in Settings and in both documents). */
+/** The company behind Pockitly (shown in Settings and in both documents). */
 export const COMPANY = { name: 'Koret Consult', registration: '8417121', address: '20A Oremeji Street, Ikeja, Lagos State, Nigeria', email: 'Koret@koretconsult.com' } as const;
 
 export const LEGAL_UPDATED = '3 December 2026';
@@ -16,30 +16,30 @@ export const PRIVACY_POLICY: LegalSection[] = [
   {
     "title": "Who we are",
     "body": [
-      "TET (Tito Finance Expense Tracker) is a free app made by Tito Finance. \"We\" and \"us\" mean Tito Finance, run by Koret Consult (registration no. 8417121), 20A Oremeji Street, Ikeja, Lagos State, Nigeria, which decides how your data is used (the data controller).",
+      "Pockitly is a free app made by Tito Finance. \"We\" and \"us\" mean Tito Finance, run by Koret Consult (registration no. 8417121), 20A Oremeji Street, Ikeja, Lagos State, Nigeria, which decides how your data is used (the data controller).",
       "Questions about your data, or to use any of your rights below: Koret@koretconsult.com."
     ]
   },
   {
-    "title": "What TET keeps",
+    "title": "What Pockitly keeps",
     "body": [
       "Your account: your first name, last name, email address and a password. The password is stored only as a secure hash by our login provider; we never see it.",
       "What you log: expenses (amount, currency, category, date and an optional note), recurring expenses, your categories and budgets, and your settings (currencies, appearance, reminder time, alerts).",
-      "Invest tab: the stock prices and charts are public market data. TET does not record which stocks you look at, and you cannot buy, sell or hold investments in TET.",
-      "Nothing else: TET does not read your contacts, location, photos, messages or bank accounts, and it has no ads."
+      "Invest tab: the stock prices and charts are public market data. Pockitly does not record which stocks you look at, and you cannot buy, sell or hold investments in Pockitly.",
+      "Nothing else: Pockitly does not read your contacts, location, photos, messages or bank accounts, and it has no ads."
     ]
   },
   {
     "title": "Face ID, fingerprint and Remember me",
     "body": [
-      "If you turn on the app lock, your phone checks your face or fingerprint itself. TET only learns whether the check passed; your face and fingerprint data never reach TET or us.",
+      "If you turn on the app lock, your phone checks your face or fingerprint itself. Pockitly only learns whether the check passed; your face and fingerprint data never reach Pockitly or us.",
       "Remember me keeps you signed in on that phone. Turn it off, or sign out, to remove the sign-in from the phone."
     ]
   },
   {
     "title": "Where it is kept",
     "body": [
-      "On your phone, in TET's own storage, so the app works offline.",
+      "On your phone, in Pockitly's own storage, so the app works offline.",
       "In our cloud database, run for us by Supabase, so your data is safe if you change phones and appears on every phone you sign in to. Each account can only ever read its own data. [Supabase region, for example Frankfurt (EU) or London, to be confirmed.]",
       "Because our providers' servers may be outside Nigeria, your data may be stored or handled in other countries. We only use providers that protect it with security measures and contracts as the law requires."
     ]
@@ -47,14 +47,14 @@ export const PRIVACY_POLICY: LegalSection[] = [
   {
     "title": "What we use it for, and why we may",
     "body": [
-      "To run TET for you: to show your spending, budgets and reports, to keep your phones in sync, and to send the account emails you ask for (confirming your email, resetting your password). We do this because you asked us to provide TET (our agreement with you).",
-      "To keep TET working and safe: crash reports and basic security logs, because we have a legitimate interest in fixing problems and preventing abuse.",
+      "To run Pockitly for you: to show your spending, budgets and reports, to keep your phones in sync, and to send the account emails you ask for (confirming your email, resetting your password). We do this because you asked us to provide Pockitly (our agreement with you).",
+      "To keep Pockitly working and safe: crash reports and basic security logs, because we have a legitimate interest in fixing problems and preventing abuse.",
       "Reminders and budget alerts only if you turn them on (your consent), and you can turn them off at any time in Settings.",
       "We do not sell your data, share it with advertisers, or use it to profile you."
     ]
   },
   {
-    "title": "Who helps us run TET",
+    "title": "Who helps us run Pockitly",
     "body": [
       "Supabase: our database, sign-in and server functions. It holds your account and the data you log.",
       "Resend: sends the account emails (confirmation and password reset). It receives your email address and the email.",
@@ -73,7 +73,7 @@ export const PRIVACY_POLICY: LegalSection[] = [
   {
     "title": "Crash reports",
     "body": [
-      "If crash reporting is switched on in a release, TET sends technical details of crashes to Sentry so we can fix them. These reports have amounts, notes, names and email addresses removed."
+      "If crash reporting is switched on in a release, Pockitly sends technical details of crashes to Sentry so we can fix them. These reports have amounts, notes, names and email addresses removed."
     ]
   },
   {
@@ -111,7 +111,7 @@ export const PRIVACY_POLICY: LegalSection[] = [
   {
     "title": "Age",
     "body": [
-      "TET is for people aged 18 and over. We do not knowingly collect data from anyone younger."
+      "Pockitly is for people aged 18 and over. We do not knowingly collect data from anyone younger."
     ]
   },
   {
@@ -126,28 +126,28 @@ export const TERMS: LegalSection[] = [
   {
     "title": "Who we are",
     "body": [
-      "TET (Tito Finance Expense Tracker) is a free app made by Tito Finance, run by Koret Consult (registration no. 8417121), 20A Oremeji Street, Ikeja, Lagos State, Nigeria. By creating an account you agree to these terms and to the Privacy Policy."
+      "Pockitly is a free app made by Tito Finance, run by Koret Consult (registration no. 8417121), 20A Oremeji Street, Ikeja, Lagos State, Nigeria. By creating an account you agree to these terms and to the Privacy Policy."
     ]
   },
   {
-    "title": "Using TET",
+    "title": "Using Pockitly",
     "body": [
-      "TET is a free tool for recording and understanding your own spending and budgets, and for learning about the stock market. Use it for your own records, give true details when you sign up, and keep your password to yourself. You are responsible for what happens under your account.",
-      "You must be 18 or over to use TET."
+      "Pockitly is a free tool for recording and understanding your own spending and budgets, and for learning about the stock market. Use it for your own records, give true details when you sign up, and keep your password to yourself. You are responsible for what happens under your account.",
+      "You must be 18 or over to use Pockitly."
     ]
   },
   {
     "title": "Not financial advice",
     "body": [
-      "TET shows your own numbers back to you. It does not give financial, investment, tax or legal advice, and nothing in TET is a recommendation that suits your personal situation."
+      "Pockitly shows your own numbers back to you. It does not give financial, investment, tax or legal advice, and nothing in Pockitly is a recommendation that suits your personal situation."
     ]
   },
   {
     "title": "The Invest tab",
     "body": [
-      "The Invest tab is for information and learning only. TET is not a broker or an investment adviser: you cannot buy, sell or hold investments in TET, and we do not manage money.",
+      "The Invest tab is for information and learning only. Pockitly is not a broker or an investment adviser: you cannot buy, sell or hold investments in Pockitly, and we do not manage money.",
       "Prices are end-of-day market data from a third party (EODHD). They may be delayed, incomplete or wrong, and they are not a live quote. Check prices with your broker before you trade.",
-      "The watchlist and its notes are the general views of a finance coach, given for education. They are not a recommendation to buy or sell, and they do not take your circumstances into account. The biggest gainers, fallers and most traded lists are worked out automatically from the stocks TET follows; they are not picks.",
+      "The watchlist and its notes are the general views of a finance coach, given for education. They are not a recommendation to buy or sell, and they do not take your circumstances into account. The biggest gainers, fallers and most traded lists are worked out automatically from the stocks Pockitly follows; they are not picks.",
       "Investing carries risk. Prices go down as well as up, past performance is no guide to the future, and you could lose some or all of the money you invest. Any decision to invest is yours alone. Before you invest, consider speaking to a qualified, licensed adviser."
     ]
   },
@@ -160,7 +160,7 @@ export const TERMS: LegalSection[] = [
   {
     "title": "Fair use",
     "body": [
-      "Don't misuse TET: don't try to get into other people's accounts or data, interfere with the service, copy or resell the market data, or use TET for anything unlawful. We may suspend or close accounts that do."
+      "Don't misuse Pockitly: don't try to get into other people's accounts or data, interfere with the service, copy or resell the market data, or use Pockitly for anything unlawful. We may suspend or close accounts that do."
     ]
   },
   {
@@ -172,13 +172,13 @@ export const TERMS: LegalSection[] = [
   {
     "title": "Availability and changes",
     "body": [
-      "TET is free. We work to keep it running and your data safe, but it is provided as it is, without a promise that it will always be available or free of mistakes. Keep your own copy of anything important (Settings, then Export). We may change, add or remove features, and we will tell you in the app before making a change that affects you significantly."
+      "Pockitly is free. We work to keep it running and your data safe, but it is provided as it is, without a promise that it will always be available or free of mistakes. Keep your own copy of anything important (Settings, then Export). We may change, add or remove features, and we will tell you in the app before making a change that affects you significantly."
     ]
   },
   {
     "title": "Our responsibility to you",
     "body": [
-      "As far as the law allows, we are not responsible for losses that come from decisions you make using TET, including investment decisions, or from market data being late or wrong. Nothing in these terms limits any right you have that the law says cannot be limited. [Limitation of liability wording to be reviewed.]"
+      "As far as the law allows, we are not responsible for losses that come from decisions you make using Pockitly, including investment decisions, or from market data being late or wrong. Nothing in these terms limits any right you have that the law says cannot be limited. [Limitation of liability wording to be reviewed.]"
     ]
   },
   {
@@ -190,7 +190,7 @@ export const TERMS: LegalSection[] = [
   {
     "title": "Changes to these terms",
     "body": [
-      "If we change these terms, we will update the date at the top and, for important changes, tell you in the app. If you keep using TET after a change, the new terms apply."
+      "If we change these terms, we will update the date at the top and, for important changes, tell you in the app. If you keep using Pockitly after a change, the new terms apply."
     ]
   },
   {

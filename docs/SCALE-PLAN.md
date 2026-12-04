@@ -1,4 +1,4 @@
-# TET scale and reliability plan
+# Pockitly scale and reliability plan
 
 For 10,000 to 200,000 users. Builds on [ARCHITECTURE.md §10](./ARCHITECTURE.md#10-phase-2-target-architecture) (Phase 2 target architecture). Plain language; each section says what we do and why.
 

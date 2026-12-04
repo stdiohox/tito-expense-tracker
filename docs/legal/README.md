@@ -1,6 +1,6 @@
-# TET legal pages: notes for the reviewer
+# Pockitly legal pages: notes for the reviewer
 
-TET (Tito Finance Expense Tracker) is a free mobile app (iOS and Android) for Nigerian users to log
+Pockitly is a free mobile app (iOS and Android) for Nigerian users to log
 their spending and budgets. It also has an Invest tab with Nigerian and US stock prices and a finance
 coach's watchlist. These two drafts need to be filled in and reviewed before the app goes into the
 App Store and Google Play:
