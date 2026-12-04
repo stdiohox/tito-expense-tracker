@@ -8,9 +8,11 @@
     "scheme": "titoexpenses",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.koretconsult.pockitly",
       "icon": "./assets/images/icon.png"
     },
     "android": {
+      "package": "com.koretconsult.pockitly",
       "adaptiveIcon": {
         "backgroundColor": "#2631AD",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
