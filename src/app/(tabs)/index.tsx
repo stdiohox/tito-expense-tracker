@@ -1,17 +1,16 @@
+import { IconChevronRight } from '@tabler/icons-react-native';
 import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 
 import { Avatar } from '@/components/avatar';
-import { BudgetCard } from '@/components/budget-card';
-import { GlassCard } from '@/components/glass-card';
+import { BudgetBar } from '@/components/budget-bar';
 import { IconDisc } from '@/components/icon-disc';
+import { STROKE } from '@/components/icons';
 import { LinkButton } from '@/components/link-button';
 import { MonthSwitcher } from '@/components/month-switcher';
 import { PaceChart } from '@/components/pace-chart';
-import { budgetPace } from '@/domain/budget-pace';
-import { budgetLines } from '@/domain/budgets';
 import { Panel } from '@/components/panel';
 import { Row } from '@/components/row';
 import { PartUnavailable, SafePart } from '@/components/route-error';
@@ -21,12 +20,13 @@ import { useTabBarClearance } from '@/components/tab-bar';
 import { Reveal } from '@/components/reveal';
 import { T } from '@/components/text';
 import { CountUpMoney } from '@/components/use-count-up';
+import { useBudgets } from '@/data/budgets';
 import { useMonth } from '@/data/month';
 import { useCurrencyView } from '@/data/currency-view';
 import { chosenCurrencies, useStore } from '@/data/store';
 import { useRecentExpenses } from '@/data/expenses';
 import { useMonthSummaries, useSummary } from '@/data/use-summary';
-import { shortLabel, visibleCategories } from '@/domain/categories';
+import { budgetPace } from '@/domain/budget-pace';
 import { addMonths, daysInMonth, dayOfMonth, monthName, shortDay, shortMonth } from '@/domain/dates';
 import { currencyInfo, formatMoney } from '@/domain/money';
 import { compareWords, pace } from '@/domain/summary';
@@ -34,12 +34,11 @@ import type { CurrencyCode } from '@/domain/types';
 import { light, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
-const CARD_WIDTH = 230;
-
 /**
- * Home: the shared screen hero (bright gradient, the same in both modes), then a body that follows
- * the Appearance setting: light panels on the icy-white ground in light mode, dark panels on navy
- * in dark mode. Quick add stays a dark panel in both, as the screen's one dark accent.
+ * Home: the month at a glance, kept calm on purpose. The hero holds what was spent this month, the
+ * pace against last month and any other currency; below it, one budget line (the detail is in
+ * Insights), the latest five expenses and, in December only, Year Wrapped. Settings opens from the
+ * avatar; adding an expense is the + in the dock.
  */
 export default function Home() {
   const { c } = useTheme();
@@ -48,47 +47,39 @@ export default function Home() {
   const { categories, settings } = useStore();
   const { now, before } = useSummary(month);
   const { setView } = useCurrencyView();
+  const { overall } = useBudgets(month);
   const cur = settings.currency;
   const p = pace(now, before, today);
   const lastName = monthName(addMonths(month, -1));
-  const lastShort = shortMonth(addMonths(month, -1));
   const thisName = monthName(month);
   const todayIndex = isCurrent ? dayOfMonth(today) - 1 : daysInMonth(month) - 1;
   const foreignCount = now.otherCurrencies.reduce((s, o) => s + o.count, 0);
   const allCount = now.count + foreignCount;
   const catById = useMemo(() => new Map(categories.map((k) => [k.id, k])), [categories]);
-  const quick = visibleCategories(categories);
 
   let paceLine = '';
-  let paceBadge = '';
   if (p) {
     const word = compareWords(p.delta, p.lastMonthByNow, cur);
     const when = isCurrent ? `by this day in ${lastName}` : lastName;
     paceLine = word === 'same' ? `About the same as ${when}` : `${formatMoney(Math.abs(p.delta), cur)} ${word} than ${when}`;
-    const pct = p.lastMonthByNow > 0 ? Math.round((p.delta / p.lastMonthByNow) * 100) : 0;
-    paceBadge = word === 'same' ? `Same as ${lastShort}` : `${pct > 0 ? '+' : '−'}${Math.abs(pct)}% vs ${lastShort}`;
   }
 
-  // Each currency gets its own month summary; nothing is ever converted.
-  const codes = useMemo(() => {
+  // Other currencies (the second one, and any other spent this month): one quiet line each in the
+  // hero; tapping one shows its expenses. Nothing is ever converted.
+  const otherCodes = useMemo(() => {
     const set = new Set<CurrencyCode>([...chosenCurrencies(settings), ...now.otherCurrencies.map((o) => o.currency)]);
-    for (const k of categories) if (k.budget !== null && k.budgetCurrency) set.add(k.budgetCurrency);
-    set.delete(cur); // the main currency's summary is `now`
+    set.delete(cur);
     return [...set];
-  }, [settings, now, categories, cur]);
-  const others = useMonthSummaries(month, codes);
-  const summaries = useMemo(() => new Map([[cur, now], ...others]), [cur, now, others]);
+  }, [settings, now, cur]);
+  const others = useMonthSummaries(month, otherCodes);
+  const otherTotals = new Map(others);
+  // At most two lines, so Home stays calm; the rest is one "more" link to Expenses.
+  const allOther = otherCodes.map((code) => ({ code, total: otherTotals.get(code)?.total ?? 0 }));
+  const otherLines = allOther.slice(0, 2);
+  const moreCount = allOther.length - otherLines.length;
 
-  // One glass card per chosen currency (even at 0), then any other currency spent in this month.
-  const currencyCards = [
-    ...chosenCurrencies(settings),
-    ...now.otherCurrencies.map((o) => o.currency).filter((code) => !chosenCurrencies(settings).includes(code)),
-  ].map((code) => ({ code, total: summaries.get(code)?.total ?? 0, count: summaries.get(code)?.count ?? 0 }));
-
-  // Every budget, in the currency it was set in, from the moment it is set (₦0 spent included).
-  const budgets = budgetLines(categories, (code, id) => summaries.get(code)?.byCategory.find((b) => b.category.id === id)?.total ?? 0, cur);
-
-  const recent = useRecentExpenses(month, 4);
+  const budget = overall.find((o) => o.currency === cur) ?? overall[0];
+  const recent = useRecentExpenses(month, 5);
 
   const chartLabel = `Spending in ${thisName}: ${formatMoney(p?.spentByNow ?? now.total, cur)} so far${
     p ? `, compared with ${formatMoney(p.lastMonthByNow, cur)} by the same day in ${lastName}` : ''
@@ -96,204 +87,152 @@ export default function Home() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.ground }}>
-      <ScrollView
-        contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={{ paddingBottom: clearance + space.l }}>
+      <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingBottom: clearance + space.l }}>
         <ScreenHero
           title={settings.firstName ? `Hello, ${settings.firstName}` : 'Hello'}
-          leading={<Avatar first={settings.firstName} last={settings.lastName} size={32} />}
-          bleed={
-          <SafePart name="currency cards" fallback={<View style={{ paddingHorizontal: space.l }}><PartUnavailable label="Your currency totals" onBrand /></View>}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            snapToInterval={CARD_WIDTH + space.m}
-            decelerationRate="fast"
-            contentContainerStyle={{ paddingHorizontal: space.l, gap: space.m, paddingTop: space.l }}>
-            {currencyCards.map((card, i) => (
-              <Pressable
-                key={card.code}
-                onPress={() => {
-                  setView(card.code);
-                  router.push('/expenses');
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={`${currencyInfo(card.code).name}: ${formatMoney(card.total, card.code)} in ${thisName}, ${card.count} ${card.count === 1 ? 'payment' : 'payments'}${
-                  i === 0 && paceBadge ? `, ${paceBadge.replace('vs', 'compared with')}` : ''
-                }`}
-                accessibilityHint={`Shows your ${card.code} expenses`}
-                style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
-                <GlassCard style={{ width: CARD_WIDTH, gap: space.xs }}>
-                  <T variant="caption" tone="onBrandSoft" numberOfLines={1}>
-                    {currencyInfo(card.code).flag} {card.code} · {currencyInfo(card.code).name}
-                  </T>
-                  <T variant="title" tone="onBrand" numeric numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ marginTop: space.l }}>
-                    {formatMoney(card.total, card.code)}
-                  </T>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.s }}>
-                    <T variant="sub" tone="onBrandSoft" style={{ flexShrink: 1 }}>
-                      {card.count} {card.count === 1 ? 'payment' : 'payments'}
-                    </T>
-                    {i === 0 && paceBadge ? (
-                      <T variant="caption" numeric style={{ color: light.pop }}>
-                        {paceBadge}
-                      </T>
-                    ) : null}
-                  </View>
-                </GlassCard>
-              </Pressable>
-            ))}
-          </ScrollView>
-          </SafePart>
+          leading={
+            <Pressable
+              onPress={() => router.push('/settings')}
+              accessibilityRole="button"
+              accessibilityLabel="Settings"
+              accessibilityHint="Your account, currencies, reminders and more"
+              hitSlop={8}
+              style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+              <Avatar first={settings.firstName} last={settings.lastName} size={32} />
+            </Pressable>
           }>
-            <MonthSwitcher onBrand />
-            <View style={{ marginTop: space.s, gap: space.xs }}>
-              <T
-                variant="total"
-                tone="onBrand"
-                numeric
-                adjustsFontSizeToFit
-                numberOfLines={1}
-                minimumFontScale={0.6}
-                accessibilityLabel={`${formatMoney(now.total, cur)} spent in ${thisName}`}>
-                <CountUpMoney value={now.total} currency={cur} />
+          <MonthSwitcher onBrand />
+          <View style={{ marginTop: space.s, gap: space.xs }}>
+            <T
+              variant="total"
+              tone="onBrand"
+              numeric
+              adjustsFontSizeToFit
+              numberOfLines={1}
+              minimumFontScale={0.6}
+              accessibilityLabel={`${formatMoney(now.total, cur)} spent in ${thisName}`}>
+              <CountUpMoney value={now.total} currency={cur} />
+            </T>
+            <T variant="body" tone="onBrandSoft">
+              {isCurrent ? `Spent so far in ${thisName}` : `Spent in ${thisName}`}
+            </T>
+            {paceLine ? (
+              <T variant="bodyStrong" tone="onBrand" style={{ marginTop: space.xs }}>
+                {paceLine}
               </T>
-              <T variant="body" tone="onBrandSoft">
-                {isCurrent ? `Spent so far in ${thisName}` : `Spent in ${thisName}`}
-              </T>
-              {paceLine ? (
-                <T variant="bodyStrong" tone="onBrand" style={{ marginTop: space.xs }}>
-                  {paceLine}
-                </T>
-              ) : null}
-            </View>
-            {now.total > 0 || before.total > 0 ? (
-              <View style={{ marginTop: space.l }}>
-                <SafePart name="pace chart" fallback={<PartUnavailable label="The chart" onBrand />}>
+            ) : null}
+          </View>
+          {now.total > 0 || before.total > 0 ? (
+            <View style={{ marginTop: space.l }}>
+              <SafePart name="pace chart" fallback={<PartUnavailable label="The chart" onBrand />}>
                 <PaceChart
                   current={now.cumulative}
                   previous={before.cumulative}
                   todayIndex={todayIndex}
-                  height={112}
+                  height={104}
                   labels={[`1 ${shortMonth(month)}`, isCurrent ? 'Today' : '', `${daysInMonth(month)} ${shortMonth(month)}`]}
                   accessibilityLabel={chartLabel}
                 />
-                </SafePart>
-                <View
-                  style={{ flexDirection: 'row', gap: space.l, marginTop: space.s }}
-                  importantForAccessibility="no-hide-descendants"
-                  accessibilityElementsHidden>
-                  <Legend color={light.chartLine} label={thisName} />
-                  <Legend color={light.chartGhost} label={lastName} dashed />
-                </View>
+              </SafePart>
+              <View style={{ flexDirection: 'row', gap: space.l, marginTop: space.s }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+                <Legend color={light.chartLine} label={thisName} />
+                <Legend color={light.chartGhost} label={lastName} dashed />
               </View>
-            ) : null}
+            </View>
+          ) : null}
+          {otherLines.map((o) => (
+            <Pressable
+              key={o.code}
+              onPress={() => {
+                setView(o.code);
+                router.navigate('/expenses');
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={`${formatMoney(o.total, o.code)} spent in ${currencyInfo(o.code).name}`}
+              accessibilityHint={`Shows your ${o.code} expenses`}
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: space.m, minHeight: 32, opacity: pressed ? 0.7 : 1 })}>
+              <T variant="sub" tone="onBrandSoft" numeric style={{ flexShrink: 1 }} numberOfLines={1}>
+                {currencyInfo(o.code).flag} Also {formatMoney(o.total, o.code)} in {o.code}
+              </T>
+              <IconChevronRight size={16} color={c.onBrandSoft} strokeWidth={STROKE} />
+            </Pressable>
+          ))}
+          {moreCount > 0 ? (
+            <Pressable
+              onPress={() => router.navigate('/expenses')}
+              accessibilityRole="link"
+              accessibilityLabel={`${moreCount} more currencies`}
+              accessibilityHint="Shows your expenses, one currency at a time"
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: space.s, minHeight: 32, opacity: pressed ? 0.7 : 1 })}>
+              <T variant="sub" tone="onBrandSoft">
+                + {moreCount} more {moreCount === 1 ? 'currency' : 'currencies'}
+              </T>
+              <IconChevronRight size={16} color={c.onBrandSoft} strokeWidth={STROKE} />
+            </Pressable>
+          ) : null}
         </ScreenHero>
 
         <View style={{ paddingHorizontal: space.l, gap: space.l, marginTop: space.l }}>
           {/* December only: this year's Wrapped story. */}
           <WrapCard seasonal />
-          <Reveal order={1}>
-          <Panel dark title="Quick add">
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -space.xs, marginTop: space.s, marginBottom: space.s }}>
-              {quick.map((cat) => (
-                <Pressable
-                  key={cat.id}
-                  onPress={() => router.push({ pathname: '/expense/new', params: { category: cat.id } })}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Add to ${cat.name}`}
-                  style={({ pressed }) => ({ width: '25%', alignItems: 'center', gap: 6, paddingVertical: space.s, paddingHorizontal: 2, minHeight: 84, opacity: pressed ? 0.75 : 1, transform: [{ scale: pressed ? 0.94 : 1 }] })}>
-                  <QuickFace icon={cat.icon} name={shortLabel(cat)} />
-                </Pressable>
-              ))}
-            </View>
-          </Panel>
-          </Reveal>
 
-          {/* Budgets show as soon as they are set, before anything is spent. The section is always
-              here, so anyone can add a budget at any time, whatever they chose in setup. */}
-          <Reveal order={2} style={{ gap: space.s }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xs }}>
-              <T variant="title" accessibilityRole="header">
-                Budgets
-              </T>
-              {budgets.length > 0 ? <LinkButton label="Add a budget" onPress={() => router.push('/categories')} /> : null}
-            </View>
-            {budgets.length === 0 ? (
+          {/* One budget line; every budget is in Insights > Budgets. */}
+          <Reveal order={1}>
+            {budget ? (
+              <Pressable
+                onPress={() => router.navigate({ pathname: '/insights', params: { view: 'budgets' } })}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  budget.left >= 0
+                    ? `${formatMoney(budget.left, budget.currency)} left of ${formatMoney(budget.budgeted, budget.currency)} budgeted`
+                    : `${formatMoney(-budget.left, budget.currency)} over your budgets`
+                }
+                accessibilityHint="Opens your budgets"
+                style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+                <Panel>
+                  <View style={{ paddingVertical: space.m, gap: space.s }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
+                      <View style={{ flex: 1 }}>
+                        <T variant="headline" numeric>
+                          {budget.left >= 0 ? `${formatMoney(budget.left, budget.currency)} left` : `${formatMoney(-budget.left, budget.currency)} over`}
+                        </T>
+                        <T variant="sub" tone="inkSoft" numeric>
+                          of {formatMoney(budget.budgeted, budget.currency)} budgeted{budget.overCount ? ` · ${budget.overCount} over` : ''}
+                        </T>
+                      </View>
+                      <IconChevronRight size={20} color={c.inkMute} strokeWidth={STROKE} />
+                    </View>
+                    <BudgetBar spent={budget.spent} budget={budget.budgeted} mark={budgetPace(budget.spent, budget.budgeted, month, today)?.fraction} />
+                  </View>
+                </Panel>
+              </Pressable>
+            ) : (
               <Panel>
-                <View style={{ paddingVertical: space.l, gap: space.s }}>
+                <View style={{ paddingVertical: space.m, gap: space.xs }}>
                   <T variant="headline">No budgets yet</T>
-                  <T variant="body" tone="inkSoft">
-                    Set a monthly budget for any category, in any of your currencies. You can change or remove it any time.
+                  <T variant="sub" tone="inkSoft">
+                    Give a category a monthly limit and see what’s left.
                   </T>
                   <LinkButton label="Set a budget" onPress={() => router.push('/categories')} />
                 </View>
               </Panel>
-            ) : null}
-              {pairs(budgets).map((row) => (
-                <View key={row[0].category.id} style={{ flexDirection: 'row', gap: space.m }}>
-                  {row.map((b) => (
-                    <BudgetCard
-                      key={b.category.id}
-                      category={b.category}
-                      spent={b.total}
-                      budget={b.budget}
-                      currency={b.currency}
-                      pace={budgetPace(b.total, b.budget, month, today)}
-                      onPress={() => router.push({ pathname: '/category/[id]', params: { id: b.category.id } })}
-                    />
-                  ))}
-                  {/* Same padding as a card, so a lone card stays exactly half width. */}
-                  {row.length === 1 ? <View style={{ flex: 1, flexBasis: 0, padding: space.l }} /> : null}
-                </View>
-              ))}
+            )}
           </Reveal>
 
-          {allCount === 0 ? (
-            <Reveal order={3}>
-            <Panel>
-              <View style={{ paddingVertical: space.l, gap: space.s }}>
-                <T variant="title">Nothing logged in {thisName} yet</T>
-                <T variant="body" tone="inkSoft">
-                  Tap a category above, or Add expense, after you pay for something. Your month builds up here.
-                </T>
-              </View>
-            </Panel>
-            </Reveal>
-          ) : (
-            <>
-              {now.byCategory.length > 0 ? (
-                <Reveal order={3}>
-                <Panel title="Where it went" action={<T variant="headline" numeric>{formatMoney(now.total, cur)}</T>}>
-                  {now.byCategory.slice(0, 5).map(({ category, total, count }, i, list) => {
-                    const share = Math.round((total / now.total) * 100);
-                    return (
-                      <Row
-                        key={category.id}
-                        leading={<IconDisc icon={category.icon} size={36} />}
-                        title={category.name}
-                        subtitle={`${count} ${count === 1 ? 'payment' : 'payments'} · ${share}%`}
-                        trailing={formatMoney(total, cur)}
-                        onPress={() => router.push({ pathname: '/category/[id]', params: { id: category.id } })}
-                        accessibilityLabel={`${category.name}, ${formatMoney(total, cur)}, ${share}% of the month`}
-                        accessibilityHint="Opens this category"
-                        divider={i < list.length - 1}
-                      />
-                    );
-                  })}
-                  {now.byCategory.length > 5 ? (
-                    <View style={{ paddingBottom: space.s }}>
-                      <LinkButton role="link" label={`See all ${now.byCategory.length} in Reports`} onPress={() => router.navigate('/reports')} />
-                    </View>
-                  ) : null}
-                </Panel>
-                </Reveal>
-              ) : null}
-
-              <Reveal order={4}>
+          <Reveal order={2}>
+            {allCount === 0 ? (
+              <Panel>
+                <View style={{ paddingVertical: space.l, gap: space.s }}>
+                  <T variant="title">Nothing logged in {thisName} yet</T>
+                  <T variant="body" tone="inkSoft">
+                    Tap + after you pay for something. Your month builds up here.
+                  </T>
+                </View>
+              </Panel>
+            ) : (
               <Panel
                 title="Latest"
-                action={<LinkButton role="link" label="View all" accessibilityHint={`Shows all ${allCount} expenses`} onPress={() => router.navigate('/expenses')} />}>
+                action={<LinkButton role="link" label="See all" accessibilityHint={`Shows all ${allCount} expenses`} onPress={() => router.navigate('/expenses')} />}>
                 {recent.map((e, i) => {
                   const cat = catById.get(e.categoryId);
                   return (
@@ -310,35 +249,11 @@ export default function Home() {
                   );
                 })}
               </Panel>
-              </Reveal>
-            </>
-          )}
+            )}
+          </Reveal>
         </View>
       </ScrollView>
     </View>
-  );
-}
-
-/** Splits a list into rows of two for the budget grid. */
-function pairs<X>(list: X[]): X[][] {
-  const rows: X[][] = [];
-  for (let i = 0; i < list.length; i += 2) rows.push(list.slice(i, i + 2));
-  return rows;
-}
-
-function QuickFace({ icon, name }: { icon: Parameters<typeof IconDisc>[0]['icon']; name: string }) {
-  return (
-    <>
-      <IconDisc icon={icon} size={44} />
-      <T
-        variant="caption"
-        tone="inkSoft"
-        numberOfLines={1}
-        maxFontSizeMultiplier={1.6}
-        style={{ textAlign: 'center', fontSize: name.length > 11 ? 11 : 12 }}>
-        {name}
-      </T>
-    </>
   );
 }
 

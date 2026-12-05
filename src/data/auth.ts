@@ -28,7 +28,7 @@ export function authMessage(error: { message?: string; code?: string; status?: n
   if (code === 'invalid_credentials' || text.includes('invalid login credentials')) return 'That email and password don’t match. Check them and try again.';
   if (code === 'email_not_confirmed' || text.includes('email not confirmed')) return NOT_CONFIRMED;
   if (code === 'user_already_exists' || text.includes('already registered')) return 'There’s already an account with this email. Sign in instead.';
-  if (code === 'weak_password' || text.includes('password should')) return 'Choose a stronger password: at least 8 characters.';
+  if (code === 'weak_password' || text.includes('password should')) return 'Choose a stronger password: at least 8 characters, with A–Z, a–z, a number and a symbol like ! or #.';
   if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit' || error?.status === 429) return 'Too many tries. Wait a few minutes and try again.';
   if (text.includes('network') || text.includes('fetch') || error?.status === 0) return OFFLINE;
   return 'Something went wrong. Try again in a moment.';

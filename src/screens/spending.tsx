@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { IconShare } from '@tabler/icons-react-native';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { BudgetChart, type BudgetLine } from '@/components/budget-chart';
@@ -34,7 +34,8 @@ import type { MonthKey } from '@/domain/types';
 import { TARGET, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
-export default function Reports() {
+/** Insights → Spending: the month's report (was the Reports tab). `switcher` sits under the title. */
+export function SpendingView({ switcher }: { switcher: ReactNode }) {
   const { c } = useTheme();
   const clearance = useTabBarClearance();
   const { month, current, set, isCurrent, today } = useMonth();
@@ -85,7 +86,8 @@ export default function Reports() {
       <ScrollView
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{ paddingBottom: clearance + space.xxl }}>
-        <ScreenHero title="Reports">
+        <ScreenHero title="Insights">
+          {switcher}
           <MonthSwitcher onBrand />
           <T
             variant="total"
@@ -274,5 +276,3 @@ export default function Reports() {
   );
 }
 
-// A crash in this screen shows a calm error screen, never a white screen.
-export { RouteErrorBoundary as ErrorBoundary } from '@/components/route-error';

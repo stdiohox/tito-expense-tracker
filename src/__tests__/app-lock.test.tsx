@@ -56,7 +56,7 @@ async function signUp() {
   await type('First name', 'Ada');
   await type('Last name', 'Obi');
   await type('Email', 'ada@example.test');
-  await type('Password', 'testpass123');
+  await type('Password', 'Testpass123!');
   await press('Create account');
   await screen.findByText('Your currencies');
   await press('Continue');

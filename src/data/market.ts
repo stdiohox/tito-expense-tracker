@@ -120,6 +120,10 @@ export function priceTime(s: Stock): string | null {
 
 export type NewsItem = { date: string; title: string; link: string; source: string };
 
+/** Thrown when there is no Supabase sign-in: the market tables answer an empty list, not an error. */
+const SIGNED_OUT = 'signed-out';
+const SIGNED_OUT_TEXT = 'Your sign-in has expired, so the market can’t load. Go to Settings, sign out, then sign in again.';
+
 type Load<T> = { data: T | null; error: string | null; loading: boolean; reload: () => void };
 
 function useLoad<T>(key: string, load: () => Promise<T>): Load<T> {
@@ -133,17 +137,34 @@ function useLoad<T>(key: string, load: () => Promise<T>): Load<T> {
     let alive = true;
     loadRef.current()
       .then((data) => alive && setState({ data, error: null, loading: false }))
-      .catch(() => alive && setState((s) => ({ data: s.data, error: 'Couldn’t load the market. Check your connection and try again.', loading: false })));
+      .catch((e: unknown) =>
+        alive &&
+        setState((s) => ({
+          data: s.data,
+          error: e instanceof Error && e.message === SIGNED_OUT ? SIGNED_OUT_TEXT : 'Couldn’t load the market. Check your connection and try again.',
+          loading: false,
+        })),
+      );
     return () => {
       alive = false;
     };
   }, [key, tick]);
+  // The market is for signed-in accounts only: load again as soon as a sign-in arrives or renews.
+  useEffect(() => {
+    if (!supabase) return;
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') setTick((t) => t + 1);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
   return { ...state, reload: () => setTick((t) => t + 1) };
 }
 
 export function useMarket(): Load<{ stocks: Stock[]; watchlist: WatchItem[]; isAdmin: boolean }> {
   return useLoad('market', async () => {
     if (!supabase) throw new Error('offline');
+    const { data: auth } = await supabase.auth.getSession();
+    if (!auth.session) throw new Error(SIGNED_OUT);
     const [s, w, a] = await Promise.all([
       supabase.from('market_stocks').select('symbol, market, name, currency, close, change_pct, volume, high_52w, low_52w, as_of, quote_at').eq('active', true),
       supabase.from('watchlist').select('id, symbol, note, position, updated_at').order('position').order('created_at'),

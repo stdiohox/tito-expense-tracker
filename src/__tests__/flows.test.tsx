@@ -34,7 +34,7 @@ async function signUp({ second, budgets = 0 }: { second?: string; budgets?: numb
   await type('First name', 'Ada');
   await type('Last name', 'Obi');
   await type('Email', 'ada@example.test');
-  await type('Password', 'testpass123');
+  await type('Password', 'Testpass123!');
   await press('Create account');
   await screen.findByText('Your currencies');
   if (second) {
@@ -66,7 +66,7 @@ describe('remember me', () => {
     await screen.findByLabelText('Email');
     expect(screen.getAllByDisplayValue('ada@example.test').length).toBeGreaterThan(0);
     expect(screen.getByLabelText('Remember me').props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
-    await type('Password', 'testpass123');
+    await type('Password', 'Testpass123!');
     await press('Sign in');
     await screen.findByText('Hello, Ada');
     await restart();
@@ -83,7 +83,7 @@ describe('remember me', () => {
     await screen.findByLabelText('Email');
     await press('Remember me');
     await type('Email', 'ada@example.test');
-    await type('Password', 'testpass123');
+    await type('Password', 'Testpass123!');
     await press('Sign in');
     await screen.findByText('Hello, Ada');
     await restart();
@@ -93,7 +93,7 @@ describe('remember me', () => {
     // Not remembered: the email isn't filled in.
     expect(screen.queryAllByDisplayValue('ada@example.test')).toHaveLength(0);
     await type('Email', 'ada@example.test');
-    await type('Password', 'testpass123');
+    await type('Password', 'Testpass123!');
     await press('Sign in');
     await screen.findByText('Hello, Ada');
     expect(screen.getAllByText('₦2,500').length).toBeGreaterThan(0);
@@ -171,13 +171,13 @@ describe('expenses', () => {
 describe('currencies', () => {
   it('keeps each currency separate and switches with the toggle', async () => {
     await signUp({ second: 'USD' });
-    // A glass card for each currency on Home.
-    expect(screen.getByLabelText(/^Nigerian naira: ₦0 in /)).toBeTruthy();
-    expect(screen.getByLabelText(/^US dollar: \$0 in /)).toBeTruthy();
+    // Home: the main currency in the hero, the second as its own line.
+    expect(screen.getByLabelText(/^₦0 spent in /)).toBeTruthy();
+    expect(screen.getByLabelText(/^\$0 spent in US dollar$/)).toBeTruthy();
 
     await addExpense('2500', 'Food & Groceries');
     await addExpense('15', 'Transportation', 'USD');
-    expect(screen.getByLabelText(/^US dollar: \$15 in /)).toBeTruthy();
+    expect(screen.getByLabelText(/^\$15 spent in US dollar$/)).toBeTruthy();
 
     // Expenses shows one currency at a time.
     await press('Expenses');
@@ -193,7 +193,11 @@ describe('currencies', () => {
 describe('budgets', () => {
   it('shows a budget set in setup straight away, at ₦0', async () => {
     await signUp({ budgets: 1 });
-    expect(screen.getByLabelText(/budget: ₦0 of ₦90,000 spent, 0%, ₦90,000 left(, on track|, ahead of pace)?$/)).toBeTruthy();
+    // Home: one line for all budgets; Insights > Budgets: each budget.
+    expect(screen.getByLabelText('₦90,000 left of ₦90,000 budgeted')).toBeTruthy();
+    await press('Insights');
+    await press('Budgets');
+    expect(await screen.findByLabelText(/budget: ₦0 of ₦90,000 spent, 0%, ₦90,000 left(, on track|, ahead of pace)?$/)).toBeTruthy();
   });
 });
 
@@ -217,8 +221,8 @@ describe('data survives a restart', () => {
     await addExpense('15', 'Transportation', 'USD');
     await restart();
     await screen.findByText('Hello, Ada');
-    expect(screen.getByLabelText(/^US dollar: \$15 in /)).toBeTruthy();
-    expect(screen.getByLabelText(/budget: ₦0 of ₦90,000 spent, 0%, ₦90,000 left(, on track|, ahead of pace)?$/)).toBeTruthy();
+    expect(screen.getByLabelText(/^\$15 spent in US dollar$/)).toBeTruthy();
+    expect(screen.getByLabelText('₦90,000 left of ₦90,000 budgeted')).toBeTruthy();
   });
 
   it('keeps the appearance', async () => {
@@ -262,7 +266,7 @@ describe('data survives a restart', () => {
     await type('First name', 'Ada');
     await type('Last name', 'Obi');
     await type('Email', 'ada@example.test');
-    await type('Password', 'testpass123');
+    await type('Password', 'Testpass123!');
     await press('Create account');
     await screen.findByText('Your currencies');
     await press('Continue');
@@ -288,7 +292,7 @@ describe('data survives a restart', () => {
     await pressText('I already have an account');
     await screen.findByLabelText('Email');
     await type('Email', 'ada@example.test');
-    await type('Password', 'testpass123');
+    await type('Password', 'Testpass123!');
     await press('Sign in');
     await screen.findByText('Hello, Ada');
     expect(screen.getAllByText('₦2,500').length).toBeGreaterThan(0);

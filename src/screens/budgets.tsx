@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { BudgetBar } from '@/components/budget-bar';
@@ -21,10 +22,10 @@ import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 /**
- * Budgets: what is left to spend this month (the hero), the overall budgeted, spent and left for
+ * Insights → Budgets (was the Budgets tab): what is left to spend this month (the hero), the overall budgeted, spent and left for
  * each currency, then every budget. Each currency stays on its own; nothing is converted.
  */
-export default function Budgets() {
+export function BudgetsView({ switcher }: { switcher: ReactNode }) {
   const { c } = useTheme();
   const clearance = useTabBarClearance();
   const { month, today, isCurrent } = useMonth();
@@ -34,7 +35,8 @@ export default function Budgets() {
 
   return (
     <ScrollView style={{ backgroundColor: c.ground }} contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingBottom: clearance + space.l }}>
-      <ScreenHero title="Budgets">
+      <ScreenHero title="Insights">
+        {switcher}
         <MonthSwitcher onBrand />
         {first ? (
           <>
@@ -154,5 +156,3 @@ function pairs<X>(list: X[]): X[][] {
   return rows;
 }
 
-// A crash in this screen shows a calm error screen, never a white screen.
-export { RouteErrorBoundary as ErrorBoundary } from '@/components/route-error';

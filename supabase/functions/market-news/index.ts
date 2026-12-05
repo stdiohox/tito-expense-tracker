@@ -43,6 +43,11 @@ Deno.serve(async (req) => {
   if (!/^[A-Z0-9.\-]{1,20}$/.test(symbol)) return json({ items: [], error: "bad symbol" }, 400);
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  // Signed-in people only: the gateway's "Verify JWT" also lets the public key through, so the
+  // caller's own sign-in is checked here before any of the plan's allowance is spent.
+  const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const { data: who } = jwt ? await db.auth.getUser(jwt) : { data: { user: null } };
+  if (!who?.user) return json({ items: [], error: "sign in first" }, 401);
   // Only stocks the app follows (so the cache can't be filled with anything else).
   const { data: stock } = await db.from("market_stocks").select("symbol").eq("symbol", symbol).maybeSingle();
   if (!stock) return json({ items: [], error: "unknown symbol" }, 404);

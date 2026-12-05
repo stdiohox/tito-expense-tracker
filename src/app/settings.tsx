@@ -1,8 +1,9 @@
-import { IconChevronRight } from '@tabler/icons-react-native';
+import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react-native';
 import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Platform, Pressable, ScrollView, Switch, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
@@ -12,10 +13,10 @@ import { Segmented } from '@/components/segmented';
 import { ScreenHero } from '@/components/screen-hero';
 import { Reveal } from '@/components/reveal';
 import { switchColors } from '@/components/switch-colors';
-import { useTabBarClearance } from '@/components/tab-bar';
 import { T } from '@/components/text';
 import { Wordmark } from '@/components/wordmark';
 import { LinkButton } from '@/components/link-button';
+import { backOr } from '@/components/nav';
 import { useToast } from '@/components/toast';
 import { signOut as endSession } from '@/data/auth';
 import { useAllExpensesReader } from '@/data/expenses';
@@ -31,9 +32,11 @@ import { useTheme } from '@/theme/use-theme';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
 
+/** Settings: opened from the avatar on Home (no longer a tab). */
 export default function Settings() {
   const { c } = useTheme();
-  const clearance = useTabBarClearance();
+  const insets = useSafeAreaInsets();
+  const clearance = insets.bottom;
   const { settings, categories, lock } = useStore();
   const [lockLabel, setLockLabel] = useState('Face ID or fingerprint');
   useEffect(() => {
@@ -50,7 +53,18 @@ export default function Settings() {
       style={{ backgroundColor: c.ground }}
       contentInsetAdjustmentBehavior="never"
       contentContainerStyle={{ paddingBottom: clearance + space.xxl }}>
-      <ScreenHero title="Settings">
+      <ScreenHero
+        title="Settings"
+        leading={
+          <Pressable
+            onPress={() => backOr('/')}
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+            hitSlop={12}
+            style={({ pressed }) => ({ marginLeft: -6, opacity: pressed ? 0.6 : 1 })}>
+            <IconChevronLeft size={26} color={c.onBrand} strokeWidth={STROKE} />
+          </Pressable>
+        }>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, marginTop: space.s }}>
           <Avatar first={settings.firstName} last={settings.lastName} size={56} />
           <View style={{ flex: 1 }}>
