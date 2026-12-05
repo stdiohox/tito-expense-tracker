@@ -12,6 +12,7 @@ import { currentProfile, setNewPassword } from '@/data/auth';
 import { useActions } from '@/data/store';
 import { space } from '@/theme/tokens';
 import { AppearanceProvider } from '@/theme/use-theme';
+import { PASSWORD_HINT, passwordProblem } from '@/domain/password';
 
 /**
  * Set a new password: opened by the link in a password-reset email (auth-callback has already
@@ -39,14 +40,15 @@ function NewPasswordScreen() {
   const againRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   const errors = {
-    password: tried && password.length < 8 ? 'Use at least 8 characters' : null,
-    again: tried && password.length >= 8 && again !== password ? 'The two passwords don’t match' : null,
+    password: tried ? passwordProblem(password) : null,
+    again: tried && !passwordProblem(password) && again !== password ? 'The two passwords don’t match' : null,
   };
 
   const submit = async () => {
     if (busy) return;
     setTried(true);
-    if (password.length < 8) return announceError('Use at least 8 characters for the password', passwordRef);
+    const weak = passwordProblem(password);
+    if (weak) return announceError(`${weak} in the password`, passwordRef);
     if (again !== password) return announceError('The two passwords don’t match', againRef);
     setBusy(true);
     setFormError(null);
@@ -71,7 +73,7 @@ function NewPasswordScreen() {
         <T variant="body" tone="inkSoft" style={{ marginTop: -space.s }}>
           Choose a new password for your account. You’ll stay signed in on this phone.
         </T>
-        <Field ref={passwordRef} label="New password" value={password} onChangeText={setPassword} secure autoComplete="new-password" textContentType="newPassword" error={errors.password} hint="At least 8 characters" />
+        <Field ref={passwordRef} label="New password" value={password} onChangeText={setPassword} secure autoComplete="new-password" textContentType="newPassword" error={errors.password} hint={PASSWORD_HINT} />
         <Field ref={againRef} label="Type it again" value={again} onChangeText={setAgain} secure autoComplete="new-password" textContentType="newPassword" error={errors.again} onSubmitEditing={submit} />
         {formError ? (
           <T variant="sub" tone="danger" accessibilityLiveRegion="polite" accessibilityRole="alert">

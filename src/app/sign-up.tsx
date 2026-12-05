@@ -12,6 +12,7 @@ import { useActions } from '@/data/store';
 import { space } from '@/theme/tokens';
 import { BrandGradient } from '@/components/brand-gradient';
 import { AppearanceProvider } from '@/theme/use-theme';
+import { PASSWORD_HINT, passwordProblem } from '@/domain/password';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -49,7 +50,7 @@ function SignUpScreen() {
     first: tried && !first.trim() ? 'Enter your first name' : null,
     last: tried && !last.trim() ? 'Enter your last name' : null,
     email: tried && !EMAIL.test(email.trim()) ? 'Enter a valid email, like ada@gmail.com' : null,
-    password: tried && password.length < 8 ? 'Use at least 8 characters' : null,
+    password: tried ? passwordProblem(password) : null,
   };
 
   const submit = () => {
@@ -58,7 +59,8 @@ function SignUpScreen() {
     if (!first.trim()) return announceError('Enter your first name', firstRef);
     if (!last.trim()) return announceError('Enter your last name', lastRef);
     if (!EMAIL.test(email.trim())) return announceError('Enter a valid email', emailRef);
-    if (password.length < 8) return announceError('Use at least 8 characters for the password', passwordRef);
+    const weak = passwordProblem(password);
+    if (weak) return announceError(`${weak} in the password`, passwordRef);
     setBusy(true);
     setFormError(null);
     auth
@@ -104,7 +106,7 @@ function SignUpScreen() {
         <Field ref={firstRef} label="First name" value={first} onChangeText={setFirst} autoComplete="given-name" textContentType="givenName" error={errors.first} />
         <Field ref={lastRef} label="Last name" value={last} onChangeText={setLast} autoComplete="family-name" textContentType="familyName" error={errors.last} />
         <Field ref={emailRef} label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" error={errors.email} />
-        <Field ref={passwordRef} label="Password" value={password} onChangeText={setPassword} secure autoComplete="new-password" textContentType="newPassword" error={errors.password} hint="At least 8 characters" />
+        <Field ref={passwordRef} label="Password" value={password} onChangeText={setPassword} secure autoComplete="new-password" textContentType="newPassword" error={errors.password} hint={PASSWORD_HINT} />
         {formError ? (
           <T variant="sub" tone="danger" accessibilityLiveRegion="polite" accessibilityRole="alert">
             {formError}
