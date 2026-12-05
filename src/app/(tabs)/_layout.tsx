@@ -1,4 +1,4 @@
-import { IconChartLine, IconChartPie, IconHome, IconPlus, IconReceipt, IconSettings, IconWallet } from '@tabler/icons-react-native';
+import { IconChartLine, IconChartPie, IconHome, IconPlus, IconReceipt } from '@tabler/icons-react-native';
 import { router } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
 import { forwardRef, type ComponentRef } from 'react';
@@ -12,13 +12,13 @@ import { T } from '@/components/text';
 import { dockGlass, light, radius } from '@/theme/tokens';
 import { AppearanceProvider, hexAlpha, useTheme } from '@/theme/use-theme';
 
-const ADD_SIZE = 46;
+const ADD_SIZE = 52;
 
 /**
  * The floating finance dock on every platform: a frosted white glass bar, 94% of the screen wide,
- * floating above the page with a soft shadow, holding Home, Expenses and Budgets, a raised round
- * Add expense button in the middle, then Invest, Reports and Settings (the app's one primary action, one tap away from
- * any tab). It looks the same in light and dark mode and its contents use the light palette;
+ * floating above the page with a soft shadow, holding Home and Expenses, a raised round Add
+ * expense button in the middle (the app's one primary action, one tap away from any tab), then
+ * Insights (spending and budgets) and Invest. Settings opens from the avatar on Home. It looks the same in light and dark mode and its contents use the light palette;
  * check-contrast.mjs checks them over anything that can scroll behind the glass. It steps aside
  * while the keyboard is open. Screens pad their content by useTabBarClearance().
  */
@@ -63,18 +63,12 @@ export default function TabsLayout() {
         <TabTrigger name="expenses" href="/expenses" asChild>
           <TabButton icon={IconReceipt} label="Expenses" />
         </TabTrigger>
-        <TabTrigger name="budgets" href="/budgets" asChild>
-          <TabButton icon={IconWallet} label="Budgets" />
-        </TabTrigger>
         <AddDockButton />
+        <TabTrigger name="insights" href="/insights" asChild>
+          <TabButton icon={IconChartPie} label="Insights" />
+        </TabTrigger>
         <TabTrigger name="invest" href="/invest" asChild>
           <TabButton icon={IconChartLine} label="Invest" />
-        </TabTrigger>
-        <TabTrigger name="reports" href="/reports" asChild>
-          <TabButton icon={IconChartPie} label="Reports" />
-        </TabTrigger>
-        <TabTrigger name="settings" href="/settings" asChild>
-          <TabButton icon={IconSettings} label="Settings" />
         </TabTrigger>
       </TabList>
     </Tabs>
@@ -144,8 +138,8 @@ function TabFace({ icon: Icon, label, active }: { icon: typeof IconHome; label: 
   return (
     <>
       <Icon size={22} color={active ? c.accent : c.inkMute} strokeWidth={STROKE} />
-      {/* Seven places in the dock: long labels shrink a little on narrow phones rather than wrap. */}
-      <T variant="caption" tone={active ? 'accent' : 'inkMute'} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: 11, letterSpacing: -0.1 }}>
+      {/* Five places in the dock: a label shrinks a little on the narrowest phones rather than wrap. */}
+      <T variant="caption" tone={active ? 'accent' : 'inkMute'} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontSize: 12 }}>
         {label}
       </T>
     </>
